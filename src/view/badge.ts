@@ -3,7 +3,7 @@ import look from '../../data/look.json' with { type: 'json' };
 import type { Look } from '../sim/build.ts';
 import { FONTS, glyph, wide } from './letters.ts';
 import { headArt, INK, ramp } from './man.ts';
-import { bayer, hex, Px } from './px.ts';
+import { blend, hex, Px } from './px.ts';
 
 /** Scale3x: triples a letter and rounds its corners without leaving the grid. */
 function scale3(s: Px): Px {
@@ -23,17 +23,19 @@ function scale3(s: Px): Px {
 export function sign(title: string): Px {
   const words = title.toUpperCase().split(' '); const cols = look.sign as string[];
   const flat = words.map((w) => { const gs = [...w].map((c) => glyph('bill', c)!); const p = new Px(gs.reduce((a, g) => a + wide(g) + 1, 1), FONTS.bill.cap + 2); let x = 1; for (const g of gs) { g.forEach((r, j) => { for (let i = 0; i < r.length; i++) if (r[i] === '#') p.set(x + i, j + 1, 1); }); x += wide(g) + 1; } return scale3(p); });
-  const w = Math.max(...flat.map((f) => f.w)) + 6; const lh = FONTS.bill.cap * 3 + 5; const o = new Px(w, lh * words.length + 8);
+  const w = Math.max(...flat.map((f) => f.w)) + 10; const lh = FONTS.bill.cap * 3 + 6; const o = new Px(w, lh * words.length + 10);
   flat.forEach((f, n) => {
-    const r = ramp(cols[n % cols.length]); const x0 = n % 2 ? w - f.w - 2 : 2; const y0 = n * lh; const deep = hex('#14101f');
+    const r = ramp(cols[n % cols.length]); const x0 = n % 2 ? w - f.w - 3 : 3; const y0 = n * lh + 2; const deep = r[0];
     const on = (x: number, y: number): boolean => f.get(x, y) !== 0;
-    for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (on(x, y)) for (let k = 0; k <= 4; k++) o.rect(x0 + x - 1 + (k >> 1), y0 + y - 1 + k, 3, 3, INK);
-    for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (on(x, y)) for (let k = 3; k > 0; k--) o.set(x0 + x + (k >> 1), y0 + y + k, k > 1 ? deep : r[0]);
-    for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (on(x, y)) {
-      const v = (y - 3) / (f.h - 6); const edge = !on(x, y - 1) || !on(x - 1, y); const low = !on(x, y + 1) || !on(x + 1, y);
-      const t = edge ? 3 : low ? 1 : v < 0.42 ? 2 + (v * 16 < 3.5 && bayer(x, y) < 6 ? 1 : 0) : v < 0.56 ? (bayer(x, y) < (v - 0.42) * 114 ? 1 : 2) : 1;
-      o.set(x0 + x, y0 + y, r[t]);
-    }
+    const each = (go: (x: number, y: number) => void): void => { for (let y = 0; y < f.h; y++) for (let x = 0; x < f.w; x++) if (on(x, y)) go(x, y); };
+    // Outside in: a pale halo, a dark line, the thickness of the letters, then their faces.
+    each((x, y) => { for (let k = 0; k <= 4; k++) o.rect(x0 + x - 2 + (k >> 1), y0 + y - 2 + k, 5, 5, hex('#a4dcff')); });
+    each((x, y) => { for (let k = 0; k <= 4; k++) o.rect(x0 + x - 1 + (k >> 1), y0 + y - 1 + k, 3, 3, INK); });
+    each((x, y) => { for (let k = 3; k > 0; k--) o.set(x0 + x + (k >> 1), y0 + y + k, k > 1 ? deep : r[1]); });
+    each((x, y) => {
+      const v = (y - 3) / (f.h - 6); const edge = !on(x, y - 1) || !on(x - 1, y);
+      o.set(x0 + x, y0 + y, edge ? hex('#ffffff') : v < 0.5 ? blend(r[3], r[2], Math.floor(v * 10) * 4) : blend(r[1], r[2], Math.floor((v - 0.5) * 10) * 3));
+    });
   });
   return o;
 }

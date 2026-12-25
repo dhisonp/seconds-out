@@ -15,8 +15,7 @@ export function titleScreen(app: App): void {
   app.session.opp = 0;
   const snd = h('button', { class: 'quiet', onclick: () => { snd.textContent = `${T.titleScreen.sound} ${app.sound.toggle() ? T.titleScreen.on : T.titleScreen.off}`; } }, `${T.titleScreen.sound} ${app.sound.on ? T.titleScreen.on : T.titleScreen.off}`);
   app.screen('title', [h('h1', { class: 'sign' }, chip(sign(T.title), '', T.title))],
-    h('p', { class: 'lead' }, T.titleScreen.line),
-    h('p', { class: 'note' }, T.titleScreen.sub),
+    h('div', { class: 'win' }, h('p', { class: 'lead' }, T.titleScreen.line), h('p', {}, T.titleScreen.sub)),
     h('div', { class: 'stack' },
       h('button', { class: 'go', id: 'start', onclick: () => builderScreen(app) }, T.titleScreen.start),
       h('button', { class: 'plain', id: 'quick', onclick: () => { app.session = app.fresh({ ...preset(), chinSeed: app.newSeed() }); tapeScreen(app); } }, T.titleScreen.quick)),

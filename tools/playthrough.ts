@@ -1,5 +1,5 @@
 // Plays a whole session through the real screens: every press is a mouse click or tap on the real button.
-// node tools/playthrough.ts [phone|laptop] [--seed=11] [--bot=good] [--shots] [--opps=3]
+// node tools/playthrough.ts [phone|laptop|ipad|ipad-wide|...] [--seed=11] [--bot=good] [--shots] [--opps=3]
 import { mkdirSync, rmSync } from 'node:fs';
 import { build } from 'esbuild';
 import { OPPONENTS } from '../src/sim/build.ts';
@@ -11,14 +11,22 @@ import { openGame } from './dev/game.mjs';
 
 const args = process.argv.slice(2);
 const opt = (k: string, d: string): string => args.find((a) => a.startsWith(`--${k}=`))?.split('=')[1] ?? d;
-const laptop = args.includes('laptop'); const size = laptop ? 'laptop' : 'phone';
+/** Windows it has to work in. Points, then dots per point, then whether a finger or a mouse presses. */
+const SIZES: Record<string, { w: number; h: number; dpr?: number; mobile?: boolean }> = {
+  phone: { w: 390, h: 844, mobile: true }, laptop: { w: 1280, h: 800 },
+  ipad: { w: 820, h: 1180, dpr: 2, mobile: true }, 'ipad-wide': { w: 1180, h: 820, dpr: 2, mobile: true },
+  'ipad-mini-wide': { w: 1133, h: 744, dpr: 2, mobile: true }, 'ipad-old-wide': { w: 1024, h: 768, dpr: 2, mobile: true }, 'ipad-13': { w: 1032, h: 1376, dpr: 2, mobile: true }, 'ipad-13-wide': { w: 1376, h: 1032, dpr: 2, mobile: true },
+  'ipad-half': { w: 590, h: 820, dpr: 2, mobile: true }, 'ipad-third': { w: 375, h: 1180, dpr: 2, mobile: true },
+  'mac-small': { w: 800, h: 560, dpr: 2 }, mac: { w: 1440, h: 900, dpr: 2 }, 'mac-tall': { w: 700, h: 1000, dpr: 2 }, 'mac-big': { w: 2560, h: 1300 },
+};
+const size = Object.keys(SIZES).find((k) => args.includes(k)) ?? 'phone'; const Z = SIZES[size]; const laptop = !Z.mobile;
 const seed = Number(opt('seed', '11')); const bot = opt('bot', 'good'); const opps = Number(opt('opps', '3'));
 const dir = `media/screens/${size}`;
 const shots = args.includes('--shots');
 if (shots) rmSync(dir, { recursive: true, force: true });
 if (shots) mkdirSync(dir, { recursive: true });
 
-const g = await openGame({ ...(laptop ? { w: 1280, h: 800 } : { w: 390, h: 844, mobile: true }), dpr: shots ? 2 : 1, seed });
+const g = await openGame({ dpr: shots ? 2 : 1, ...Z, seed });
 const { page, adv, click } = g;
 const player = await build({ entryPoints: ['tools/player.ts'], bundle: true, write: false, format: 'iife', globalName: 'Stand', target: 'es2022' });
 await page.evaluate(`${player.outputFiles[0].text}; window.Stand = Stand;`);
@@ -73,6 +81,16 @@ const mark = async (t: Trigger, b: Behavior): Promise<void> => {
   await click('#mark'); await click(`[data-t="${t}"]`); await click(`[data-b="${b}"]`); await shot('tape-sentence'); await click('#write');
 };
 
+/** Turn the window on its side in the middle of a round and back again. The fight must not notice. */
+const turnOver = async (): Promise<void> => {
+  const at = (): Promise<{ tick: number; screen: string; side: string; fits: boolean }> => page.evaluate(() => { const a = (window as any).SO.app; const c = document.querySelector('canvas')!.getBoundingClientRect(); const r = document.querySelector('.ring')!.getBoundingClientRect(); return { tick: a.live.s.tick, screen: a.root.dataset.screen, side: a.root.dataset.side, fits: Math.abs(c.width - r.width) < 6 && Math.abs(c.height - r.height) < 6 }; });
+  const turn = async (width: number, height: number): Promise<void> => { await page.setViewportSize({ width, height }); await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(0))))); };
+  const was = await at(); await turn(Z.h, Z.w); const mid = await at(); if (size !== 'phone') await inspect('turned');
+  if (shots) await page.screenshot({ path: `${dir}/00-turned.png` });
+  await turn(Z.w, Z.h); const now = await at();
+  if (mid.tick !== was.tick || now.tick !== was.tick || mid.screen !== 'fight' || now.screen !== 'fight' || !mid.fits || !now.fits || now.side !== was.side) problems.push(`${size}: turning the window upset the fight ${JSON.stringify([was, mid, now])}`);
+};
+
 const report: string[] = [];
 await adv(2500); await shot('title');
 await click('#start'); await adv(1500); await shot('fighter-who');
@@ -107,7 +125,7 @@ for (let o = 0; o < opps; o++) {
       if (s.why === 'call') {
         await call(s.id!, calls); calls++;
         if (!seen.has('fight-ready')) { await adv(300); await shot('fight-ready'); }
-      } else if (s.why === 'payoff') { pays++; if (!seen.has('fight-landed')) { await adv(260); await shot('fight-landed'); } }
+      } else if (s.why === 'payoff') { pays++; if (!seen.has('fight-landed')) { await adv(260); await shot('fight-landed'); await turnOver(); } }
       else if (s.why === 'kd') { if (!seen.has('fight-down')) { await adv(3600); await shot('fight-down'); } }
       else if (s.why === 'ignored') { if (!seen.has('fight-ignored')) { await adv(300); await shot('fight-ignored'); } }
       else if (s.why === 'corner') {

@@ -1,6 +1,6 @@
 // The places: the fight hall, the gym, the ring. Painted once on to long strips that slide past at different speeds.
 import look from '../../data/look.json' with { type: 'json' };
-import { bayer, hex, Px, sprite, type Col } from './px.ts';
+import { blend, hex, Px, sprite, type Col } from './px.ts';
 import { INK, ramp } from './man.ts';
 
 const K = look.stage; const W = K.layer[0]; const H = K.layer[1]; const G = K.ground; const MID = W / 2;
@@ -10,16 +10,15 @@ const c = (n: string): Col => hex(C[n]);
 /** Small repeatable random numbers, so the hall is the same every time. */
 const dice = (seed: number): ((n: number) => number) => { let h = seed | 0; return (n) => { h = (Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) + 0x9e3779b9) | 0; return ((h ^ (h >>> 13)) >>> 0) % n; }; };
 
-/** Vertical fade between flat colours, joined by dither. */
+/** Vertical fade, one colour to a line, the way a handheld changes its backdrop as the screen is drawn. */
 function fade(p: Px, y0: number, y1: number, cols: Col[], x0 = 0, x1 = p.w): void {
   const n = cols.length - 1;
   for (let y = Math.max(0, y0); y < Math.min(p.h, y1); y++) {
-    const v = ((y - y0) / (y1 - y0)) * n; const i = Math.min(n - 1, Math.floor(v)); const f = (v - i) * 16;
-    for (let x = x0; x < x1; x++) p.d[y * p.w + x] = f > bayer(x, y) + 0.5 ? cols[i + 1] : cols[i];
+    const v = ((y - y0) / (y1 - y0)) * n; const i = Math.min(n - 1, Math.floor(v)); p.rect(x0, y, x1 - x0, 1, blend(cols[i], cols[i + 1], (v - i) * 16));
   }
 }
-/** Lay a colour over what's there on a share (0-16) of the pixels. */
-const mist = (p: Px, x: number, y: number, k: number, col: Col): void => { if (k > bayer(x, y) + 0.5) p.set(x, y, col); };
+/** Light you can see through, 0 to 16. */
+const mist = (p: Px, x: number, y: number, k: number, col: Col): void => { const c0 = p.get(x, y); if (c0 && k >= 0.5) p.set(x, y, blend(c0, col, k)); };
 
 export interface Place { back: Px; mid: Px[]; ring: Px }
 
@@ -43,12 +42,16 @@ function hallBack(): Px {
   for (const x of [x0 + 20, x0 + w - 22]) p.rect(x, 0, 2, y, c('steel1'));
   p.rect(x0, y, w, 12, c('steel0')); p.rect(x0, y, w, 1, c('steel2')); p.rect(x0, y + 11, w, 1, INK);
   for (let x = x0 + 4; x < x0 + w - 4; x += 12) { p.line(x, y + 2, x + 6, y + 9, c('steel1')); p.line(x + 6, y + 9, x + 12, y + 2, c('steel1')); }
+  // Beams through the smoke. Where two cross, the brighter one wins, so they lie flat.
+  const lamps = Array.from({ length: 6 }, (_, i) => x0 + 28 + i * 40);
+  for (let yy = y + 18; yy < G - 30; yy++) {
+    const t = (yy - y - 18) / (G - 48 - y); const half = 21 + t * 26;
+    for (let x = x0 - 40; x < x0 + w + 40; x++) { const d2 = Math.min(...lamps.map((l) => Math.abs(x - l))); mist(p, x, yy, d2 < half * 0.62 ? 5 * (1 - t) + 1 : d2 < half ? 3 * (1 - t) : 0, c('smoke')); }
+  }
   for (let i = 0; i < 6; i++) {
     const lx = x0 + 14 + i * 40;
-    // Cone of smoke under each lamp.
-    for (let yy = y + 18; yy < G - 30; yy++) { const t = (yy - y - 18) / (G - 48 - y); const half = 13 + t * 34; for (let x = Math.floor(lx + 14 - half); x <= lx + 14 + half; x++) mist(p, x, yy, (1 - t) * 6.5 * (1 - Math.abs(x - lx - 14) / half) + 0.4, c('smoke')); }
     p.rect(lx, y + 10, 28, 5, INK); p.rect(lx + 1, y + 10, 26, 3, c('steel1')); p.rect(lx + 2, y + 13, 24, 3, c('lamp1')); p.rect(lx + 4, y + 14, 20, 2, c('lamp0'));
-    for (let yy = 0; yy < 7; yy++) for (let x = lx - 5 + yy; x < lx + 33 - yy; x++) mist(p, x, y + 16 + yy, 11 - yy * 1.7, c('lamp2'));
+    for (let yy = 0; yy < 7; yy++) for (let x = lx - 5 + yy; x < lx + 33 - yy; x++) mist(p, x, y + 16 + yy, 10 - yy * 1.4, c('lamp2'));
   }
   return p;
 }
@@ -98,7 +101,7 @@ function gymBack(): Px {
     p.rect(x - 3, 78, 78, 60, c('steel0')); p.rect(x, 81, 72, 54, c('day1'));
     for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) { p.rect(x + 1 + i * 18, 82 + j * 18, 16, 16, c('day0')); for (let k = 0; k < 7; k++) p.line(x + 3 + i * 18 + k, 95 + j * 18, x + 9 + i * 18 + k, 84 + j * 18, d(3) ? c('day2') : c('day0')); }
     for (let i = 1; i < 4; i++) p.rect(x - 1 + i * 18, 81, 2, 54, c('steel1')); for (let j = 1; j < 3; j++) p.rect(x, 80 + j * 18, 72, 2, c('steel1'));
-    for (let y = 138; y < floor; y++) { const s = (y - 138) * 0.55; for (let k = 0; k < 72; k++) mist(p, Math.round(x + k - s), y, 3.2 * (1 - (y - 138) / (floor - 110)), c('day0')); }
+    for (let y = 138; y < floor; y++) { const s = (y - 138) * 0.55; for (let k = 0; k < 72; k++) mist(p, Math.round(x + k - s), y, 5 * (1 - (y - 138) / (floor - 110)), c('day2')); }
   }
   // Fight bills on the wall.
   const bill = (x: number, y: number, r: string): void => { const q = ramp(r); p.rect(x - 1, y - 1, 24, 32, INK); p.rect(x, y, 22, 30, q[3]); p.blit(sprite(POSTER, { 0: q[0], 1: q[1], 2: q[2], 3: q[3] }), x + 4, y + 2); for (let i = 0; i < 4; i++) p.rect(x + 3 + (i % 2) * 2, y + 18 + i * 3, 16 - (i % 2) * 4, i ? 1 : 2, q[1]); };
@@ -130,21 +133,21 @@ function gymWatchers(mood: number): Px {
 
 function ring(gym: boolean): Px {
   const p = new Px(W, H); const far = G - K.farEdge; const E = K.edge; const cv = gym ? ['gcanvas0', 'gcanvas1', 'gcanvas2', 'gcanvas3'].map(c) : ramp('canvas');
-  // Canvas: brightest under the lamps, falling away in dithered steps.
+  // Canvas: brightest under the lamps, falling away in clean bands.
   for (let y = far; y < H; y++) {
     const out = E + (y - far) * 1.15;
     for (let x = 0; x < W; x++) {
       const dx = Math.abs(x - MID); if (dx > out) { p.set(x, y, dx > out + 5 ? INK : gym ? c('wood1') : ramp('apron')[2]); continue; }
-      const v = 3.35 - (dx / 230) ** 2 * 1.9 - ((y - G - 6) / 52) ** 2 * 1.1; const i = Math.max(0, Math.min(3, Math.floor(v))); const f = (v - i) * 16;
-      p.set(x, y, i < 3 && f > bayer(x, y) + 0.5 ? cv[i + 1] : cv[i]);
+      const v = 3.35 - (dx / 230) ** 2 * 1.9 - ((y - G - 6) / 52) ** 2 * 1.1; const q = Math.max(0, Math.min(3, Math.floor(v * 2) / 2)); const i = Math.floor(q);
+      p.set(x, y, q > i ? blend(cv[i], cv[i + 1], 8) : cv[i]);
     }
   }
   // Ring at the middle, squashed flat by the angle we see it from.
   const rr = ramp(gym ? 'blue' : 'red');
-  for (let y = far; y < H; y++) for (let x = 0; x < W; x++) { const q = Math.hypot((x - MID) / 78, (y - G - 2) / 21); if (q > 0.93 && q < 1.0) p.set(x, y, bayer(x, y) < 13 ? rr[gym ? 1 : 1] : cv[1]); }
+  for (let y = far; y < H; y++) for (let x = 0; x < W; x++) { const q = Math.hypot((x - MID) / 78, (y - G - 2) / 21); if (q > 0.9 && q < 1.0) p.set(x, y, q > 0.97 ? rr[1] : rr[2]); }
   // Seams and old stains.
   const d = dice(5); for (const x of [-96, 96]) p.line(MID + x, far, MID + x * 1.3, H, cv[1]);
-  for (let i = 0; i < 26; i++) { const x = MID - 150 + d(300); const y = far + 6 + d(60); const w = 2 + d(6); for (let k = 0; k < w; k++) if (bayer(x + k, y) < 9) p.set(x + k, y, i % 5 ? cv[1] : gym ? cv[1] : ramp('blood')[0]); }
+  for (let i = 0; i < 26; i++) { const x = MID - 150 + d(300); const y = far + 6 + d(60); const w = 2 + d(6); if (i % 2) p.rect(x, y, w, 1, blend(p.get(x, y) || cv[2], cv[1], 9)); }
   if (gym) for (const [x, y] of [[-60, 12], [70, 20]]) { p.line(MID + x - 9, far + y - 2, MID + x + 9, far + y + 2, c('tape'), 2); p.line(MID + x - 9, far + y + 2, MID + x + 9, far + y - 2, c('tape'), 2); }
   p.rect(MID - E, far, E * 2, 1, cv[0]);
   // Ropes: three tones each, sagging a touch between the posts.

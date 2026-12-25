@@ -54,7 +54,7 @@ export function tapeScreen(app: App): void {
     fill(book, S.marks.map(row), S.marks.length < 2 ? h('button', { class: 'markit', id: 'mark', onclick: open }, `+ ${X.mark}`) : null);
     hint.hidden = S.marks.length > 1;
   };
-  const hint = h('p', { class: 'note' }, S.marks.length || S.attempt || S.opp ? o.tag : X.hint);
+  const hint = h('p', { class: 'win' }, S.marks.length || S.attempt || S.opp ? o.tag : X.hint);
 
   app.screen('tape', [h('div', { class: 'hud vhs' }, label, time)],
     h('div', { class: 'headrow' }, h('div', { class: 'who' }, chip(face(o.look)), h('h2', {}, o.name, h('small', {}, o.nick))), tabs),

@@ -19,11 +19,12 @@ To change things you need Node 22.18 or newer: `npm install`, then `npm run buil
 | Whole session through the real buttons, phone (390×844) and laptop (1280×800), all three opponents | Finishes. No console errors, no network requests |
 | Does a good eye win? 15,000 computer-played fights, plus 5,000 on fresh fights | All five targets met against opponent 2: silent 43%, random 38%, right habit late 47%, right habit on time 73%, wrong habit 34%. See `BALANCE.md` |
 | Other fighters: every weight, with and without a flaw, 18,000 fights | Good calls beat silence in every case. Weakest is a lightweight against Sorel, 38% to 50% |
-| 13 tests, including 20 recorded fights with checksums | Pass |
+| 14 tests, including 20 recorded fights with checksums | Pass |
 | Fight on screen is the same as the engine's own | Identical, all three opponents |
 | Each habit beside its clean version at phone size | I looked at all eight (`media/habits.png`). A test also checks that the outline changes, for all but circling, which shows in where he moves |
-| Every screen at both sizes | I looked at screenshots (`media/screens/`) and fixed what overlapped or wrapped |
-| Reduced motion | No flashing rays, no shake |
+| Every screen on phone, laptop and iPad both ways up | I looked at screenshots (`media/screens/`) and fixed what overlapped or wrapped |
+| First opponent, start to finish, in 12 iPad and Mac windows: standard, mini, older and 13-inch iPads, half and third split view, Mac windows from 800×560 to 2560×1300 | Finishes in all of them. Turning the window mid-round doesn't disturb the fight |
+| Reduced motion | No flashing rays, no shake, no blocky screen changes, no drifting backdrops |
 
 The balance results come from computer stand-ins that already know which habit to look for. No person has played this yet.
 
@@ -71,8 +72,30 @@ Both were made one frame at a time so they play at true speed. **They say nothin
 4. Was silence ever the right choice?
 5. Did you want a rematch after losing?
 
+## Room for iPad and Mac
+
+There's no Swift code yet. The game already runs at those shapes in a browser, and what a port needs is kept apart from the browser:
+
+| To port | Where it is |
+|---|---|
+| The fight | `src/sim/`. Whole numbers, 60 ticks a second. `tests/golden.json` tells you when the port is right |
+| Every number, word and colour | `data/*.json`, ready for `Codable`. Menu colours are in `theme.json`, everything drawn is in `look.json`, lettering is in `fonts.json` |
+| How the screen is shared out | `src/view/layout.ts`: give it a window size and screen density, get back the pixel size, ring and bench. `tests/layout.test.ts` has 20 windows to check against |
+| Fighters | `sprites/` sheets with positions, or port `src/view/man.ts` to draw them from poses |
+| The picture | `src/view/` draws into a plain array of colours with no browser, so it can go straight to a texture. Keep scaling on nearest neighbour |
+
+Layout rules:
+- **Taller than wide:** ring on top, bench below. At 250 picture pixels or more across, the bench puts more side by side.
+- **Wider than tall, 640 points or more:** ring left, bench right.
+- It re-fits on every resize, so split view and dragging a Mac window work mid-round. A sensible smallest Mac window is 800×560.
+- Notches and the home bar are allowed for.
+
+Keys a Mac menu can use: **1–6** calls, **T** (held) towel, **Return** bell and next round. On tape: **Space** play, **arrows** one frame, **S** speed, **M** mark, **1–3** clips. An iPad keyboard gets the same keys. On touch screens the key hints are hidden.
+
+Still to decide for native: hover and pointer shapes, game controllers, haptics when a call lands, VoiceOver, and where to save. The game saves nothing today.
+
 ## For whoever builds the next version
 
 - `src/sim/` is the engine: plain data and functions, whole numbers only, no browser. `tests/golden.json` has 20 fights with checksums. A port is right when it reproduces all of them.
-- `sprites/` has every pose for all eight looks, with positions in `index.json`.
+- `sprites/` has every pose for all eight looks, with positions in `index.json`. `node tools/playthrough.ts ipad` (or `ipad-wide`, `mac`, and others listed in the file) plays the game at that size.
 - `npm run` lists the tools. `DECISIONS.md` says why things are the way they are.

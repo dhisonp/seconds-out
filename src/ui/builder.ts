@@ -6,6 +6,7 @@ import type { Stat, WeightId } from '../sim/types.ts';
 import T from '../../data/text.json' with { type: 'json' };
 import look from '../../data/look.json' with { type: 'json' };
 import { chip, face } from '../view/badge.ts';
+import { web } from '../view/px.ts';
 import { fill, h } from './dom.ts';
 import { tapeScreen } from './tape.ts';
 import { titleScreen } from './title.ts';
@@ -40,9 +41,9 @@ export function builderScreen(app: App): void {
       fill(body,
         pager(B.name, BUILDER.names[nameAt], (d) => { nameAt = (nameAt + d + BUILDER.names.length) % BUILDER.names.length; draw(); }),
         h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': B.look }, looks.map((l, i) => h('button', { class: 'swatch', role: 'radio', 'aria-checked': String(i === lookAt), 'aria-label': `${B.look} ${i + 1}`, onclick: () => { lookAt = i; dress(); draw(); } },
-          chip(face(l)), h('i', { style: `background:${ramps[l.trunks][2]};border-color:${ramps[l.trim][2]}` })))),
+          chip(face(l)), h('i', { style: `background:${web(ramps[l.trunks][2])};border-color:${web(ramps[l.trim][2])}` })))),
         h('div', { class: 'seg', role: 'radiogroup', 'aria-label': B.weight }, (['light', 'middle', 'heavy'] as WeightId[]).map((w) => h('button', { role: 'radio', 'aria-checked': String(w === weight), onclick: () => { weight = w; dress(); draw(); } }, B.short[w]))),
-        h('p', { class: 'note' }, B.weights[weight]));
+        h('p', { class: 'win' }, B.weights[weight]));
     } else if (step === 1) {
       fill(body, h('p', { class: 'spend', 'aria-live': 'polite' }, h('b', {}, String(left())), ` ${B.left}`),
         stats.map((s) => h('div', { class: 'stat' }, h('span', { class: 'lab' }, B.stats[s], h('small', {}, B.statNote[s])),
@@ -50,7 +51,7 @@ export function builderScreen(app: App): void {
           h('span', { class: 'pips', 'aria-label': String(pts[s]) }, Array.from({ length: BUILDER.maxPer }, (_, i) => h('i', { class: i < pts[s] ? 'on' : '' }))),
           h('button', { class: 'nudge', 'aria-label': `${B.stats[s]} +`, disabled: left() <= 0 || pts[s] >= BUILDER.maxPer, onclick: () => { pts[s]++; draw(); } }, '+'))));
     } else {
-      fill(body, h('p', { class: 'note' }, B.flawNote),
+      fill(body, h('p', { class: 'win' }, B.flawNote),
         h('div', { class: 'list', role: 'radiogroup' }, h('button', { class: 'line', role: 'radio', 'aria-checked': String(flaw < 0), onclick: () => { flaw = -1; trim(); draw(); } }, B.flawNone),
           flawPick.map((i) => { const x = HABITS.table[i]; return h('button', { class: 'line', role: 'radio', 'aria-checked': String(flaw === i), onclick: () => { flaw = i; draw(); } }, `${HABITS.triggers[x.trigger].mark} ${HABITS.behaviors[x.behavior].mark}`); })));
     }

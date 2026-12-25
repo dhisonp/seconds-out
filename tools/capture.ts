@@ -48,6 +48,8 @@ class Camera {
         if (!(sk && i === from) && w.who && a.root.dataset.screen === 'fight' && a.live.running) { const id = w.who.look(a.live.s); if (id) return { id, half: i }; }
         w.evs.length = 0; a.advance(1000 / 60, dr && i === 1); w.who?.saw(w.evs);
       }
+      // The stylesheet's own movement runs on film time too.
+      if (dr) for (const m of document.getAnimations() as any[]) { m.born ??= w.vt; m.pause(); m.currentTime = (w.vt - m.born) * 1000; }
       return null;
     }, [n, half, FPS, draw, skip]);
     for (let hit = await ticks(0, false); hit; hit = await ticks(hit.half, true)) await this.press(`[data-call="${hit.id}"]`);

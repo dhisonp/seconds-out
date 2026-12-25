@@ -6,7 +6,7 @@ import type { Body, Frame } from './animator.ts';
 import { place } from './hall.ts';
 import { apart, drawMan, INK, ramp, type Drawn } from './man.ts';
 import { drawCorner } from './portrait.ts';
-import { bayer, hex, Px, sprite, type Col } from './px.ts';
+import { blend, hex, Px, rgb, sprite, type Col } from './px.ts';
 import type { Build } from './rig.ts';
 
 /** burst: seconds since a big moment (negative for none). shake in pixels. solo: the lone man at work in the gym. */
@@ -22,7 +22,7 @@ function aged(c: Col, dim: boolean): Col {
   const r = c & 255; const g = (c >> 8) & 255; const b = (c >> 16) & 255; const l = (r * 0.36 + g * 0.5 + b * 0.14) / 255;
   const t = tapeRamp[Math.min(tapeRamp.length - 1, Math.floor(l * tapeRamp.length))]; const m = look.tape.keep; const d = dim ? look.tape.line : 1;
   const mix = (a: number, q: number): number => Math.round((q + (a - q) * m) * d);
-  const o = ((255 << 24) | (mix(b, (t >> 16) & 255) << 16) | (mix(g, (t >> 8) & 255) << 8) | mix(r, t & 255)) >>> 0;
+  const o = rgb(mix(r, t & 255), mix(g, (t >> 8) & 255), mix(b, (t >> 16) & 255));
   tapeSeen.set(k, o); return o;
 }
 
@@ -30,7 +30,7 @@ function aged(c: Col, dim: boolean): Col {
 const sinkSeen = [0, 1, 2, 3, 4].map(() => new Map<number, Col>());
 function sunk(c: Col, step: number): Col {
   const m = sinkSeen[step]; let v = m.get(c); if (v !== undefined) return v;
-  const k = 1 - step * 0.17; const q = (n: number): number => Math.round(((c >> n) & 255) * k); v = ((255 << 24) | (q(16) << 16) | (q(8) << 8) | q(0)) >>> 0; m.set(c, v); return v;
+  v = blend(c, hex(look.place.night0), step * 3.2); m.set(c, v); return v;
 }
 
 export class Stage {
@@ -41,6 +41,8 @@ export class Stage {
   w = 8; h = 8; scale = 2;
   excite = 0;
   hideMe = false; hideOpp = false;
+  /** Seconds since the screen changed. The new picture arrives in big blocks and sharpens. */
+  since = 9;
   looks: [Look, Look] | null = null; private builds!: [Build, Build];
   private memo = new WeakMap<Body, Drawn>();
 
@@ -69,6 +71,12 @@ export class Stage {
 
   /** The picture itself, with no browser involved. */
   draw(fr: Frame, shot: Shot): void {
+    this.paint(fr, shot);
+    const n = F.mosaic[Math.floor(this.since / F.mosaicStep)]; if (!n) return;
+    const { w, h, d } = this.px; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d[y * w + x] = d[(y - y % n) * w + x - x % n];
+  }
+
+  private paint(fr: Frame, shot: Shot): void {
     const p = this.px; const { w, h } = this;
     if (shot.stool) { drawCorner(p, fr.f[0], this.looks![0], shot.time); return; }
     const gym = !!(shot.tape || shot.gym); const pl = place(gym); const LW = K.layer[0];
@@ -126,12 +134,12 @@ export class Stage {
     for (const k of [0, 1] as const) {
       const go = (k ? now.pose.aR - was.pose.aR : now.pose.aL - was.pose.aL); if (go < 0.12) continue;
       const x0 = a.glove[k][0] - a.ox; const y0 = a.glove[k][1] - a.oy; const x1 = b.glove[k][0] - b.ox; const y1 = b.glove[k][1] - b.oy; const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)); if (n < 7 || n > 60) continue;
-      for (let s = 0; s < n; s++) { const t = s / n; const q = 1 + t * 5.5; const cx = x + x0 + (x1 - x0) * t; const cy = y + y0 + (y1 - y0) * t; for (let j = Math.ceil(-q); j <= q; j++) { const px = Math.round(cx); const py = Math.round(cy + j); if (t * 13 + 3 > bayer(px, py)) this.px.set(px, py, r[j < -q * 0.3 ? 3 : 2]); } }
+      for (let s = 0; s < n; s++) { const t = s / n; const q = 1 + t * 5.5; const cx = x + x0 + (x1 - x0) * t; const cy = y + y0 + (y1 - y0) * t; for (let j = Math.ceil(-q); j <= q; j++) { const px = Math.round(cx); const py = Math.round(cy + j); const was2 = this.px.get(px, py); if (was2) this.px.set(px, py, blend(was2, r[j < -q * 0.3 ? 3 : 2], 4 + t * 10)); } }
     }
   }
   private shadow(x: number, y: number, k: number): void {
-    const p = this.px; const rx = 25 * k; const cv = ramp('canvas'); const deep = hex(F.shadow);
-    for (let j = -5; j <= 5; j++) for (let i = Math.round(-rx); i <= rx; i++) { const q = (i / rx) ** 2 + (j / 5) ** 2; if (q > 1) continue; const px = Math.round(x) + i; const py = y + 1 + j; if (!p.get(px, py)) continue; if (q < 0.55 || bayer(px, py) < 9) p.set(px, py, q < 0.55 ? deep : cv[0]); }
+    const p = this.px; const rx = 24 * k; const deep = hex(F.shadow);
+    for (let j = -5; j <= 5; j++) for (let i = Math.round(-rx); i <= rx; i++) { const q = (i / rx) ** 2 + (j / 5) ** 2; if (q > 1) continue; const px = Math.round(x) + i; const py = y + 1 + j; const c = p.get(px, py); if (c) p.set(px, py, blend(c, deep, F.shade)); }
   }
   /** The hall goes quiet: everything behind the men sinks. */
   private hush(k: number, ground: number): void {

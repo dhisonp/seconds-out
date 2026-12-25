@@ -4,14 +4,18 @@ import art from '../../data/sprites.json' with { type: 'json' };
 import type { Look } from '../sim/build.ts';
 import type { Body } from './animator.ts';
 import { solve, type Build, type Joints } from './rig.ts';
-import { hex, Px, sprite, turn, type Col, type P2 } from './px.ts';
+import { hex, Px, rgb, sprite, turn, type Col, type P2 } from './px.ts';
 import type { V } from './vec.ts';
 
 export type Ramp = [Col, Col, Col, Col];
 const cache = new Map<string, Ramp>();
 export const ramp = (n: string): Ramp => { let r = cache.get(n); if (!r) { r = (look.ramps as unknown as Record<string, string[]>)[n].map(hex) as Ramp; cache.set(n, r); } return r; };
 export const INK = hex(look.outline);
+/** Black hair is darker than black cloth. */
+export const hairRamp = (l: Look): string => (l.hairColor === 'black' ? 'jet' : l.hairColor);
 const M = look.man;
+const edges = new Map<Col, Col>();
+const edge = (c: Col): Col => { let v = edges.get(c); if (!v) { v = rgb((c & 255) * 0.2 + 14, ((c >> 8) & 255) * 0.12 + 10, ((c >> 16) & 255) * 0.2 + 34); edges.set(c, v); } return v; };
 const VA = Math.cos(M.view * Math.PI / 180); const VS = Math.sin(M.view * Math.PI / 180);
 /** Where the second man stands relative to the first, in pixels, for a given distance in metres. The one nearer us is lower. */
 export const apart = (gap: number): P2 => [gap * VA * M.scale, gap * VS * M.scale * M.ground];
@@ -36,11 +40,11 @@ class Sheet {
       d[j] = line; m[j] = 2;
     }
   }
-  /** The hard black edge round the whole man. */
-  ink(c: Col): void {
-    const { w, h, d } = this.px; const out: number[] = [];
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (d[i]) continue; if ((x > 0 && d[i - 1]) || (x < w - 1 && d[i + 1]) || (y > 0 && d[i - w]) || (y < h - 1 && d[i + w])) out.push(i); }
-    for (const i of out) d[i] = c;
+  /** The edge round the whole man, each stretch in a dark cousin of the colour beside it. */
+  ink(): void {
+    const { w, h, d } = this.px; const out: [number, Col][] = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = y * w + x; if (d[i]) continue; const c = (x < w - 1 && d[i + 1]) || (y < h - 1 && d[i + w]) || (x > 0 && d[i - 1]) || (y > 0 && d[i - w]); if (c) out.push([i, edge(c)]); }
+    for (const [i, c] of out) d[i] = c;
   }
 }
 
@@ -90,7 +94,7 @@ function head(l: Look, view: 'front' | 'back', ang: number, flip: boolean, b: Bo
   const eye = eyes ? INK : sk[1];
   s.blit(sprite(H[view], { 0: sk[0], 1: sk[1], 2: sk[2], 3: sk[3], e: eye, w: eyes ? hex('#f3ead8') : sk[2], m: mouth ? hex('#3a0f18') : sk[0] }), 0, 0);
   if (mouth && view === 'front') s.rect(10, 16, 5, 1, hex('#3a0f18')).rect(10, 15, 4, 1, hex('#f3ead8'));
-  const hr = ramp(gear ? 'brown' : l.hairColor); const hk = { 0: hr[0], 1: hr[1], 2: hr[2], 3: hr[3] };
+  const hr = ramp(gear ? 'brown' : hairRamp(l)); const hk = { 0: hr[0], 1: hr[1], 2: hr[2], 3: hr[3] };
   if (l.beard) s.blit(sprite(art.beard[view], hk), 0, 0);
   if (l.hair !== 'bald') s.blit(sprite((art.hair as Record<string, { front: string[]; back: string[] }>)[l.hair][view], hk), 0, 0);
   const br = ramp('bruise'); const bl = ramp('blood');
@@ -277,7 +281,7 @@ export function drawMan(b: Body, l: Look, bd: Build, side: 0 | 1, jt?: Joints): 
 
   if (front(farArm)) fore(farArm, 0);
   if (front(nearArm) || near(J.elbow[nearArm]) >= nk) { upper(nearArm, 0); fore(nearArm, 0); }
-  sheet.ink(INK);
+  sheet.ink();
   return { s: sheet.px, ox, oy, glove: tips, head: P(J.head), feet: [P(b.feet[0].at), P(b.feet[1].at)] };
 }
 

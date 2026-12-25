@@ -5,6 +5,9 @@ import { OPPONENTS } from '../sim/build.ts';
 import { CALLS, CAMP, CORNER, E, HABITS } from '../sim/config.ts';
 import type { CallSpec, Ev, Fight, PlanId, ToneId } from '../sim/types.ts';
 import T from '../../data/text.json' with { type: 'json' };
+import look from '../../data/look.json' with { type: 'json' };
+import { measure } from '../view/letters.ts';
+import { web } from '../view/px.ts';
 import { chip, glove } from '../view/badge.ts';
 import { fill, h } from './dom.ts';
 import { habitSheet } from './sheet.ts';
@@ -17,6 +20,10 @@ export const clock = (ticks: number): string => {
   return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
 };
 const last = (n: string): string => n.split(' ').pop()!;
+/** A long name needs the room more than the glove does. */
+const mitt = (name: string, gloves: string, cls = ''): Node | null => (measure('bill', last(name).toUpperCase()) > look.layout.name ? null : chip(glove(gloves), cls));
+/** Each man's name sits on the colour of his trunks. */
+const own = (trunks: string): string => `--own:${web((look.ramps as Record<string, string[]>)[trunks][2])}`;
 
 export function fightScreen(app: App): void {
   const S = app.session;
@@ -27,7 +34,7 @@ export function fightScreen(app: App): void {
   const time = h('b', {}); const rnd = h('span', {});
   const shout = h('div', { class: 'shout', 'aria-live': 'assertive' });
   const big = h('div', { class: 'count', 'aria-live': 'assertive' });
-  const hud = h('div', { class: 'hud bout' }, h('span', { class: 'nm' }, chip(glove(OPPONENTS[S.opp].look.gloves)), last(OPPONENTS[S.opp].name)), h('span', { class: 'ck' }, rnd, time), h('span', { class: 'nm r' }, last(S.me.name), chip(glove(S.me.look.gloves), 'flip')));
+  const hud = h('div', { class: 'hud bout' }, h('span', { class: 'nm', style: own(OPPONENTS[S.opp].look.trunks) }, mitt(OPPONENTS[S.opp].name, OPPONENTS[S.opp].look.gloves), last(OPPONENTS[S.opp].name)), h('span', { class: 'ck' }, rnd, time), h('span', { class: 'nm r', style: own(S.me.look.trunks) }, last(S.me.name), mitt(S.me.name, S.me.look.gloves, 'flip')));
   const keys: Record<string, () => void> = {};
   const loud = (t: string): void => { big.textContent = t; big.dataset.long = t.length > 7 ? '1' : ''; };
   let shoutT = 0; let towel = 0; let ending = -1; let stool: Stool | null = null; let lastSync = '';
@@ -110,7 +117,7 @@ export function fightScreen(app: App): void {
     stool = new Stool(s, app.builds);
     const X2 = T.corner;
     const count = h('b', { class: 'sixty' }); const leftNote = h('small', {});
-    const acts = h('div', { class: 'acts' }); const tones = h('div', { class: 'seg' }); const said = h('p', { class: 'pen said', 'aria-live': 'polite' });
+    const acts = h('div', { class: 'acts' }); const tones = h('div', { class: 'seg' }); const said = h('p', { class: 'win said', 'aria-live': 'polite' });
     let picking = false;
     const act = (f: () => void): void => { f(); app.sound.play('breath', 1.4); };
     const spent = (n: number): string => (n ? ' spent' : '');
@@ -142,7 +149,7 @@ export function fightScreen(app: App): void {
         }),
         btn('plan', X2.plan, () => { picking = true; draw(); }));
     };
-    const tone = (id: ToneId): void => { live.send({ k: 'tone', id }); said.textContent = `“${X2.lines[id]}”`; tones.querySelectorAll('button').forEach((b) => { b.disabled = true; b.setAttribute('aria-checked', String(b.dataset.tone === id)); }); };
+    const tone = (id: ToneId): void => { live.send({ k: 'tone', id }); app.type(said, `“${X2.lines[id]}”`); tones.querySelectorAll('button').forEach((b) => { b.disabled = true; b.setAttribute('aria-checked', String(b.dataset.tone === id)); }); };
     fill(tones, (['calm', 'honest', 'hard'] as ToneId[]).map((id) => h('button', { role: 'radio', 'aria-checked': 'false', 'data-tone': id, onclick: () => tone(id) }, X2.tones[id])));
     app.screen('corner', [], h('div', { class: 'headrow' }, h('h2', {}, X2.head, leftNote), count), acts,
       h('p', { class: 'lab tonehead' }, X2.toneHead), tones, said,
@@ -160,6 +167,6 @@ export function fightScreen(app: App): void {
 
   // ---------------------------------------------------------------- before the first bell
   ring();
-  const card = h('div', { class: 'ready' }, h('p', {}, X.intro), h('p', { class: 'note' }, X.beat), h('button', { class: 'go', id: 'bell', onclick: () => { card.remove(); live.running = true; } }, X.readyBtn));
+  const card = h('div', { class: 'ready' }, h('div', { class: 'win' }, h('p', { class: 'lead' }, X.intro), h('p', {}, X.beat)), h('button', { class: 'go', id: 'bell', onclick: () => { card.remove(); live.running = true; } }, X.readyBtn));
   app.panel.append(card);
 }

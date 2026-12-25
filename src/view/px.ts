@@ -2,10 +2,14 @@
 // No browser needed, so the same code draws the game, the sprite sheets and the tests.
 
 export type Col = number;                       // 0xAABBGGRR, ready for ImageData; 0 is clear
-export const hex = (s: string): Col => {
-  const n = parseInt(s.slice(1), 16);
-  return ((255 << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0;
-};
+/** A handheld screen has 32 steps of red, green and blue. Every colour in the game sits on one of them. */
+const five = (v: number): number => { const q = Math.round(Math.max(0, Math.min(255, v)) * 31 / 255); return (q << 3) | (q >> 2); };
+export const rgb = (r: number, g: number, b: number): Col => ((255 << 24) | (five(b) << 16) | (five(g) << 8) | five(r)) >>> 0;
+export const hex = (s: string): Col => { const n = parseInt(s.slice(1), 16); return rgb(n >> 16, (n >> 8) & 255, n & 255); };
+/** The same colour, written for the page. */
+export const web = (s: string): string => { const c = hex(s); return `#${[c & 255, (c >> 8) & 255, (c >> 16) & 255].map((v) => v.toString(16).padStart(2, '0')).join('')}`; };
+/** See-through colour, in sixteenths. */
+export const blend = (a: Col, b: Col, k: number): Col => { const t = Math.max(0, Math.min(16, Math.round(k))) / 16; const m = (n: number): number => { const v = (a >> n) & 255; return v + (((b >> n) & 255) - v) * t; }; return rgb(m(0), m(8), m(16)); };
 export type P2 = [number, number];
 
 /** 4x4 ordered dither, 0..15. The only way two colours are ever mixed. */

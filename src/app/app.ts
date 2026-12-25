@@ -9,6 +9,7 @@ import { buildFor } from '../view/builds.ts';
 import type { Frame } from '../view/animator.ts';
 import type { Build } from '../view/rig.ts';
 import { Sound } from '../view/sound.ts';
+import { layout } from '../view/layout.ts';
 import { Stage, type Shot } from '../view/stage.ts';
 import { Clip } from './clip.ts';
 import { titleScreen } from '../ui/title.ts';
@@ -83,31 +84,33 @@ export class App {
   }
 
   advance(dt: number, draw = true): void {
-    this.time += dt / 1000;
+    this.time += dt / 1000; this.stage.since += dt / 1000; this.typing?.(dt);
     this.scene?.update(dt);
     this.onFrame(dt);
     if (this.scene && draw) this.stage.render(this.scene.frame(), this.scene.shot());
   }
 
-  /** One size of pixel for the whole screen. Work out how big it can be, then how much of the screen the ring gets. */
+  /** Fit the screen to the window. Runs on every resize, so a window can change shape in the middle of a round. */
   fit(): void {
-    const W = innerWidth; const H = innerHeight; const P = look.pixel; const L = look.layout; const page = this.root.dataset.screen; const name = (page === 'builder' && this.root.dataset.step === '2' ? 'builder2' : page) as keyof typeof L | undefined;
-    const side = W > H * 1.1 && W >= 640;
-    const u = Math.max(2, Math.min(P.max, Math.floor(Math.min(W / (side ? P.sideWide : P.wide), H / (side ? P.sideTall : P.tall)))));
-    const w = Math.ceil(W / u); const hh = Math.ceil(H / u);
-    const bench = Math.round(Math.max(L.side[0], Math.min(L.side[2], w * L.side[1])));
-    const share = (name && typeof L[name] === 'number' ? L[name] as number : 0.5) * (H / u < 330 ? 0.86 : 1);
-    const rw = side ? w - bench : w; const rh = side ? hh : Math.round(share * hh);
-    this.root.dataset.side = side ? '1' : ''; document.documentElement.style.setProperty('--u', `${u}px`);
-    this.root.style.gridTemplate = side ? `100% / ${rw * u}px minmax(0, 1fr)` : `${rh * u}px minmax(0, 1fr) / 100%`;
-    this.stage.resize(rw, rh, u);
+    const page = this.root.dataset.screen ?? ''; const f = layout(innerWidth, innerHeight, devicePixelRatio, page === 'builder' && this.root.dataset.step === '2' ? 'builder2' : page);
+    this.root.dataset.side = f.side ? '1' : ''; this.root.dataset.roomy = f.roomy ? '1' : ''; document.documentElement.style.setProperty('--u', `${f.u}px`);
+    this.root.style.gridTemplate = f.side ? `100% / ${f.ring[0] * f.u}px minmax(0, 1fr)` : `${f.ring[1] * f.u}px minmax(0, 1fr) / 100%`;
+    this.stage.resize(f.ring[0], f.ring[1], f.u);
     if (this.scene && this.stage.fighters) this.stage.render(this.scene.frame(), this.scene.shot());
+  }
+
+  private typing: ((dt: number) => void) | null = null;
+  /** Print a line letter by letter. The rest is there but unseen, so nothing moves and a screen reader gets it whole. */
+  type(e: HTMLElement, text: string): void {
+    if (this.calm) { e.textContent = text; return; }
+    const on = h('span', {}); const off = h('span', { class: 'unsaid' }, text); fill(e, on, off); let n = 0;
+    this.typing = (dt) => { n += dt * look.fx.letters / 1000; const k = Math.min(text.length, Math.floor(n)); on.textContent = text.slice(0, k); off.textContent = text.slice(k); if (k === text.length) this.typing = null; };
   }
 
   /** Swap screens. `name` drives layout in the stylesheet. */
   screen(name: string, over: Node[], ...panel: (Node | null)[]): void {
     this.root.dataset.screen = name;
-    this.onFrame = () => {}; this.onKey = () => {};
+    this.onFrame = () => {}; this.onKey = () => {}; this.typing = null; if (!this.calm) this.stage.since = 0;
     this.stage.hideMe = false; this.stage.hideOpp = false;
     fill(this.over, ...over); fill(this.panel, ...panel);
     this.panel.scrollTop = 0;

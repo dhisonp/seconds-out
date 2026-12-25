@@ -2,8 +2,8 @@
 import look from '../../data/look.json' with { type: 'json' };
 import type { Look } from '../sim/build.ts';
 import type { Body } from './animator.ts';
-import { INK, ramp, type Ramp } from './man.ts';
-import { bayer, hex, Px, type Col, type P2 } from './px.ts';
+import { hairRamp, INK, ramp, type Ramp } from './man.ts';
+import { blend, hex, Px, type Col, type P2 } from './px.ts';
 
 /** A lump of flesh: centre, half-widths, how far it stands out, how far forward it starts, tilt in degrees. */
 type Lump = [x: number, y: number, rx: number, ry: number, out: number, from?: number, tilt?: number];
@@ -49,7 +49,7 @@ const WIDE: Record<string, number> = { stocky: 1.1, tall: 0.96, lean: 0.92, medi
 
 export function drawCorner(p: Px, b: Body, l: Look, time: number): void {
   const { w, h } = p; const skin = ramp(l.skin); const tr = ramp(l.trunks); const tm = ramp(l.trim); const gl = ramp(l.gloves);
-  const hair = ramp(l.hairColor === 'black' ? 'black' : l.hairColor); const g = WIDE[l.build] ?? 1; const cx = Math.round(w / 2) + 4; const tired = Math.max(0, Math.min(1, b.tired));
+  const hair = ramp(hairRamp(l)); const g = WIDE[l.build] ?? 1; const cx = Math.round(w / 2) + 4; const tired = Math.max(0, Math.min(1, b.tired));
   backdrop(p, time);
   const top = h - C.sitting; // where his neck meets his chest
   // Breathing: quick and high when he's blown, slow and small when he isn't.
@@ -105,15 +105,15 @@ function head(p: Px, cx: number, cy: number, b: Body, l: Look, skin: Ramp, hair:
   // Ears first shape the outline, so draw the whole solid once, then recolour hair, beard and bruises over it.
   paint(p, s, cx, cy, skin);
   const line = (x: number): number => -13 + Math.abs(x) * 0.02 - (Math.abs(x) > 14 ? -(Math.abs(x) - 14) * 1.6 : 0);
-  if (l.hair !== 'bald') paint(p, s, cx, cy, skin, (x, y, k) => (y < line(x) || (Math.abs(x) > 19 && y < -2 && Math.abs(x) < 23) ? hair[l.hair === 'curly' && bayer(x + 40, y + 40) % 5 === 0 ? Math.min(3, k + 1) : Math.max(0, k)] : null));
+  if (l.hair !== 'bald') paint(p, s, cx, cy, skin, (x, y, k) => (y < line(x) || (Math.abs(x) > 19 && y < -2 && Math.abs(x) < 23) ? hair[l.hair === 'curly' && k < 3 && (x + 60 + ((y + 60) >> 2 & 1) * 3) % 6 < 2 && (y + 60) % 4 < 1 ? k + 1 : k] : null));
   if (l.hair === 'curly') for (let i = 0; i < 15; i++) { const a = Math.PI * (1 + i / 14); const x = Math.round(cx + Math.cos(a) * 22); const y = Math.round(cy - 10 + Math.sin(a) * 21); p.rect(x - 2, y - 1, 5, 4, INK); p.rect(x - 1, y - 2, 3, 6, INK); p.rect(x - 1, y - 1, 3, 4, hair[i < 7 ? 2 : 1]); p.set(x, y - 1, hair[i < 7 ? 3 : 2]); }
   if (l.hair === 'flat') {
     const shape = (o: number): P2[] => [[cx - 18 - o, cy - 33 - o], [cx + 18 + o, cy - 33 - o], [cx + 21 + o, cy - 29], [cx + 21 + o, cy - 13], [cx + 13, cy - 12], [cx - 13, cy - 12], [cx - 21 - o, cy - 13], [cx - 21 - o, cy - 29]];
-    p.poly(shape(1), INK); p.poly(shape(0), (x, y) => (y < cy - 30 ? hair[3] : x > cx + 14 + (y & 1) ? hair[1] : (x * 5 + y * 3) % 7 === 0 ? hair[y < cy - 22 ? 3 : 1] : hair[2]));
+    p.poly(shape(1), INK); p.poly(shape(0), (x, y) => (y < cy - 30 ? hair[3] : x > cx + 14 + (y & 1) ? hair[1] : y < cy - 27 && x < cx + 6 ? hair[3] : y > cy - 17 ? hair[1] : hair[2]));
   }
   if (l.beard) paint(p, s, cx, cy, skin, (x, y, k) => { const a = Math.abs(x); const edge = a > 17 ? 1 : a > 12 ? 12 + (17 - a) : a > 8 ? 15 : 14; return y > edge && !(a < 6 && y > 16 && y < 21) && !(a < 2 && y < 16) ? hair[Math.max(0, k - (k > 1 ? 0 : 0))] : null; });
   // Bruising spreads out from the eye.
-  [-1, 1].forEach((d, i) => { const v = q[i]; if (!v) return; paint(p, s, cx, cy, skin, (x, y, k) => { const r = Math.hypot((x - d * 10) / (7 + v * 6), (y - 3) / (5 + v * 6)); return r < 0.75 || (r < 1 && bayer(x + 40, y + 40) < 8) ? br[Math.min(3, k + (v < 0.5 ? 1 : 0))] : null; }); });
+  [-1, 1].forEach((d, i) => { const v = q[i]; if (!v) return; paint(p, s, cx, cy, skin, (x, y, k) => { const r = Math.hypot((x - d * 10) / (7 + v * 6), (y - 3) / (5 + v * 6)); const c = br[Math.min(3, k + (v < 0.5 ? 1 : 0))]; return r < 0.62 ? c : r < 0.95 ? blend(skin[k], c, 7) : null; }); });
 
   // Eyes.
   const blink = (t * 1000 % 3700) < 130 || (tired > 0.55 && (t * 1000 % 2300) < 420);
@@ -146,14 +146,21 @@ function head(p: Px, cx: number, cy: number, b: Body, l: Look, skin: Ramp, hair:
 }
 
 /** The corner itself: pad, ropes running away on both sides, and the dark hall behind. */
+const backs = new Map<string, Uint32Array>();
 function backdrop(p: Px, time: number): void {
+  // The crowd only has two ways of sitting, so each is painted once per window size.
+  const beat = Math.floor(time * 1.3) % 2; const key = `${p.w},${p.h},${beat}`; let v = backs.get(key);
+  if (!v) { paintBack(p, beat); if (backs.size > 7) backs.clear(); v = p.d.slice(); backs.set(key, v); }
+  p.d.set(v);
+}
+function paintBack(p: Px, beat: number): void {
   const { w, h } = p; const c = look.place as Record<string, string>; const cx = Math.round(w / 2) + 4; const n = [c.night0, c.night1, c.night2, c.night3].map(hex);
-  for (let y = 0; y < h; y++) { const v = Math.min(2.99, (y / h) * 3.2); const i = Math.floor(v); for (let x = 0; x < w; x++) p.d[y * w + x] = (v - i) * 16 > bayer(x, y) + 0.5 ? n[i + 1] : n[i]; }
+  for (let y = 0; y < h; y++) { const v = Math.min(2.99, (y / h) * 3.2); const i = Math.floor(v); for (let x = 0; x < w; x++) p.d[y * w + x] = blend(n[i], n[i + 1], (v - i) * 16); }
   // Faces out in the dark, big and soft-edged.
-  const T = look.crowd; const beat = Math.floor(time * 1.3);
-  for (let r = 0; r < 3; r++) for (let i = -1; i < w / 26 + 1; i++) { const k = (i * 7 + r * 5) & 7; const x = i * 27 + (r % 2) * 13 + (k & 3); const y = h - 128 + r * 26 + (k & 1 ? beat % 2 : 0); const t = T[Math.min(1, r)]; const coat = hex(t.coat[k % t.coat.length]); p.rect(x - 2, y + 17, 26, 70, hex(t.line)); p.rect(x - 1, y + 18, 24, 70, coat); const f = hex(t.face[k % t.face.length]); p.rect(x + 6, y, 10, 18, f); p.rect(x + 5, y + 3, 12, 11, f); p.rect(x + 6, y - 1, 10, 6, hex(t.hair[0])); p.rect(x + 5, y + 1, 2, 9, hex(t.hair[0])); p.rect(x + 8, y + 9, 2, 1, hex(t.line)); p.rect(x + 13, y + 9, 2, 1, hex(t.line)); p.rect(x + 9, y + 14, 5, 1, hex(t.line)); }
+  const T = look.crowd;
+  for (let r = 0; r < 3; r++) for (let i = -1; i < w / 26 + 1; i++) { const k = (i * 7 + r * 5) & 7; const x = i * 27 + (r % 2) * 13 + (k & 3); const y = h - 128 + r * 26 + (k & 1 ? beat : 0); const t = T[Math.min(1, r)]; const coat = hex(t.coat[k % t.coat.length]); p.rect(x - 2, y + 17, 26, 70, hex(t.line)); p.rect(x - 1, y + 18, 24, 70, coat); const f = hex(t.face[k % t.face.length]); p.rect(x + 6, y, 10, 18, f); p.rect(x + 5, y + 3, 12, 11, f); p.rect(x + 6, y - 1, 10, 6, hex(t.hair[0])); p.rect(x + 5, y + 1, 2, 9, hex(t.hair[0])); p.rect(x + 8, y + 9, 2, 1, hex(t.line)); p.rect(x + 13, y + 9, 2, 1, hex(t.line)); p.rect(x + 9, y + 14, 5, 1, hex(t.line)); }
   // Smoky light falling from the top left.
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.abs(x - 30 - y * 0.55); const k = 5 - d * 0.09 - y * 0.012; if (k > bayer(x, y) + 0.5) p.set(x, y, hex(c.smoke)); }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.abs(x - 30 - y * 0.55); const k = d < 26 ? 5 - y * 0.018 : d < 44 ? 3 - y * 0.012 : 0; if (k >= 0.5) p.set(x, y, blend(p.get(x, y), hex(c.smoke), k)); }
   K.ropes.forEach((_, i) => {
     const q = ramp(i % 3 === 0 ? 'ropeRed' : 'rope'); const y0 = h - 148 + i * 29;
     for (let x = 0; x < w; x++) { const d = Math.abs(x - cx); const y = Math.round(y0 + d * (0.05 + i * 0.09)); const th = 4 + Math.round(d / 40); p.rect(x, y - 1, 1, th + 2, INK); p.rect(x, y, 1, th, q[2]); p.rect(x, y, 1, 1, q[3]); p.rect(x, y + th - 1, 1, 1, q[1]); }

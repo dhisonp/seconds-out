@@ -2,6 +2,14 @@
 import { build, transform } from 'esbuild';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fontCss } from './font.ts';
+import { web } from '../src/view/px.ts';
+
+/** data/theme.json as CSS variables. */
+function colours(): string {
+  const T = JSON.parse(readFileSync('data/theme.json', 'utf8')) as { all: Record<string, string>; backdrop: Record<string, Record<string, string>> };
+  const vars = (o: Record<string, string>): string => Object.entries(o).map(([k, v]) => `--${k}:${web(v.slice(0, 7))}${v.slice(7)}`).join(';');
+  return `:root{${vars({ ...T.all, ...T.backdrop.base })}}` + Object.entries(T.backdrop).filter(([k]) => k !== 'base').map(([k, v]) => `[data-screen="${k}"]{${vars(v)}}`).join('');
+}
 
 export async function bundle(): Promise<string> {
   const out = await build({
@@ -14,7 +22,7 @@ export async function bundle(): Promise<string> {
           // 12u -> twelve picture pixels.
           const css = readFileSync(a.path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(?<![\w#.-])(-?\d*\.?\d+)u\b/g, 'calc(var(--u)*$1)');
           const r = await transform(css, { loader: 'css', minify: true });
-          return { contents: fontCss() + r.code, loader: 'text' };
+          return { contents: fontCss() + colours() + r.code, loader: 'text' };
         });
       },
     }],
