@@ -1,8 +1,37 @@
 # Balance
 
-Does a good eye win fights? Computer stand-ins played whole fights with the same buttons you get. They see only his posture, his hands and the distance, a quarter of a second or more late. They never see the engine's odds.
+Two questions. Does running the gym well win belts? And does a good eye win fights?
 
-**These are not people.** They know which habit to look for before the bell. Whether a person can spot it on tape is the question only you can answer.
+**The players here are computer stand-ins, not people.** They already know what a habit looks like. Whether a person can spot one on tape is the question only you can answer.
+
+## Running the gym
+
+90 careers a row, 60 weeks each. Belt figures are good to about ±10 points.
+
+| How he runs it | Won a belt | Middle week it came | Gym closed | Won, first three fights | Won, all fights |
+|---|---|---|---|---|---|
+| Signs whoever rings, same work every week, stays home on fight night | **0%** | – | 4% | 34% | 16% |
+| Watches tape and calls the fight well, ignores the gym | **1%** | 56 | 8% | 52% | 34% |
+| Runs good weeks, never watches tape, sends Walt | **6%** | 60 | 19% | 76% | 38% |
+| Good weeks, tape, pads, fixes his own men's faults, sends Walt | **61%** | 43 | 0% | 76% | 49% |
+| All of that, and works the corner himself | **74%** | 40 | 4% | 78% | 57% |
+
+What that says:
+
+- **The game is won outside the ring.** Calling fights brilliantly while ignoring the gym almost never wins a belt. Good weeks, tape and pads win one about three times in five, even with Walt in the corner.
+- **Being in the corner yourself still counts:** 74% against 61%. That gap is inside the margin of error for 90 careers, though every run so far has pointed the same way.
+- **Tape and pads are what separate a manager from a trainer.** The same good weeks without them win 6%.
+- **Too much money late on.** By week 60 the good ones have about $6,000 and little to spend it on.
+
+Run it again: `node tools/manager.ts 90 60` (about two minutes). Raw figures are in `data/manager-results.json`.
+
+# Calling a fight
+
+The fight itself hasn't changed since these were measured: the 20 recorded fights still match to the last number.
+
+Computer stand-ins played whole fights with the same buttons you get. They see only his posture, his hands and the distance, a quarter of a second or more late. They never see the engine's odds.
+
+They know which habit to look for before the bell.
 
 ## Against the targets
 
