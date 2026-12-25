@@ -1,12 +1,13 @@
 // Runs a fight in real time: engine ticks in, frames and effects out. Also records the inputs.
 import { create, step } from '../sim/engine.ts';
 import type { Ev, Fight, FightSetup, Input } from '../sim/types.ts';
-import { Animator, mixFrames, type Frame } from '../view/animator.ts';
+import { Animator, type Frame } from '../view/animator.ts';
 import type { Shot } from '../view/stage.ts';
 import type { Build } from '../view/rig.ts';
 import type { Sound } from '../view/sound.ts';
+import look from '../../data/look.json' with { type: 'json' };
 
-const TICK = 1000 / 60;
+const TICK = 1000 / 60; const HOLD = look.stage.hold; const FX = look.fx;
 /** Distributes over a union, so each kind of input keeps its own fields. */
 type NoT<T> = T extends unknown ? Omit<T, 't'> : never;
 export type LiveInput = NoT<Input>;
@@ -20,9 +21,9 @@ export class Live {
   running = true;
   calm: boolean;
   private queue: LiveInput[] = [];
-  private prev: Frame; private cur: Frame;
+  private cur: Frame; private n = 0;
   private acc = 0; private freeze = 0; private slow = 0; private slowRate = 1;
-  private flash = 0; private zoom = 0; private shake = 0; private time = 0; private focus = 0;
+  private shake = 0; private time = 0; private burst = -1; private burstOn: 0 | 1 = 1;
   excite = 0;
   private sound: Sound | null;
 
@@ -31,15 +32,22 @@ export class Live {
     this.s = create(setup);
     this.anim = new Animator(builds);
     this.anim.snap(this.s);
-    this.prev = this.cur = this.anim.frame(this.s);
+    this.cur = this.anim.frame(this.s);
+  }
+
+  /** Move the animation on, but only redraw every few ticks, the way a sprite is animated. Landed gloves, and slow motion, always get their drawing. */
+  private pose(force = false): void {
+    this.anim.tick(this.s); this.n++;
+    const hold = this.slow > 0 ? look.stage.holdSlow : HOLD;
+    if (force || this.n % hold === 0 || this.anim.key) { const last = this.cur.f; this.cur = { ...this.anim.frame(this.s), last }; }
   }
 
   send(i: LiveInput): void { this.queue.push(i); }
 
   update(dt: number): void {
     this.time += dt / 1000;
-    this.flash = Math.max(0, this.flash - dt / 170);
-    this.zoom *= Math.pow(0.9975, dt); this.shake *= Math.pow(0.992, dt);
+    if (this.burst >= 0) this.burst += dt / 1000;
+    this.shake *= Math.pow(0.99, dt); if (this.shake < 0.4) this.shake = 0;
     this.excite = Math.max(0, this.excite - dt / 2600);
     if (!this.running) { this.idle(dt); return; }
     if (this.freeze > 0) { this.freeze -= dt; return; }
@@ -53,9 +61,9 @@ export class Live {
       this.inputs.push(...now);
       const phase = this.s.phase;
       const ev = step(this.s, this.setup, now);
-      if (this.s.phase !== 'corner') { this.prev = this.cur; this.anim.tick(this.s); this.cur = this.anim.frame(this.s); }
+      if (this.s.phase !== 'corner') this.pose();
       if (ev.length) { this.effects(ev); this.onEvents(ev, this.s); }
-      if (phase === 'corner' && (this.s.phase as string) === 'fight') { this.anim.snap(this.s); this.prev = this.cur = this.anim.frame(this.s); }
+      if (phase === 'corner' && (this.s.phase as string) === 'fight') { this.anim.snap(this.s); this.cur = this.anim.frame(this.s); }
       if (this.freeze > 0) break;
     }
   }
@@ -63,7 +71,7 @@ export class Live {
   /** Before the bell: they bounce on the spot. */
   private idle(dt: number): void {
     this.acc += Math.min(dt, 120);
-    while (this.acc >= TICK) { this.acc -= TICK; this.prev = this.cur; this.anim.tick(this.s); this.cur = this.anim.frame(this.s); }
+    while (this.acc >= TICK) { this.acc -= TICK; this.pose(); }
   }
 
   /** The big effects are reserved for a called answer landing clean, and for knockdowns. Everything else only makes a sound. */
@@ -82,13 +90,13 @@ export class Live {
         case 'throw': S?.play('breath', 0.5); break;
         case 'payoff':
           S?.play('payoff'); S?.crowd(1, 0.05); this.settle(1.2);
-          this.freeze = 115; this.slow = 900; this.slowRate = 0.22; this.excite = 1;
-          if (!this.calm) { this.flash = 1; this.zoom = 0.17; this.shake = 0.030; this.focus = -0.16; }
+          this.freeze = FX.freeze; this.slow = 900; this.slowRate = 0.22; this.excite = 1; this.burst = 0; this.burstOn = 1;
+          if (!this.calm) this.shake = FX.shake;
           break;
         case 'kd':
           S?.play('payoff', 1.1); S?.play('fall', 1); S?.crowd(1, 0.05); this.settle(4);
-          this.freeze = 170; this.slow = 1500; this.slowRate = 0.3; this.excite = 1.4;
-          if (!this.calm) { this.flash = 0.8; this.zoom = 0.10; this.shake = 0.04; this.focus = e.f === 1 ? -0.2 : 0.2; }
+          this.freeze = FX.freeze * 1.3; this.slow = 1500; this.slowRate = 0.3; this.excite = 1.4; this.burst = 0; this.burstOn = e.f as 0 | 1;
+          if (!this.calm) this.shake = FX.shake * 1.4;
           break;
         case 'hurt': S?.crowd(0.5, 0.1); this.settle(1.5); break;
         case 'count': S?.play('tick', 1); break;
@@ -100,10 +108,10 @@ export class Live {
   private settleAt = -1;
   private settle(sec: number): void { this.settleAt = this.time + sec; }
 
-  frame(): Frame { return mixFrames(this.prev, this.cur, this.acc / TICK); }
+  frame(): Frame { return this.cur; }
   shot(): Shot {
     if (this.settleAt > 0 && this.time > this.settleAt) { this.settleAt = -1; this.sound?.crowd(0.05, 1.6); }
-    return { zoom: 1 + this.zoom, shake: this.shake, flash: this.flash > 0.55 ? this.flash : 0, tape: this.setup.tape, time: this.time, focus: this.focus * Math.min(1, this.zoom * 8) };
+    return { shake: this.shake, tape: this.setup.tape, time: this.time, burst: this.burst, burstOn: this.burstOn, calm: this.calm };
   }
   get slowed(): boolean { return this.freeze > 0 || this.slow > 0; }
 }

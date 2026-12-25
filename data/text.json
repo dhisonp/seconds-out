@@ -5,6 +5,7 @@
     "head": "Your fighter", "who": "Who he is", "make": "How he's made", "flaw": "His flaw",
     "name": "Name", "look": "Look", "weight": "Weight",
     "left": "to spend", "surprise": "Surprise me", "next": "Next", "back": "Back", "done": "Sign him",
+    "short": { "light": "Light", "middle": "Middle", "heavy": "Heavy" },
     "weights": { "light": "More punches, fewer knockouts.", "middle": "A bit of everything.", "heavy": "One punch can end it. Either way." },
     "stats": { "hands": "Hands", "power": "Power", "feet": "Feet", "engine": "Engine", "defense": "Defense", "heart": "Heart" },
     "statNote": { "hands": "speed", "power": "weight behind it", "feet": "getting there", "engine": "lasting", "defense": "not getting hit", "heart": "getting up" },
@@ -20,9 +21,9 @@
     "hint": "Watch him, not the punches. Pause when something looks wrong."
   },
   "camp": {
-    "head": "Camp", "sub": "Time for two things.", "drill": "Drill", "for": "", "combo": "Drill a combination", "go": "To the ring", "tape": "Back to the tape",
+    "head": "Camp", "sub": "Time for two things.", "drill": "Drill", "for": "", "combo": "Drill a combination", "go": "To the ring", "tape": "Tape",
     "conditioning": "Roadwork", "conditioningNote": "He fades later.", "defense": "Defense", "defenseNote": "He gets hit clean less.",
-    "flaw": "Fix his flaw", "flawNote": "It shows less in this fight.", "noMarks": "Nothing in the notebook, so no answers to drill.", "comboNote": "Adds it as a call."
+    "flaw": "Fix his flaw", "flawNote": "It shows less.", "noMarks": "Nothing in the notebook, so no answers to drill.", "comboNote": "Adds it as a call."
   },
   "fight": {
     "round": "Round", "towel": "Hold to throw in the towel", "towelHold": "Keep holding", "empty": "No call drilled", "ready": "Seconds out", "readyBtn": "Ring the bell",

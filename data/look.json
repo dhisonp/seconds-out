@@ -1,6 +1,6 @@
 {
   "_note": "Everything about how it looks. Ramps run shadow, mid, light, highlight.",
-  "pixel": { "phone": 2, "wide": 3, "wideFrom": 760 },
+  "pixel": { "wide": 190, "tall": 380, "sideWide": 400, "sideTall": 240, "max": 6 },
   "skeleton": { "hip": 0.93, "spineLow": 0.20, "spineHigh": 0.32, "head": 0.185, "shoulder": 0.195, "shoulderDrop": 0.045, "upperArm": 0.29, "foreArm": 0.25, "gloveOut": 0.10, "hipWidth": 0.10, "thigh": 0.45, "shin": 0.42, "ankle": 0.075 },
   "builds": {
     "medium": { "h": 1.0,  "w": 1.0,  "arm": 1.0,  "leg": 1.0,  "muscle": 1.0,  "belly": 1.0 },
@@ -34,14 +34,46 @@
     "apron": ["#14101f", "#2a1626", "#54202c", "#7e2f33"],
     "rope": ["#5b5468", "#b9b0ac", "#efe6d2", "#fffaf0"],
     "ropeRed": ["#4a1020", "#8f1c25", "#d23b2c", "#f47a4f"],
-    "crowd": ["#0f0d1a", "#191526", "#2a2236", "#43344a"],
     "wood": ["#1d1420", "#3a2528", "#5d3b30", "#85573c"]
   },
-  "hall": { "top": "#0a0914", "mid": "#171326", "low": "#251b2f", "smoke": "#4a4258", "lamp": "#fff0c4" },
+  "fx": { "white": 0.06, "rays": 0.24, "hush": 1.2, "freeze": 230, "shake": 4, "star": 0.34, "whiteCol": "#fff7ea", "hitCol": "#d23b2c", "rayA": "#d23b2c", "rayB": "#f6c04a", "sweat": "#dff0f4", "shadow": "#2b3048" },
+  "corner": { "sitting": 116, "neck": 24, "fps": 10, "breathSlow": 2.1, "breathFast": 6.2, "light": [-0.42, -0.6, 0.68], "cuts": [0.1, 0.5, 0.9], "faceCuts": [0.12, 0.5, 0.9], "crease": 3.2 },
+  "tape": { "keep": 0.36, "line": 0.86, "ramp": ["#12140f", "#23271c", "#3a4030", "#565d45", "#747a5c", "#959973", "#b5b68c", "#d2d1a8", "#ecead0"] },
+  "crowd": [
+    { "coat": ["#171226", "#1c152d", "#201731"], "face": ["#3a2738", "#33233a"], "hair": ["#120e20"], "line": "#0f0c1b", "rim": "#2b1f3b", "shirt": "#2b1f3b" },
+    { "coat": ["#261c38", "#2c1f38", "#212442"], "face": ["#6d4550", "#4e2f3c", "#7a5050"], "hair": ["#171226", "#2c1a22"], "line": "#110d1e", "rim": "#463050", "shirt": "#6a5a70" },
+    { "coat": ["#3a2a45", "#2a3658", "#53303c", "#33404a", "#4a3a34"], "face": ["#b87a62", "#8a5648", "#5f3a38", "#c98d70"], "hair": ["#241a2e", "#3a2226", "#6a5148", "#8a8090"], "line": "#120e1c", "rim": "#7a5a78", "shirt": "#cfc4bc" }
+  ],
+  "place": {
+    "night0": "#0b0a18", "night1": "#141027", "night2": "#201733", "night3": "#2f2041", "smoke": "#4a3a5c",
+    "steel0": "#1c1b2b", "steel1": "#3d3d54", "steel2": "#7b7c92", "lamp0": "#fffbe0", "lamp1": "#ffe08a", "lamp2": "#c98a4a",
+    "crowd0": "#120e20", "crowd1": "#1d1630", "crowd2": "#2c2040", "crowd3": "#4b3658", "rim": "#7a5670", "shirt": "#a99aa6",
+    "coatA": "#3a2a3f", "coatB": "#2a3350", "coatC": "#4d2a35", "hat": "#241a2e", "hairA": "#2c1a22", "hairB": "#5b4650",
+    "faceA": "#a26a58", "faceB": "#6d4550", "faceC": "#4e2f3c",
+    "wall1": "#8a7a66", "wall2": "#a8967a", "wall3": "#b9a88a", "wallG0": "#2f4f4a", "wallG1": "#3f6a5e", "wallG2": "#4c7a6a",
+    "day0": "#f2ecc8", "day1": "#d8d3ae", "day2": "#fffbe6", "tape": "#e9e0c9", "locker0": "#27384a", "locker1": "#3f5a70", "locker2": "#6485a0", "wood1": "#4a2f28", "wood2": "#8a5a3a",
+    "gcanvas0": "#3a4a58", "gcanvas1": "#5d7480", "gcanvas2": "#8ba0a4", "gcanvas3": "#b4c2bd"
+  },
   "outline": "#0b0912",
-  "light": { "dir": [0.28, 1.0, 0.42], "ambient": 0.30, "gain": 0.86, "wrap": 0.25, "rim": 0.34 },
-  "camera": { "fov": 27, "height": 1.72, "lookY": 0.98, "swing": 24, "follow": 0.045, "maxLag": 30, "minWidth": 2.02, "perGap": 0.55, "pad": 0.0, "vertical": 2.3 },
-  "downCamera": { "body": 1.25, "near": 1.2, "far": 2.1, "pad": 1.0 },
-  "tapeCamera": { "height": 1.62, "swing": 20, "follow": 0.028, "maxLag": 34, "minWidth": 2.0, "perGap": 0.55 },
-  "outlineDepth": 0.055
+  "sign": ["cream", "red"],
+  "layout": { "title": 0.56, "builder": 0.42, "builder2": 0.33, "tape": 0.43, "camp": 0.3, "fight": 0.53, "corner": 0.44, "result": 0.48, "after": 0.43, "side": [190, 0.48, 216], "shortSide": 0.42 },
+  "stage": { "half": 2.45, "settle": 0.045, "maxTurn": 26, "slide": 0.09, "pan": 0.07, "downLook": 0.55, "pairLook": -0.3, "downPan": 0.06, "cleanForce": 15, "turnLift": 0.6, "hold": 3, "holdSlow": 2, "layer": [660, 320], "ground": 276, "farEdge": 36, "ropes": [17, 32, 47, 62], "edge": 178, "crowdSlide": 0.6, "backSlide": 0.32 },
+  "man": {
+    "scale": 62, "view": 22, "ground": 0.27, "sheet": [190, 150], "floor": 14, "headStep": 0.2, "headDrop": 7, "chin": 0.24,
+    "light": [-0.5, 0.72, 0.62], "tones": [0.93, 0.36], "waist": [0.165, 0.125], "shorts": 0.74, "band": 5,
+    "glove": { "out": 7, "long": 9.2, "wide": 7.6 },
+    "torso": [[0, 0.150, 0.115], [0.25, 0.158, 0.115], [0.5, 0.190, 0.130], [0.72, 0.222, 0.148], [0.86, 0.222, 0.130], [0.96, 0.150, 0.100], [1.02, 0.09, 0.08]],
+    "muscles": [
+      { "c": 0, "both": true, "p": [[6, 0.61], [30, 0.585], [56, 0.60], [78, 0.68]] },
+      { "c": 1, "both": false, "p": [[0, 0.80], [0, 0.10]] },
+      { "c": 1, "both": true, "p": [[36, 0.54], [33, 0.30], [26, 0.08]] },
+      { "c": 1, "both": true, "p": [[4, 0.46], [28, 0.47]] },
+      { "c": 1, "both": true, "p": [[4, 0.33], [28, 0.34]] },
+      { "c": 1, "both": true, "p": [[4, 0.21], [26, 0.21]] },
+      { "c": 0, "both": false, "p": [[180, 0.84], [180, 0.12]] },
+      { "c": 1, "both": true, "p": [[166, 0.82], [150, 0.70], [138, 0.60], [120, 0.60], [108, 0.70]] },
+      { "c": 1, "both": true, "p": [[172, 0.24], [156, 0.34], [132, 0.44], [108, 0.52]] },
+      { "c": 1, "both": true, "p": [[168, 0.08], [164, 0.20]] }
+    ]
+  }
 }

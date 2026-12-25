@@ -33,7 +33,7 @@ export function campScreen(app: App): void {
   } }, X.go);
   const draw = (): void => {
     fill(list, S.marks.length ? null : h('p', { class: 'note' }, X.noMarks), opts.map((o) => h('button', {
-      class: `opt${o.pen ? ' strip' : ''}`, 'data-id': o.id, 'aria-pressed': String(picks.has(o.id)), disabled: !picks.has(o.id) && picks.size >= CAMP.picks,
+      class: `opt${o.pen ? ' strip' : ''}${o.call?.kind === 'answer' ? '' : ' one'}`, 'data-id': o.id, 'aria-pressed': String(picks.has(o.id)), disabled: !picks.has(o.id) && picks.size >= CAMP.picks,
       onclick: () => { if (picks.has(o.id)) picks.delete(o.id); else picks.add(o.id); draw(); },
     }, h('b', {}, o.name), h('span', {}, o.note))));
     go.toggleAttribute('disabled', picks.size < CAMP.picks);

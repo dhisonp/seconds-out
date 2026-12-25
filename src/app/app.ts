@@ -1,5 +1,6 @@
 // Connects the engine, the view and the screens.
 import T from '../../data/text.json' with { type: 'json' };
+import look from '../../data/look.json' with { type: 'json' };
 import clips from '../../data/clips.json' with { type: 'json' };
 import { fightSetup, isRealHabit, OPPONENTS, PARTNER, preset, tapeSetup, type Camp, type MyFighter } from '../sim/build.ts';
 import type { Behavior, CallSpec, Ev, Fight, FightSetup, Input, Trigger } from '../sim/types.ts';
@@ -50,7 +51,7 @@ export class App {
     root.append(this.ring, this.panel);
     this.stage = new Stage(canvas);
     this.session = this.fresh(preset());
-    new ResizeObserver(() => this.fit()).observe(this.ring);
+    addEventListener('resize', () => this.fit());
     const unlock = (): void => this.sound.unlock();
     addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
     addEventListener('keydown', (e) => { if (!e.repeat) this.onKey(e.key, true, e); });
@@ -71,7 +72,7 @@ export class App {
     titleScreen(this);
     let last = performance.now();
     const loop = (now: number): void => {
-      const dt = Math.min(100, now - last); last = now;
+      const dt = Math.max(0, Math.min(100, now - last)); last = now;   // the first frame can be stamped before we started
       if (!this.manual) this.advance(dt);
       requestAnimationFrame(loop);
     };
@@ -85,13 +86,26 @@ export class App {
     if (this.scene && draw) this.stage.render(this.scene.frame(), this.scene.shot());
   }
 
-  fit(): void { const r = this.ring.getBoundingClientRect(); if (r.width > 4 && r.height > 4) { this.stage.resize(r.width, r.height); if (this.scene && this.stage.fighters) this.stage.render(this.scene.frame(), this.scene.shot()); } }
+  /** One size of pixel for the whole screen. Work out how big it can be, then how much of the screen the ring gets. */
+  fit(): void {
+    const W = innerWidth; const H = innerHeight; const P = look.pixel; const L = look.layout; const page = this.root.dataset.screen; const name = (page === 'builder' && this.root.dataset.step === '2' ? 'builder2' : page) as keyof typeof L | undefined;
+    const side = W > H * 1.1 && W >= 640;
+    const u = Math.max(2, Math.min(P.max, Math.floor(Math.min(W / (side ? P.sideWide : P.wide), H / (side ? P.sideTall : P.tall)))));
+    const w = Math.ceil(W / u); const hh = Math.ceil(H / u);
+    const bench = Math.round(Math.max(L.side[0], Math.min(L.side[2], w * L.side[1])));
+    const share = (name && typeof L[name] === 'number' ? L[name] as number : 0.5) * (H / u < 330 ? 0.86 : 1);
+    const rw = side ? w - bench : w; const rh = side ? hh : Math.round(share * hh);
+    this.root.dataset.side = side ? '1' : ''; document.documentElement.style.setProperty('--u', `${u}px`);
+    this.root.style.gridTemplate = side ? `100% / ${rw * u}px minmax(0, 1fr)` : `${rh * u}px minmax(0, 1fr) / 100%`;
+    this.stage.resize(rw, rh, u);
+    if (this.scene && this.stage.fighters) this.stage.render(this.scene.frame(), this.scene.shot());
+  }
 
   /** Swap screens. `name` drives layout in the stylesheet. */
   screen(name: string, over: Node[], ...panel: (Node | null)[]): void {
     this.root.dataset.screen = name;
     this.onFrame = () => {}; this.onKey = () => {};
-    this.stage.hideMe = false; this.stage.hideOpp = false; this.stage.showStool(null);
+    this.stage.hideMe = false; this.stage.hideOpp = false;
     fill(this.over, ...over); fill(this.panel, ...panel);
     this.panel.scrollTop = 0;
     this.fit();
@@ -109,7 +123,7 @@ export class App {
 
   tapeClip(n: number): Clip {
     const S = this.session; const c = (clips as Record<string, { seed: number; from: number; len: number }[]>)[OPPONENTS[S.opp].id][n];
-    return new Clip(tapeSetup(c.seed, S.opp), [], c.from, c.len, this.builds, true);
+    return new Clip(tapeSetup(c.seed, S.opp), [], c.from, c.len, this.builds);
   }
 
   buildFight(): FightSetup {

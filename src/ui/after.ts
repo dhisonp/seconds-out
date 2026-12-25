@@ -38,7 +38,7 @@ export function afterScreen(app: App): void {
     return out.slice(0, 12);
   };
   const show = (x: Shown): void => {
-    clip = new Clip(log.setup, log.inputs, Math.max(100, x.t - 50), 132, app.builds, false);
+    clip = new Clip(log.setup, log.inputs, Math.max(100, x.t - 50), 132, app.builds);
     clip.speed = 0.5; clip.playing = true;
     cap.textContent = label(x); cap.dataset.k = x.landed && x.f === 1 ? 'hit' : 'miss';
   };
@@ -47,7 +47,7 @@ export function afterScreen(app: App): void {
   const row = (t: Trigger, b: Behavior, verdict: string, stat: string, list: Shown[], cls: string): void => {
     const q = queue(list); let i = 0;
     if (q.length && !firstQ) firstQ = q;
-    rows.push(h('div', { class: `truth ${cls}` }, h('div', {}, h('p', { class: 'pen' }, sentence(t, b)), h('p', { class: 'verd' }, verdict), stat ? h('p', { class: 'aside' }, stat) : null),
+    rows.push(h('div', { class: `truth ${cls}` }, h('p', { class: 'pen' }, sentence(t, b)), h('div', {}, h('p', { class: 'verd' }, verdict), stat ? h('p', { class: 'aside' }, stat) : null),
       q.length ? h('button', { class: 'plain small', 'data-watch': b, onclick: () => { show(q[i % q.length]); i++; } }, X.watch) : null));
   };
   const his = log.shown.filter((x) => x.f === 1);
@@ -83,7 +83,7 @@ export function afterScreen(app: App): void {
   let wait = 0;
   app.scene = {
     update: (dt) => { if (!clip) return; clip.update(dt); if (!clip.playing && (wait += dt) > 900) { wait = 0; clip.seek(0); clip.playing = true; } },
-    frame: () => clip!.frame(), shot: () => ({ zoom: 1.05, shake: 0, flash: 0, tape: false, time: app.time }),
+    frame: () => clip!.frame(), shot: () => ({ time: app.time }),
   };
   app.onFrame = () => { const w = clip?.when[Math.floor(clip.at)]; if (w) when.textContent = `${T.fight.round.toUpperCase()} ${w[0]}  ${clock(w[1])}`; };
 }

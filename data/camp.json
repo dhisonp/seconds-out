@@ -1,9 +1,9 @@
 {
   "picks": 2,
   "combos": [
-    { "id": "c123",  "text": "1-2-3!",          "name": "1-2-3 upstairs",          "punches": [ {"p":1}, {"p":2}, {"p":3} ] },
-    { "id": "c12b3", "text": "1-2, dig!",       "name": "1-2, then hook the body", "punches": [ {"p":1}, {"p":2}, {"p":3,"body":true} ] },
-    { "id": "c652",  "text": "Come up inside!", "name": "6-3-2 on the inside",     "punches": [ {"p":6}, {"p":3}, {"p":2} ] }
+    { "id": "c123",  "text": "1‑2‑3!",          "name": "all upstairs",          "punches": [ {"p":1}, {"p":2}, {"p":3} ] },
+    { "id": "c12b3", "text": "1‑2, dig!",       "name": "hook to the body", "punches": [ {"p":1}, {"p":2}, {"p":3,"body":true} ] },
+    { "id": "c652",  "text": "Come up inside!", "name": "6‑3‑2",     "punches": [ {"p":6}, {"p":3}, {"p":2} ] }
   ],
   "comboSharp": 12,
   "conditioning": { "costPct": 72, "tank": 130 },

@@ -5,6 +5,7 @@ import { OPPONENTS } from '../sim/build.ts';
 import { CALLS, CAMP, CORNER, E, HABITS } from '../sim/config.ts';
 import type { CallSpec, Ev, Fight, PlanId, ToneId } from '../sim/types.ts';
 import T from '../../data/text.json' with { type: 'json' };
+import { chip, glove } from '../view/badge.ts';
 import { fill, h } from './dom.ts';
 import { habitSheet } from './sheet.ts';
 import { resultScreen } from './result.ts';
@@ -26,8 +27,9 @@ export function fightScreen(app: App): void {
   const time = h('b', {}); const rnd = h('span', {});
   const shout = h('div', { class: 'shout', 'aria-live': 'assertive' });
   const big = h('div', { class: 'count', 'aria-live': 'assertive' });
-  const hud = h('div', { class: 'hud bout' }, h('span', { class: 'nm' }, last(OPPONENTS[S.opp].name)), h('span', { class: 'ck' }, rnd, time), h('span', { class: 'nm r' }, last(S.me.name)));
+  const hud = h('div', { class: 'hud bout' }, h('span', { class: 'nm' }, chip(glove(OPPONENTS[S.opp].look.gloves)), last(OPPONENTS[S.opp].name)), h('span', { class: 'ck' }, rnd, time), h('span', { class: 'nm r' }, last(S.me.name), chip(glove(S.me.look.gloves), 'flip')));
   const keys: Record<string, () => void> = {};
+  const loud = (t: string): void => { big.textContent = t; big.dataset.long = t.length > 7 ? '1' : ''; };
   let shoutT = 0; let towel = 0; let ending = -1; let stool: Stool | null = null; let lastSync = '';
   const grid = h('div', { class: 'calls' });
   const btns = new Map<string, HTMLElement>();
@@ -62,9 +64,9 @@ export function fightScreen(app: App): void {
   const onEvents = (ev: Ev[], s: Fight): void => {
     rec.take(ev, s, s.calls);
     for (const e of ev) {
-      if (e.k === 'kd') { big.textContent = X.down; big.classList.add('on'); }
-      if (e.k === 'count') big.textContent = X.count[e.n - 1];
-      if (e.k === 'end') { ending = 0; const word = (X.over as Record<string, string>)[e.method]; if (word) big.textContent = word; big.classList.toggle('on', !!word || e.method === 'KO'); }
+      if (e.k === 'kd') { loud(X.down); big.classList.add('on'); }
+      if (e.k === 'count') loud(X.count[e.n - 1]);
+      if (e.k === 'end') { ending = 0; const word = (X.over as Record<string, string>)[e.method]; if (word) loud(word); big.classList.toggle('on', !!word || e.method === 'KO'); }
       if (e.k === 'roundEnd' && s.phase === 'corner') corner();
       if (e.k === 'cornerEnd') { stool = null; ring(); }
     }
@@ -145,7 +147,6 @@ export function fightScreen(app: App): void {
     app.screen('corner', [], h('div', { class: 'headrow' }, h('h2', {}, X2.head, leftNote), count), acts,
       h('p', { class: 'lab tonehead' }, X2.toneHead), tones, said,
       h('div', { class: 'row foot' }, h('button', { class: 'go', id: 'out', onclick: () => live.send({ k: 'bell' }) }, X2.out)));
-    app.stage.showStool(stool.at);
     const st = stool;
     app.scene = {
       update: (dt) => { live.update(dt); if (stool === st) { st.sync(live.s); st.update(dt); } },

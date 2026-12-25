@@ -20,8 +20,12 @@ export interface Body {
   pose: PoseVec; at: Placement; feet: [Foot, Foot]; aim: [V | null, V | null];
   swellL: number; swellR: number; cut: number; tired: number; mouth: number; breathe: number;
 }
-export interface Cam { th: number; x: number; z: number; w: number; swing: number }
-export interface Frame { f: [Body, Body]; cam: Cam }
+/** The flat stage. x: middle of the two men along the ring, in metres from its centre. v: where we're looking. g: distance between them. d: how far round they've turned lately, which lifts one man up the picture and drops the other. */
+export interface Cam { x: number; v: number; g: number; d: number }
+/** A glove arriving: on whom, how (0 blocked, 1 landed, 2 clean), head or body, and how many ticks ago. */
+export interface Mark { f: 0 | 1; k: 0 | 1 | 2; body: boolean; age: number }
+/** `key` frames are never skipped when the drawing is held for a few ticks. */
+export interface Frame { f: [Body, Body]; cam: Cam; marks: Mark[]; key: boolean; last?: [Body, Body] }
 interface Anim { pose: PoseVec; at: Placement; feet: [FootState, FootState]; aim: [V | null, V | null]; phase: number; breath: number; joints: Joints | null }
 
 export type Special = 'sit' | 'stand' | 'win' | null;
@@ -35,7 +39,11 @@ export class Animator {
   cam: Cam | null = null;
   builds: [Build, Build];
   special: [Special, Special] = [null, null];
-  camera: { height: number; swing: number; follow: number; maxLag: number; minWidth: number; perGap: number } = look.camera;
+  /** Keep both men in view when one is on the floor (the picture at the end). */
+  pair = false;
+  private th: number | null = null;
+  private marks: Mark[] = [];
+  key = false;
 
   constructor(builds: [Build, Build]) {
     this.builds = builds;
@@ -49,39 +57,38 @@ export class Animator {
 
   /** Put feet and pose straight onto the current state, with no blending. */
   snap(s: Fight): void {
-    this.cam = null;
+    this.cam = null; this.th = null; this.marks = [];
     for (let n = 0; n < 40; n++) this.tick(s, n === 0);
   }
 
   tick(s: Fight, hard = false): void {
     for (let i = 0; i < 2; i++) this.body(s, i, hard);
+    this.key = false;
+    this.marks = this.marks.filter((m) => ++m.age < 14);
+    for (const i of [0, 1] as const) for (const a of s.f[i].arms) if (a && a.t === a.hit && a.res > 0) {
+      this.key = true;
+      if (a.res < 3) { const o = s.f[1 - i as 0 | 1]; this.marks.push({ f: (1 - i) as 0 | 1, k: a.res === 2 ? 0 : o.act === 'stun' || o.hitForce >= look.stage.cleanForce ? 2 : 1, body: a.body, age: 0 }); }
+    }
     const o = s.f[1]; const m = s.f[0];
-    const th = Math.atan2(m.z - o.z, m.x - o.x);
+    const th = Math.atan2(m.z - o.z, m.x - o.x); const ux = Math.cos(th); const uz = Math.sin(th);
     const g = Math.hypot(m.x - o.x, m.z - o.z) / 1000;
-    const C = this.camera;
-    const w = C.minWidth + C.perGap * Math.max(0, g - 0.95);
-    let cx = (m.x + o.x) / 2000; let cz = (m.z + o.z) / 2000; let wide = w; let hold = false;
-    // A man on the floor is the picture. Keep the angle and frame all of him, and the other man only while he's near.
-    const low = s.f.findIndex((f) => f.act === 'down' || f.act === 'out' || (f.act === 'up' && s.phase === 'count'));
-    if (low >= 0 && !this.special.includes('sit')) {
-      const D = look.downCamera; const f = s.f[low as 0 | 1]; const far = this.a[low as 0 | 1].at.face + Math.PI;
-      const hx = f.x / 1000 + Math.cos(far) * D.body; const hz = f.z / 1000 + Math.sin(far) * D.body;
-      const near = s.f[(1 - low) as 0 | 1];
-      const k = 0.5 + 0.5 * clamp01((g - D.near) / (D.far - D.near));
-      const ax = f.x / 1000 + (near.x - f.x) / 1000 * Math.min(1, D.near / Math.max(g, 0.1)); const az = f.z / 1000 + (near.z - f.z) / 1000 * Math.min(1, D.near / Math.max(g, 0.1));
-      const bx = lerp(ax, f.x / 1000, (k - 0.5) * 2); const bz = lerp(az, f.z / 1000, (k - 0.5) * 2);
-      cx = (hx + bx) / 2; cz = (hz + bz) / 2;
-      wide = Math.hypot(hx - bx, hz - bz) + D.pad; hold = this.cam !== null;
-    }
-    if (!this.cam) this.cam = { th, x: cx, z: cz, w: wide, swing: C.swing };
-    else {
-      const c = this.cam;
-      let d = wrap(th - c.th) * (1 - C.follow);
-      const lim = rad(C.maxLag);
-      if (Math.abs(d) > lim) d = Math.sign(d) * (lim + (Math.abs(d) - lim) * 0.9);
-      if (!hold) c.th = wrap(th - d);
-      c.x = lerp(c.x, cx, 0.09); c.z = lerp(c.z, cz, 0.09); c.w = lerp(c.w, wide, 0.05); c.swing = C.swing;
-    }
+    // How far along the ring they are, measured rope to rope on the line between them.
+    const K = look.stage; const cx = (m.x + o.x) / 2000; const cz = (m.z + o.z) / 2000;
+    const reach = (dx: number, dz: number): number => Math.min(dx ? (Math.sign(dx) * K.half - cx) / dx : 99, dz ? (Math.sign(dz) * K.half - cz) / dz : 99);
+    const a = Math.max(0.2, reach(-ux, -uz)); const b = Math.max(0.2, reach(ux, uz));
+    const x = ((a - b) / (a + b)) * K.half;
+    const low = this.special.includes('sit') ? -1 : s.f.findIndex((f) => f.act === 'down' || f.act === 'out' || (f.act === 'up' && s.phase === 'count'));
+    if (!this.cam || this.th === null) { this.th = th; this.cam = { x, v: x, g, d: 0 }; }
+    const c = this.cam;
+    let d = wrap(th - this.th) * (1 - K.settle); const lim = rad(K.maxTurn);
+    if (Math.abs(d) > lim) d = Math.sign(d) * (lim + (Math.abs(d) - lim) * 0.9);
+    this.th = wrap(th - d);
+    if (low >= 0) {
+      // A man on the floor stays where he fell; the other walks away from him. Look at the man on the floor.
+      const side = low ? -1 : 1; const at = c.x + (side * c.g) / 2;
+      c.x = at - (side * g) / 2; c.g = g; c.d += (0 - c.d) * 0.1;
+      c.v = lerp(c.v, at + side * (this.pair ? K.pairLook : K.downLook), this.pair ? 1 : K.downPan);
+    } else { c.x = lerp(c.x, x, K.slide); c.g = g; c.d = d; c.v = lerp(c.v, c.x, K.pan); }
   }
 
   private body(s: Fight, i: number, hard: boolean): void {
@@ -285,25 +292,13 @@ export class Animator {
         breathe: Math.sin(an.breath * Math.PI * 2) * lerp(0.15, 1, tired),
       };
     };
-    return { f: [body(0), body(1)], cam: { ...this.cam! } };
+    return { f: [body(0), body(1)], cam: { ...this.cam! }, marks: this.marks.map((m) => ({ ...m })), key: this.key };
   }
 }
 
-export function mixFrames(a: Frame, b: Frame, k: number): Frame {
-  const ang = (x: number, y: number): number => x + wrap(y - x) * k;
-  const body = (x: Body, y: Body): Body => {
-    const pose: PoseVec = {};
-    for (const key of KEYS) pose[key] = lerp(x.pose[key], y.pose[key], k);
-    return {
-      ...y, pose,
-      at: { x: lerp(x.at.x, y.at.x, k), z: lerp(x.at.z, y.at.z, k), face: ang(x.at.face, y.at.face) },
-      feet: x.feet.map((f, n) => ({ at: [0, 1, 2].map((q) => lerp(f.at[q], y.feet[n].at[q], k)) as V, turn: ang(f.turn, y.feet[n].turn), heel: lerp(f.heel, y.feet[n].heel, k) })) as [Foot, Foot],
-      aim: x.aim.map((v, n) => { const w = y.aim[n]; return v && w ? [0, 1, 2].map((q) => lerp(v[q], w[q], k)) as V : w ?? v; }) as [V | null, V | null],
-    };
-  };
-  return {
-    f: [body(a.f[0], b.f[0]), body(a.f[1], b.f[1])],
-    cam: { th: ang(a.cam.th, b.cam.th), x: lerp(a.cam.x, b.cam.x, k), z: lerp(a.cam.z, b.cam.z, k), w: lerp(a.cam.w, b.cam.w, k), swing: b.cam.swing },
-  };
-}
+/** Which tick to show at tick i: the drawing is held for a few ticks, the way sprite animation is, but never misses a glove landing. */
+export const held = (key: (i: number) => boolean, i: number, hold: number): number => {
+  for (let j = i; j > 0; j--) if (j % hold === 0 || key(j)) return j;
+  return 0;
+};
 void PUNCH;

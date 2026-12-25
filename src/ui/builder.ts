@@ -5,6 +5,7 @@ import type { Look, MyFighter } from '../sim/build.ts';
 import type { Stat, WeightId } from '../sim/types.ts';
 import T from '../../data/text.json' with { type: 'json' };
 import look from '../../data/look.json' with { type: 'json' };
+import { chip, face } from '../view/badge.ts';
 import { fill, h } from './dom.ts';
 import { tapeScreen } from './tape.ts';
 import { titleScreen } from './title.ts';
@@ -33,14 +34,14 @@ export function builderScreen(app: App): void {
     h('span', { class: 'lab' }, label), h('button', { class: 'nudge', 'aria-label': `${label} -`, onclick: () => by(-1) }, '‹'), h('b', {}, value), h('button', { class: 'nudge', 'aria-label': `${label} +`, onclick: () => by(1) }, '›'));
 
   const draw = (): void => {
-    app.root.dataset.step = String(step);
+    app.root.dataset.step = String(step); app.fit();
     fill(head, h('h2', {}, [B.who, B.make, B.flaw][step]), h('button', { class: 'plain small', id: 'surprise', onclick: surprise }, B.surprise));
     if (step === 0) {
       fill(body,
         pager(B.name, BUILDER.names[nameAt], (d) => { nameAt = (nameAt + d + BUILDER.names.length) % BUILDER.names.length; draw(); }),
         h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': B.look }, looks.map((l, i) => h('button', { class: 'swatch', role: 'radio', 'aria-checked': String(i === lookAt), 'aria-label': `${B.look} ${i + 1}`, onclick: () => { lookAt = i; dress(); draw(); } },
-          h('i', { style: `background:${ramps[l.skin][2]}` }), h('i', { style: `background:${ramps[l.trunks][2]}` }), h('i', { style: `background:${ramps[l.gloves][2]}` })))),
-        h('div', { class: 'seg', role: 'radiogroup', 'aria-label': B.weight }, (['light', 'middle', 'heavy'] as WeightId[]).map((w) => h('button', { role: 'radio', 'aria-checked': String(w === weight), onclick: () => { weight = w; dress(); draw(); } }, BUILDER.weights[w].name))),
+          chip(face(l)), h('i', { style: `background:${ramps[l.trunks][2]};border-color:${ramps[l.trim][2]}` })))),
+        h('div', { class: 'seg', role: 'radiogroup', 'aria-label': B.weight }, (['light', 'middle', 'heavy'] as WeightId[]).map((w) => h('button', { role: 'radio', 'aria-checked': String(w === weight), onclick: () => { weight = w; dress(); draw(); } }, B.short[w]))),
         h('p', { class: 'note' }, B.weights[weight]));
     } else if (step === 1) {
       fill(body, h('p', { class: 'spend', 'aria-live': 'polite' }, h('b', {}, String(left())), ` ${B.left}`),

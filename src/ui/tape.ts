@@ -2,6 +2,7 @@ import type { App, Mark } from '../app/app.ts';
 import type { Clip } from '../app/clip.ts';
 import { OPPONENTS } from '../sim/build.ts';
 import T from '../../data/text.json' with { type: 'json' };
+import { chip, face } from '../view/badge.ts';
 import { fill, h } from './dom.ts';
 import { habitSheet, sentence } from './sheet.ts';
 import { campScreen } from './camp.ts';
@@ -24,7 +25,7 @@ export function tapeScreen(app: App): void {
   const tabs = h('div', { class: 'tabs', role: 'tablist' });
   const book = h('div', { class: 'book' });
   const toggle = (): void => { const c = clip(); if (!c.playing && c.at >= c.length - 1) c.seek(0); c.playing = !c.playing; sync(); };
-  const nudge = (d: number): void => { const c = clip(); c.playing = false; c.seek(Math.round(c.at) + d); sync(); };
+  const nudge = (d: number): void => { const c = clip(); c.playing = false; c.nudge(d); sync(); };
 
   const sync = (): void => {
     const c = clip();
@@ -34,7 +35,7 @@ export function tapeScreen(app: App): void {
     time.textContent = stamp(c.at); label.textContent = `${X.cam}  ${X.clip.toUpperCase()} ${n + 1}`;
   };
   const go = (i: number): void => { const sp = clip().speed; clip().playing = false; n = i; clip().speed = sp; clip().seek(0); clip().playing = true; drawTabs(); drawBook(); sync(); };
-  const drawTabs = (): void => fill(tabs, [0, 1, 2].map((i) => h('button', { class: 'tab', role: 'tab', 'aria-selected': String(i === n), onclick: () => go(i) }, `${X.clip} ${i + 1}`)));
+  const drawTabs = (): void => fill(tabs, [0, 1, 2].map((i) => h('button', { class: 'tab', role: 'tab', 'aria-selected': String(i === n), onclick: () => go(i), 'aria-label': `${X.clip} ${i + 1}` }, String(i + 1))));
 
   const open = (): void => {
     clip().playing = false; sync();
@@ -56,7 +57,7 @@ export function tapeScreen(app: App): void {
   const hint = h('p', { class: 'note' }, S.marks.length || S.attempt || S.opp ? o.tag : X.hint);
 
   app.screen('tape', [h('div', { class: 'hud vhs' }, label, time)],
-    h('div', { class: 'headrow' }, h('h2', {}, o.name, h('small', {}, o.nick)), tabs),
+    h('div', { class: 'headrow' }, h('div', { class: 'who' }, chip(face(o.look)), h('h2', {}, o.name, h('small', {}, o.nick))), tabs),
     hint,
     h('div', { class: 'transport' }, scrub,
       h('div', { class: 'tr' }, h('button', { class: 'tbtn', id: 'back', 'aria-label': X.stepBack, onclick: () => nudge(-1) }, '◂❘'), play, h('button', { class: 'tbtn', id: 'on', 'aria-label': X.stepOn, onclick: () => nudge(1) }, '❘▸'), speed)),
@@ -64,7 +65,7 @@ export function tapeScreen(app: App): void {
     h('div', { class: 'row foot' }, h('button', { class: 'go', id: 'camp', onclick: () => campScreen(app) }, X.camp)));
   app.scene = {
     update: (dt) => clip().update(dt), frame: () => clip().frame(),
-    shot: () => ({ zoom: 1, shake: 0, flash: 0, tape: true, time: app.time }),
+    shot: () => ({ tape: true, time: app.time }),
   };
   app.onFrame = () => sync();
   app.onKey = (k, down, e) => {

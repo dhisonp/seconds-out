@@ -1,6 +1,6 @@
 // Plays a whole session through the real screens: every press is a mouse click or tap on the real button.
 // node tools/playthrough.ts [phone|laptop] [--seed=11] [--bot=good] [--shots] [--opps=3]
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, rmSync } from 'node:fs';
 import { build } from 'esbuild';
 import { OPPONENTS } from '../src/sim/build.ts';
 import { CORNER } from '../src/sim/config.ts';
@@ -14,6 +14,7 @@ const laptop = args.includes('laptop'); const size = laptop ? 'laptop' : 'phone'
 const seed = Number(opt('seed', '11')); const bot = opt('bot', 'good'); const opps = Number(opt('opps', '3'));
 const dir = `media/screens/${size}`;
 const shots = args.includes('--shots');
+if (shots) rmSync(dir, { recursive: true, force: true });
 if (shots) mkdirSync(dir, { recursive: true });
 
 const g = await openGame({ ...(laptop ? { w: 1280, h: 800 } : { w: 390, h: 844, mobile: true }), dpr: shots ? 2 : 1, seed });

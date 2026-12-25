@@ -1,17 +1,20 @@
 // Bundles everything into one HTML file that opens with a double-click and asks the network for nothing.
-import { build } from 'esbuild';
+import { build, transform } from 'esbuild';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { fontCss } from './font.ts';
 
 export async function bundle(): Promise<string> {
   const out = await build({
     entryPoints: ['src/app/main.ts'], bundle: true, minify: true, write: false, outdir: '.tmp', format: 'iife', target: 'es2021', legalComments: 'none', logLevel: 'error',
-    loader: { '.json': 'json', '.woff2': 'dataurl' },
+    loader: { '.json': 'json' },
     plugins: [{
       name: 'css-text',
       setup(b) {
         b.onLoad({ filter: /\.css$/ }, async (a) => {
-          const r = await build({ entryPoints: [a.path], bundle: true, minify: true, write: false, loader: { '.woff2': 'dataurl' } });
-          return { contents: r.outputFiles[0].text, loader: 'text' };
+          // 12u -> twelve picture pixels.
+          const css = readFileSync(a.path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(?<![\w#.-])(-?\d*\.?\d+)u\b/g, 'calc(var(--u)*$1)');
+          const r = await transform(css, { loader: 'css', minify: true });
+          return { contents: fontCss() + r.code, loader: 'text' };
         });
       },
     }],
