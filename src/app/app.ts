@@ -17,6 +17,7 @@ import { Stage, type Shot } from '../view/stage.ts';
 import { Clip } from './clip.ts';
 import { titleScreen } from '../ui/title.ts';
 import { Coach } from '../ui/coach.ts';
+import type { Demo } from './demo.ts';
 
 /** What the opponent (and your man) showed, tick by tick, for the aftermath. */
 export interface Shown { t: number; f: number; trigger: Trigger; behavior: Behavior; fake: boolean; went: boolean; landed: boolean; called: boolean; clock: number }
@@ -43,6 +44,12 @@ export class App {
   readonly stage: Stage;
   readonly sound = new Sound();
   coach!: Coach;
+  /** The game playing itself, if it is. */
+  demo: Demo | null = null;
+  /** Set while what's on screen isn't yours to keep: the demo's gym. */
+  unsaved = false;
+  /** Fixed for the demo, so it goes the same way. */
+  seed: number | null = null;
   readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   scene: Scene | null = null;
   onFrame: (dt: number) => void = () => {};
@@ -73,15 +80,16 @@ export class App {
 
   /** Do something in the career, and put it in the book straight away. */
   do(a: Action): unknown { const v = act(this.career!, a); this.save(); return v; }
-  save(): void { try { localStorage.setItem(SLOT, JSON.stringify(this.career)); } catch { /* a private window: play on without */ } }
+  save(): void { if (this.unsaved) return; try { localStorage.setItem(SLOT, JSON.stringify(this.career)); } catch { /* a private window: play on without */ } }
   saved(): Career | null { try { const c = JSON.parse(localStorage.getItem(SLOT) ?? 'null') as Career | null; return c && c.v === 2 && c.end !== 'broke' ? c : null; } catch { return null; } }
-  forget(): void { try { localStorage.removeItem(SLOT); } catch { /* nothing kept */ } }
+  forget(): void { if (this.unsaved) return; try { localStorage.removeItem(SLOT); } catch { /* nothing kept */ } }
 
   newSeed(): number {
+    if (this.seed !== null) return this.seed;
     const u = new URLSearchParams(location.search).get('seed');
     return u ? Number(u) : crypto.getRandomValues(new Uint32Array(1))[0] >>> 1;
   }
-  private draws = 0;
+  draws = 0;
   /** A number below n. Repeatable when the page was opened with ?seed=. */
   roll(n: number): number { return (Math.imul(this.newSeed() + ++this.draws * 40503, 0x9e3779b1) >>> 8) % n; }
 
@@ -101,7 +109,8 @@ export class App {
     this.time += dt / 1000; this.stage.since += dt / 1000; this.typing?.(dt);
     this.scene?.update(dt);
     this.onFrame(dt);
-    this.coach.tick(dt);
+    if (this.demo) this.demo.tick(dt); else this.coach.tick(dt);
+    if (this.later && this.time >= this.later[0]) { this.later[1](); this.later = null; }
     if (this.scene && draw) this.stage.render(this.scene.frame(), this.scene.shot());
   }
 
@@ -115,6 +124,9 @@ export class App {
   }
 
   private typing: ((dt: number) => void) | null = null;
+  private later: [number, () => void] | null = null;
+  /** Once, in a while, by the game's own clock. */
+  after(ms: number, f: () => void): void { this.later = [this.time + ms / 1000, f]; }
   /** Print a line letter by letter. The rest is there but unseen, so nothing moves and a screen reader gets it whole. */
   type(e: HTMLElement, text: string): void {
     if (this.calm) { e.textContent = text; return; }

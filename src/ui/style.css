@@ -219,3 +219,8 @@ button[disabled] { cursor: default; } .go[disabled], .nudge[disabled], .opt[disa
 [data-screen="result"] .verdict { animation: slam .32s steps(4) 1; transform-origin: left bottom; } @keyframes slam { from { transform: scale(1.8); } }
 .coach { animation: pop .16s steps(4) 1; }
 @media (prefers-reduced-motion: reduce) { .sheetwin, .sheet, .verdict, .coach { animation: none !important; } }
+/* The game playing itself. */
+.shield { position: fixed; inset: 0; z-index: 10; }
+.demo { position: fixed; z-index: 11; width: min(150u, calc(100vw - 12px)); margin: 0; display: grid; gap: 3u; } .demo[data-at$="l"] { left: max(5u, env(safe-area-inset-left)); } .demo[data-at$="r"] { right: max(5u, env(safe-area-inset-right)); } .demo[data-at^="b"] { bottom: max(5u, env(safe-area-inset-bottom)); } .demo[data-at^="t"] { top: max(30u, env(safe-area-inset-top)); } .demo p { margin: 0; } .demo .row { justify-content: flex-end; } .demo .row button { flex: none; } .demo .lab { color: var(--marker); }
+.toast { z-index: 9; text-align: center; left: 50%; bottom: max(6u, env(safe-area-inset-bottom)); transform: translateX(-50%); }
+.hand { position: fixed; left: 0; top: 0; z-index: 12; pointer-events: none; filter: drop-shadow(1u 1u 0 rgba(16,16,48,.5)); } .hand.tap { animation: tap .2s steps(2) 1; } @keyframes tap { 50% { scale: .8; } }

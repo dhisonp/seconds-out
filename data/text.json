@@ -9,7 +9,8 @@
   "carryNote": "{gym}, week {n}. The lights are still on.",
   "sound": "Sound",
   "on": "on",
-  "off": "off"
+  "off": "off",
+  "demo": "Watch a demo"
  },
  "builder": {
   "tabs": {
@@ -981,6 +982,34 @@
      "In the gym: P phone, T tapes, L ladder, C club, B books, E end week, H help. In a fight: 1 to 6 call, F speed, B to the bell, hold T for the towel."
     ]
    ]
+  }
+ },
+ "demo": {
+  "head": "Demo",
+  "take": "Take over",
+  "stop": "Stop",
+  "yours": "It's yours now. Carry on.",
+  "unsaved": "This gym isn't saved. Your own game is untouched.",
+  "lost": "That's the end of the demo.",
+  "say": {
+   "hello": "A few weeks in the gym, played for you. Take over or stop whenever you like.",
+   "build": "It starts with your first boxer.",
+   "face": "Face, body, kit and name are all yours.",
+   "style": "And how they box.",
+   "train": "Spend the points where they count.",
+   "gym": "This is your gym. Each week: set the work, use three evenings, end the week.",
+   "phone": "The phone brings bouts.",
+   "tape": "Study the opponent on tape. Look for a habit.",
+   "wrote": "Write down what you think you saw. Nobody will say if you're right.",
+   "pads": "Then drill the answer. Hold the pads yourself for a better session.",
+   "week": "Fridays bring dues and bills. Then fight night.",
+   "night": "Fight night. You're in the corner.",
+   "call": "Call it as you see it coming.",
+   "fast": "Watch faster, or skip to the bell.",
+   "corner": "One minute: two things, and how you say it.",
+   "walt": "Or hand it to Walt and hear the result.",
+   "result": "Then run the tape and see what was really there.",
+   "done": "That's the game. Take over this gym, or stop and make your own boxer."
   }
  }
 }

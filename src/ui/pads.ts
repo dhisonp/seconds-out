@@ -38,11 +38,11 @@ export function padsScreen(app: App, id: string): void {
   const hold = (x: Row): void => {
     const beats = spread(x.steps, HOLD.gap, HOLD.rest); const per = x.steps.length; const marks = beats.map(() => 0); let wrong = 0; let live = false; let next = 0;
     const name = (b: { p?: number; slip?: number; body?: boolean }): string => `${X.keys[keyOf(b)]}${b.body ? ` ${X.low}` : ''}`;
-    const chips = h('p', { class: 'combo' }, x.steps.map((s) => h('span', {}, name(s))));
+    const chips = h('p', { class: 'combo' }, x.steps.map((s) => h('span', { 'data-k': keyOf(s) }, name(s))));
     const tally = h('p', { class: 'reps', 'aria-live': 'polite' });
     const pad = h('div', { class: 'mitts' }, KEYS.map((k) => h('button', { class: 'plain', 'data-key': k, disabled: true, onpointerdown: (e: Event) => { e.preventDefault(); press(k); }, onclick: (e: MouseEvent) => { if (!e.detail) press(k); } }, X.keys[k])));
     const flash = (k: Key, how: 'good' | 'bad'): void => { const e = pad.querySelector<HTMLElement>(`[data-key="${k}"]`)!; e.dataset.hit = ''; void e.offsetWidth; e.dataset.hit = how; };
-    const light = (i: number): void => { [...chips.children].forEach((e, j) => (e as HTMLElement).toggleAttribute('data-on', i >= 0 && j === i % per)); };
+    const light = (i: number): void => { chips.dataset.n = String(i); [...chips.children].forEach((e, j) => (e as HTMLElement).toggleAttribute('data-on', i >= 0 && j === i % per)); };
     const press = (k: Key): void => {
       if (!live) return; const t = scene.at; const open = beats.map((b, i) => ({ b, i })).filter(({ b, i }) => !marks[i] && t >= b.at - HOLD.early && t <= b.at + HOLD.late);
       const hit = open.find(({ b }) => keyOf(b) === k);
