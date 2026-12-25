@@ -10,6 +10,7 @@ import { chip, glove } from '../view/badge.ts';
 import { fill, h } from './dom.ts';
 import { habitSheet } from './sheet.ts';
 import { last, own } from './gym.ts';
+import { waltCorner } from '../career/night.ts';
 
 const X = T.fight;
 const callText = (c: CallSpec): string => c.kind === 'answer' ? HABITS.behaviors[c.behavior].call : c.kind === 'combo' ? CAMP.combos.find((k) => k.id === c.combo)!.text : '';
@@ -24,7 +25,7 @@ export function fightScreen(app: App): void {
   const S = app.session;
   const live = new Live(S.setup, app.dress(S.me, S.foe), app.sound, app.calm);
   const rec = new Recorder();
-  live.running = false;
+  live.running = false; live.speed = app.pace;
   (app as unknown as { live: Live }).live = live;
   const time = h('b', {}); const rnd = h('span', {});
   const shout = h('div', { class: 'shout', 'aria-live': 'assertive' });
@@ -58,6 +59,20 @@ export function fightScreen(app: App): void {
   const towelBtn = h('button', { class: 'towel', id: 'towel', onpointerdown: () => { towel = 1; }, onpointerup: () => { towel = 0; }, onpointerleave: () => { towel = 0; }, onpointercancel: () => { towel = 0; }, oncontextmenu: (e: Event) => e.preventDefault() }, h('span', {}, X.towel), bar);
   let held = 0;
 
+  // How fast to watch, and how much of it.
+  const speeds = h('div', { class: 'seg', role: 'radiogroup', 'aria-label': X.speed });
+  const drawPace = (): void => fill(speeds, [1, 2, 4].map((n) => h('button', { role: 'radio', 'aria-checked': String(n === app.pace), 'data-speed': String(n), onclick: () => { app.pace = live.speed = n; drawPace(); } }, `${n}×`)));
+  const toBell = (): void => { if (!live.running || live.s.phase !== 'fight') return; live.skip((s) => s.phase !== 'fight'); big.classList.remove('on'); };
+  let sure = 0;
+  const theEnd = (): void => {
+    if (!sure) { sure = 2500; ends.forEach((b) => { b.textContent = X.sure; }); return; }
+    live.running = true; live.skip(() => false, waltCorner); ending = -1; finish();
+  };
+  const ends: HTMLElement[] = [];
+  const endBtn = (cls: string): HTMLElement => { const b = h('button', { class: cls, 'data-skip': 'end', onclick: theEnd }, X.toEnd); ends.push(b); return b; };
+  const pace = h('div', { class: 'pace' }, speeds, h('button', { class: 'plain small', 'data-skip': 'bell', onclick: toBell }, X.toBell), endBtn('plain small'));
+  drawPace();
+
   const finish = (): void => {
     S.over({ setup: live.setup, inputs: live.inputs, end: structuredClone(live.s), shown: rec.shown, triggers: rec.triggers });
   };
@@ -77,7 +92,7 @@ export function fightScreen(app: App): void {
 
   const ring = (): void => {
     for (const k of Object.keys(keys)) delete keys[k];
-    app.screen('fight', [hud, shout, big], grid, towelBtn);
+    app.screen('fight', [hud, shout, big, pace], grid, towelBtn);
     drawCalls();
     app.scene = live; app.onFrame = frame; app.onKey = key;
   };
@@ -87,6 +102,7 @@ export function fightScreen(app: App): void {
     const sig = `${s.round}|${clock(s.clock, live.setup)}`;
     if (sig !== lastSync) { lastSync = sig; rnd.textContent = `${X.round} ${s.round}`; time.textContent = clock(s.clock, live.setup); }
     if (shoutT > 0 && (shoutT -= dt) <= 0) shout.classList.remove('on');
+    if (sure > 0 && (sure -= dt) <= 0) { sure = 0; ends.forEach((b) => { b.textContent = X.toEnd; }); }
     const c = s.coach;
     for (const [id, b] of btns) {
       const pend = c.pend?.id === id; const pr = c.primed?.id === id ? c.primed : null;
@@ -101,6 +117,8 @@ export function fightScreen(app: App): void {
   };
   const key = (k: string, down: boolean): void => {
     if (k === 't' || k === 'T') towel = down ? 1 : 0;
+    else if (down && (k === 'f' || k === 'F')) { app.pace = live.speed = app.pace === 4 ? 1 : app.pace * 2; drawPace(); }
+    else if (down && (k === 'b' || k === 'B')) toBell();
     else if (down && keys[k]) keys[k]();
     else if (down && k === 'Enter' && !live.running) app.panel.querySelector<HTMLElement>('#bell')?.click();
   };
@@ -148,14 +166,15 @@ export function fightScreen(app: App): void {
     fill(tones, (['calm', 'honest', 'hard'] as ToneId[]).map((id) => h('button', { role: 'radio', 'aria-checked': 'false', 'data-tone': id, onclick: () => tone(id) }, X2.tones[id])));
     app.screen('corner', [], h('div', { class: 'headrow' }, h('h2', {}, X2.head, leftNote), count), acts,
       h('p', { class: 'lab tonehead' }, X2.toneHead), tones, said,
-      h('div', { class: 'row foot' }, h('button', { class: 'go', id: 'out', onclick: () => live.send({ k: 'bell' }) }, X2.out)));
+      h('div', { class: 'row foot' }, endBtn('plain'), h('button', { class: 'go', id: 'out', onclick: () => live.send({ k: 'bell' }) }, X2.out)));
     const st = stool;
     app.scene = {
       update: (dt) => { live.update(dt); if (stool === st) { st.sync(live.s); st.update(dt); } },
       frame: () => (stool === st ? st.frame() : live.frame()), shot: () => (stool === st ? st.shot() : live.shot()),
     };
     app.stage.hideOpp = true;
-    app.onFrame = () => { const c = live.s.corner; if (c) { const v = String(Math.ceil((CORNER.ticks - c.t) / 60)); if (count.textContent !== v) { count.textContent = v; count.classList.toggle('late', Number(v) <= 10); if (Number(v) === 10) app.sound.play('tick', 2); } } };
+    app.onFrame = (dt) => { if (sure > 0 && (sure -= dt) <= 0) { sure = 0; ends.forEach((b) => { b.textContent = X.toEnd; }); }
+      const c = live.s.corner; if (c) { const v = String(Math.ceil((CORNER.ticks - c.t) / 60)); if (count.textContent !== v) { count.textContent = v; count.classList.toggle('late', Number(v) <= 10); if (Number(v) === 10) app.sound.play('tick', 2); } } };
     app.onKey = (k, down) => { if (down && k === 'Enter' && !app.panel.querySelector('.sheet')) live.send({ k: 'bell' }); };
     draw();
   };

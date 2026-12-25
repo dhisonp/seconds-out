@@ -177,7 +177,12 @@ async function corner(n: number): Promise<void> {
     const hold = async (ms: number): Promise<string> => { if (laptop) await page.keyboard.down('t'); else { const b = (await (await page.$('#towel'))!.boundingBox())!; await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); } await adv(ms); if (ms > 500 && ms < 1000) await shot('towel-held'); if (laptop) await page.keyboard.up('t'); else await page.mouse.up(); await adv(100); return page.evaluate(() => (window as any).SO.app.live.s.phase); };
     await adv(900); const short = await hold(700); if (short !== 'fight') problems.push(`towel: ended after 0.7 s (${short})`); count.towelTried = 1;
   }
+  if (n === 4) { await adv(900); await click('[data-speed="2"]'); await adv(900); await click('[data-skip="bell"]'); tick('skipped to the bell'); }
+  if (n === 7) { // hand it to Walt half way through
+    await adv(2500); await click('[data-speed="4"]'); await adv(900); await click('[data-skip="end"]'); await click('[data-skip="end"]'); tick('skipped to the result');
+  }
   for (;;) {
+    if (n === 7) break;
     const s = await run();
     if (s.why === 'call') { await call(s.id!, calls); calls++; if (!seen.has('fight-ready')) { await adv(300); await shot('fight-ready'); } }
     else if (s.why === 'payoff') { pays++; if (!seen.has('fight-landed')) { await adv(260); await shot('fight-landed'); await turnOver(); } }

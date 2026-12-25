@@ -19,6 +19,8 @@ export class Live {
   readonly anim: Animator;
   onEvents: (ev: Ev[], s: Fight) => void = () => {};
   running = true;
+  /** 1, 2 or 4. The corner keeps its own time, and so do the big moments. */
+  speed = 1;
   calm: boolean;
   private queue: LiveInput[] = [];
   private cur: Frame; private n = 0;
@@ -53,7 +55,7 @@ export class Live {
     if (this.freeze > 0) { this.freeze -= dt; return; }
     let rate = 1;
     if (this.slow > 0) { this.slow -= dt; rate = this.slow > 260 ? this.slowRate : 1 + (this.slowRate - 1) * Math.max(0, this.slow / 260); }
-    this.acc += Math.min(dt, 120) * rate;
+    this.acc += Math.min(dt, 120) * rate * (this.slow > 0 || this.s.phase === 'corner' ? 1 : this.speed);
     while (this.acc >= TICK) {
       this.acc -= TICK;
       const now = this.queue.map((q) => ({ ...q, t: this.s.tick }) as Input);
@@ -66,6 +68,18 @@ export class Live {
       if (phase === 'corner' && (this.s.phase as string) === 'fight') { this.anim.snap(this.s); this.cur = this.anim.frame(this.s); }
       if (this.freeze > 0) break;
     }
+  }
+
+  /** Fight on without drawing it, until `done`. Every input is still written down, so the fight plays back the same. */
+  skip(done: (s: Fight) => boolean, corner?: (s: Fight) => Input[]): void {
+    while (this.s.phase !== 'over' && !done(this.s) && this.s.tick < 60000) {
+      const now = [...this.queue.map((q) => ({ ...q, t: this.s.tick }) as Input), ...(corner?.(this.s) ?? [])];
+      this.queue = []; this.inputs.push(...now);
+      const ev = step(this.s, this.setup, now);
+      if (ev.length) this.onEvents(ev, this.s);
+    }
+    this.acc = 0; this.freeze = 0; this.slow = 0; this.shake = 0; this.burst = -1; this.excite = 0;
+    this.anim.snap(this.s); this.cur = this.anim.frame(this.s);
   }
 
   /** Before the bell: they bounce on the spot. */

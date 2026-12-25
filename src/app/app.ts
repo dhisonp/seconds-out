@@ -49,6 +49,8 @@ export class App {
   career: Career | null = null;
   /** Set by tests and the video tool: seconds-by-hand instead of the browser's clock. */
   manual = false;
+  /** How fast you like to watch a fight. */
+  pace = 1;
   time = 0;
   builds!: [Build, Build];
 

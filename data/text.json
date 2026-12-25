@@ -304,7 +304,11 @@
   },
   "sound": "Sound",
   "intro": "Your man is on the right. Call it before it happens.",
-  "beat": "A shout takes a beat to reach him. Then he's ready for about a second."
+  "beat": "A shout takes a beat to reach him. Then he's ready for about a second.",
+  "speed": "Speed",
+  "toBell": "To the bell",
+  "toEnd": "To the result",
+  "sure": "Sure? Walt finishes it"
  },
  "corner": {
   "head": "One minute",

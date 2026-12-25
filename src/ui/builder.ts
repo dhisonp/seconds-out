@@ -117,9 +117,9 @@ export function builderScreen(app: App): void {
     ],
     style: () => [
       h('p', { class: 'lab' }, B.style),
-      h('div', { class: 'cards', role: 'radiogroup', 'data-field': 'style' }, Object.keys(BUILDER.styles).map((v) => h('button', { class: 'line', role: 'radio', 'aria-checked': String(v === box.style), 'data-v': v, onclick: () => { box.style = v; draw(); } }, h('b', {}, word(B.styles, v)), h('small', {}, word(B.styleNote, v))))),
+      h('div', { class: 'picks', role: 'radiogroup', 'data-field': 'style' }, Object.keys(BUILDER.styles).map((v) => h('button', { class: 'line', role: 'radio', 'aria-checked': String(v === box.style), 'data-v': v, onclick: () => { box.style = v; draw(); } }, h('b', {}, word(B.styles, v)), h('small', {}, word(B.styleNote, v))))),
       h('p', { class: 'lab' }, B.combo),
-      h('div', { class: 'cards', role: 'radiogroup', 'data-field': 'combo' }, CAMP.combos.map((k) => h('button', { class: 'line', role: 'radio', 'aria-checked': String(k.id === box.combo), 'data-v': k.id, onclick: () => { box.combo = k.id; view = 'move'; look_(); dress(); scene.routine(spread(k.punches)); draw(); } }, h('b', {}, k.text), h('small', {}, k.name)))),
+      h('div', { class: 'picks', role: 'radiogroup', 'data-field': 'combo' }, CAMP.combos.map((k) => h('button', { class: 'line', role: 'radio', 'aria-checked': String(k.id === box.combo), 'data-v': k.id, onclick: () => { box.combo = k.id; view = 'move'; look_(); dress(); scene.routine(spread(k.punches)); draw(); } }, h('b', {}, k.text), h('small', {}, k.name)))),
       h('p', { class: 'lab' }, B.cheer),
       h('div', { class: 'seg', role: 'radiogroup', 'data-field': 'cheer' }, BUILDER.cheers.map((v) => h('button', { role: 'radio', 'aria-checked': String(v === box.cheer), 'data-v': v, onclick: () => { box.cheer = v; view = 'move'; look_(); dress(); scene.pose(cheerPose(v)); draw(); } }, word(B.cheers, v)))),
     ],
