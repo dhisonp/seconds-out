@@ -57,7 +57,7 @@
   },
   "outline": "#181430",
   "sign": ["cream", "red"],
-  "layout": { "fullRoomy": 490, "title": 0.56, "builder": 0.42, "builder2": 0.33, "tape": 0.43, "camp": 0.3, "fight": 0.53, "corner": 0.44, "result": 0.48, "after": 0.43, "gym": 0.36, "night": 0.4, "radio": 0.36, "end": 0.45, "pads": 0.42, "spar": 0.43, "kids": 0.43, "side": [205, 0.5, 242], "deck": { "across": 440, "one": 64, "two": 86, "most": 236, "bold": 180 }, "name": 44,
+  "layout": { "fullRoomy": 440, "title": 0.56, "builder": 0.42, "builder2": 0.33, "tape": 0.43, "camp": 0.3, "fight": 0.53, "corner": 0.44, "result": 0.48, "after": 0.43, "gym": 0.36, "night": 0.4, "radio": 0.36, "end": 0.45, "pads": 0.42, "spar": 0.43, "kids": 0.43, "side": [205, 0.5, 242], "deck": { "across": 440, "one": 64, "two": 86, "most": 236, "bold": 180 }, "name": 44,
     "wide": { "title": "full", "gym": "full", "radio": "full", "end": "full", "fight": "deck" } },
   "title": { "shift": 96 },
   "room": { "head": 28, "foot": 104, "front": 12, "wall": 34, "desk": 92, "ring": [0.35, 138, 214], "ringUp": 26, "gap": 1.25, "pan": { "least": 400, "speed": 22, "stop": 4 }, "night": "#0c1040", "nightDeep": 9 },
