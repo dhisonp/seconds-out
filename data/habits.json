@@ -14,7 +14,7 @@
     "pullRight":    { "mark": "he pulls his right hand back",     "open": "head", "ticks": 38, "onset": 2, "call": "Beat him, 1‑2!", "answer": [ {"k":"punch","p":1}, {"k":"punch","p":2,"pay":1} ] },
     "bendWaist":    { "mark": "he bends forward at the waist",    "open": "head", "ticks": 42, "onset": 5, "call": "Uppercut!",     "answer": [ {"k":"punch","p":6,"pay":1} ] },
     "straightBack": { "mark": "he backs up in a straight line",   "open": "head", "ticks": 62, "onset": 8, "call": "Run him down, 1‑1‑2!", "answer": [ {"k":"punch","p":1}, {"k":"punch","p":1}, {"k":"punch","p":2,"pay":1} ] },
-    "elbowsWide":   { "mark": "he covers high, elbows wide",      "open": "body", "ticks": 58, "onset": 5, "call": "Hook downstairs!", "answer": [ {"k":"punch","p":3,"body":true,"pay":1} ] },
+    "elbowsWide":   { "mark": "he covers high, elbows wide",      "open": "body", "ticks": 58, "onset": 5, "call": "Hook low!", "answer": [ {"k":"punch","p":3,"body":true,"pay":1} ] },
     "handsDrop":    { "mark": "he drops both hands to breathe",   "open": "head", "ticks": 60, "onset": 6, "call": "Now, 1‑2‑3!",    "answer": [ {"k":"punch","p":1}, {"k":"punch","p":2}, {"k":"punch","p":3,"pay":1} ] },
     "circleLeft":   { "mark": "he circles to his own left",       "open": "head", "ticks": 58, "onset": 8, "call": "Right hand!",   "answer": [ {"k":"punch","p":2,"pay":1} ] }
   },

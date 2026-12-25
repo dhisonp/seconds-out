@@ -23,7 +23,7 @@ export interface FightLog { setup: FightSetup; inputs: Input[]; end: Fight; show
 
 /** The fight at hand: who, with what, and what you had written down about him. */
 export interface Session {
-  me: { name: string; look: Look; weight: WeightId }; foe: { id: string; name: string; nick: string; look: Look; habits: Pattern[]; weight: WeightId };
+  me: { name: string; look: Look; weight: WeightId; nick?: string; home?: string; cheer?: string }; foe: { id: string; name: string; nick: string; look: Look; habits: Pattern[]; weight: WeightId };
   marks: Note[]; flaws: Pattern[]; setup: FightSetup; log: FightLog | null;
   /** The last bell has gone. Settles up and shows what follows. */
   over: (log: FightLog) => void;

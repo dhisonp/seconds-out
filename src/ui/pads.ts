@@ -12,7 +12,7 @@ import { sentence } from './sheet.ts';
 
 const X = T.pads;
 interface Row { id: string; name: string; note: string; lesson: Lesson; level: number; done: boolean; beats: Beat[] }
-const spread = (steps: { slip?: number; p?: number; body?: boolean }[]): Beat[] => { const o: Beat[] = []; let t = 40; for (let i = 0; i < 3; i++) { for (const s of steps) { o.push({ at: t, p: s.p ?? 0, slip: s.slip ?? 0, body: !!s.body }); t += s.slip ? 16 : 20; } t += 90; } return o; };
+export const spread = (steps: { slip?: number; p?: number; body?: boolean }[]): Beat[] => { const o: Beat[] = []; let t = 40; for (let i = 0; i < 3; i++) { for (const s of steps) { o.push({ at: t, p: s.p ?? 0, slip: s.slip ?? 0, body: !!s.body }); t += s.slip ? 16 : 20; } t += 90; } return o; };
 
 export function padsScreen(app: App, id: string): void {
   const c = app.career!; const m = man(c, id); const r = m.bout ? c.rivals[m.bout.rival] : null; app.dress(m, m);

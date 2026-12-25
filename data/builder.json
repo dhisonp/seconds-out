@@ -426,5 +426,108 @@
   "Sweet",
   "Junior",
   "the Bull"
- ]
+ ],
+ "options": {
+  "skin": [
+   "s0",
+   "s1",
+   "s2",
+   "s3",
+   "s4",
+   "s5"
+  ],
+  "hair": [
+   "short",
+   "buzz",
+   "curly",
+   "afro",
+   "flat",
+   "slick",
+   "braids",
+   "long",
+   "mohawk",
+   "bald"
+  ],
+  "hairColor": [
+   "black",
+   "brown",
+   "ginger",
+   "cream",
+   "grey",
+   "red"
+  ],
+  "beard": [
+   "",
+   "stubble",
+   "moustache",
+   "goatee",
+   "chinstrap",
+   "full"
+  ],
+  "brows": [
+   "flat",
+   "thick",
+   "arched"
+  ],
+  "nose": [
+   "straight",
+   "small",
+   "broad",
+   "broken"
+  ],
+  "mark": [
+   "none",
+   "scar",
+   "freckles"
+  ],
+  "height": [
+   "short",
+   "average",
+   "tall"
+  ],
+  "arms": [
+   "short",
+   "normal",
+   "long"
+  ],
+  "build": [
+   "lean",
+   "medium",
+   "solid",
+   "stocky"
+  ],
+  "color": [
+   "blue",
+   "red",
+   "green",
+   "teal",
+   "gold",
+   "white",
+   "black",
+   "grey"
+  ],
+  "boots": [
+   "white",
+   "black",
+   "red",
+   "blue"
+  ],
+  "cut": [
+   "stripe",
+   "plain",
+   "band",
+   "split"
+  ]
+ },
+ "cheers": [
+  "both",
+  "one",
+  "knee"
+ ],
+ "nameMax": {
+  "first": 10,
+  "last": 11,
+  "nick": 14,
+  "gym": 14
+ }
 }

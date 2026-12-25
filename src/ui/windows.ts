@@ -3,7 +3,7 @@ import type { App } from '../app/app.ts';
 import { C, GEAR } from '../career/data.ts';
 import { canEnter, file, man, nextCup, place, ranked, reelCost, showReady, showTake, weekBooks } from '../career/week.ts';
 import { STATS, WEIGHTS } from '../career/people.ts';
-import type { Line, Note, Offer } from '../career/types.ts';
+import type { Line, Note, Offer, Boxer } from '../career/types.ts';
 import { CAMP, HABITS } from '../sim/config.ts';
 import type { Behavior, Stat, WeightId } from '../sim/types.ts';
 import T from '../../data/text.json' with { type: 'json' };
@@ -98,6 +98,12 @@ export function booksWindow(app: App): void {
   modal(app, X.head, [h('p', { class: 'lead' }, `${X.tin}: $${c.money}. ${fmt(X.members, { n: c.members })}.`), h('div', { class: c.books.length ? 'split even' : '' }, h('div', { class: 'info' }, h('p', { class: 'lab' }, X.next), table(weekBooks(c))), c.books.length ? h('div', { class: 'info' }, h('p', { class: 'lab' }, X.last), table(c.books)) : null), h('p', {}, X.note), h('p', { class: 'aside' }, X.rule)]);
 }
 
+/** Where he's from, what he does all day and why he's here. */
+function story(m: Boxer): HTMLElement | null {
+  const J = T.builder.jobs as Record<string, string>; const D = T.builder.drives as Record<string, string>;
+  const lines = [m.home && fmt(T.file.from, { home: m.home }), J[m.job] && `${J[m.job]}.`, D[m.drive] && fmt(T.file.why, { x: D[m.drive].charAt(0).toLowerCase() + D[m.drive].slice(1) })].filter(Boolean);
+  return lines.length ? h('p', { class: 'aside' }, lines.join(' ')) : null;
+}
 export function fileWindow(app: App, id: string, done: () => void): void {
   const X = T.file; const c = app.career!; const m = man(c, id); const lim = C.limits[m.weight]; const over = m.over;
   const best = [...STATS].sort((a, b) => m.stats[b] - m.stats[a]); const room = STATS.reduce((a, k) => a + m.top[k] - m.stats[k], 0) / 60; const S = X.stats as Record<Stat, string>; const L = X.lacks as Record<Stat, string>;
@@ -106,7 +112,7 @@ export function fileWindow(app: App, id: string, done: () => void): void {
   const known = Object.entries(m.knows) as [Behavior, number][];
   let sure = false; const go = h('button', { class: 'plain small', id: 'release', onclick: () => { if (!sure) { sure = true; go.textContent = X.sure; return; } app.do({ k: 'release', man: id }); box.remove(); done(); } }, X.go);
   const box = modal(app, m.name, [h('div', { class: 'split even' }, h('div', { class: 'info' },
-    h('div', { class: 'who' }, chip(face(m.look), 'big'), h('div', {}, h('p', {}, fmt(X.age, { n: m.age })), h('p', {}, `${record(m.rec)}  ${rank(place(c, id, m.weight))}`), h('p', {}, lim ? fmt(over > 0 ? X.scaleOver : X.scale, { n: lim + over, m: lim, o: over }) : X.scaleNone))), m.from ? h('p', { class: 'aside' }, m.from) : null,
+    h('div', { class: 'who' }, chip(face(m.look), 'big'), h('div', {}, m.nick ? h('p', { class: 'ring-name' }, `“${m.nick}”`) : null, h('p', {}, fmt(X.age, { n: m.age })), h('p', {}, `${record(m.rec)}  ${rank(place(c, id, m.weight))}`), h('p', {}, lim ? fmt(over > 0 ? X.scaleOver : X.scale, { n: lim + over, m: lim, o: over }) : X.scaleNone))), m.from ? h('p', { class: 'aside' }, m.from) : null, story(m),
     h('p', { class: 'lab' }, X.think), think.length ? think.map((t) => h('p', {}, t)) : h('p', { class: 'aside' }, X.look), h('p', {}, X.trust[m.trust < 330 ? 0 : m.trust < 540 ? 1 : m.trust < 800 ? 2 : 3])),
   h('div', { class: 'info' }, h('p', { class: 'lab' }, X.faults), m.notes.length ? pen(m.notes) : h('p', { class: 'aside' }, X.noFaults), h('p', { class: 'lab' }, X.knows),
     known.length || m.combos.length ? h('ul', { class: 'known' }, known.map(([b, l]) => h('li', {}, h('b', {}, HABITS.behaviors[b].call), ` ${X.levels[l]}`)), m.combos.map((k) => h('li', {}, h('b', {}, CAMP.combos.find((q) => q.id === k)!.text)))) : h('p', { class: 'aside' }, X.noKnows),

@@ -83,7 +83,7 @@ export function makeKid(c: Career, weight: WeightId, not?: string): Boxer {
   const used = new Set(c.men.map((m) => m.name).concat(c.kids.map((m) => m.name))); const free = PEOPLE.kids.filter((n) => !used.has(n));
   const w = roll(c, 3); const l = roll(c, 2);
   return { ...blank(c), name: pick(c, free.length ? free : PEOPLE.kids), age, weight, look: freshLook(c, not), from: pick(c, young ? PEOPLE.from.young : PEOPLE.from.older), stats, top, chin: 34 + roll(c, 34), flaws,
-    home: pick(c, BUILDER.homes), temper: pick(c, BUILDER.tempers), style: pick(c, Object.keys(BUILDER.styles)), cheer: pick(c, ['both', 'one', 'shadow']), rec: { w: young ? 0 : w, l: young ? 0 : l, d: 0, ko: young ? 0 : roll(c, w + 1) } };
+    home: pick(c, BUILDER.homes), drive: pick(c, BUILDER.drives), temper: pick(c, BUILDER.tempers), style: pick(c, Object.keys(BUILDER.styles)), cheer: pick(c, BUILDER.cheers), rec: { w: young ? 0 : w, l: young ? 0 : l, d: 0, ko: young ? 0 : roll(c, w + 1) } };
 }
 /** The man you made yourself. You know his flaw, because you gave it to him; a man off the shelf has one you'll have to find. */
 export function firstMan(c: Career, m: MyFighter, made: boolean): Boxer {

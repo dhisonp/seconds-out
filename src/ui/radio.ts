@@ -10,8 +10,8 @@ import { last } from './gym.ts';
 
 const X = T.radio;
 /** What the man at the microphone would say, from what happened. He never explains a habit. */
-export function broadcast(log: FightLog, where: string, me: string, him: string): string[] {
-  const o: string[] = X.open.map((t) => fmt(t, { place: where, me, him })); const v = { me, him }; let pts = [0, 0]; let kd = [0, 0]; let found = 0; let round = 1; let pick = 0; const down: { who: number; at: number }[] = []; let swell = 0;
+export function broadcast(log: FightLog, where: string, me: string, him: string, about: string[] = []): string[] {
+  const [hello, ...rest] = X.open.map((t) => fmt(t, { place: where.replace(/^(A|An|The) /, (a) => a.toLowerCase()), me, him })); const o: string[] = [hello, ...about, ...rest]; const v = { me, him }; let pts = [0, 0]; let kd = [0, 0]; let found = 0; let round = 1; let pick = 0; const down: { who: number; at: number }[] = []; let swell = 0;
   const say = (l: string[]): string => fmt(l[pick++ % l.length], v); pick = log.setup.seed % 3;
   const bell = (): string => { const a = pts[0] + kd[0] * 60; const b = pts[1] + kd[1] * 60; return a > b * 1.18 ? say(X.mine) : b > a * 1.18 ? say(X.his) : say(X.even); };
   const close = (s: Fight): void => { o.push(`${fmt(X.round, { n: round })} ${bell()}`); if (found > 1) o.push(fmt(X.found, v)); found = 0; for (const [i, t] of [[0, X.swell], [1, X.swellHim]] as const) if (Math.max(s.f[i].swellL, s.f[i].swellR) > 62 && !(swell & (1 << i))) { swell |= 1 << i; o.push(fmt(t, v)); } pts = [0, 0]; kd = [0, 0]; round++; };
@@ -28,7 +28,8 @@ export function broadcast(log: FightLog, where: string, me: string, him: string)
 }
 
 export function radioScreen(app: App, log: FightLog, where: string): void {
-  const S = app.session; const lines = broadcast(log, where, last(S.me.name), last(S.foe.name)); const list = h('div', { class: 'lines', 'aria-live': 'polite' }); let n = 0; let wait = 300;
+  const S = app.session; const about = [S.me.home && app.career ? fmt(X.from, { me: last(S.me.name), gym: app.career.gym, home: S.me.home }) : '', S.me.nick ? fmt(X.nick, { nick: S.me.nick }) : ''].filter(Boolean);
+  const lines = broadcast(log, where, last(S.me.name), last(S.foe.name), about); const list = h('div', { class: 'lines', 'aria-live': 'polite' }); let n = 0; let wait = 300;
   const done = h('button', { class: 'go', id: 'off', onclick: () => S.over(log) }, X.next); const skip = h('button', { class: 'plain', id: 'skip', onclick: () => { while (n < lines.length) add(true); [...list.children].forEach((p, i) => { p.textContent = lines[i]; }); } }, X.skip);
   const add = (all = false): void => { const p = h('p', {}); list.append(p); if (all) p.textContent = lines[n]; else app.type(p, lines[n]); wait = 1300 + lines[n].length * 1000 / look.fx.letters; n++; list.scrollTop = 1e6; if (n === lines.length) { skip.replaceWith(done); app.sound.play('bell'); } };
   app.screen('radio', [], h('div', { class: 'sheetwin onair' }, h('div', { class: 'headrow' }, h('h2', {}, X.head)), list, h('div', { class: 'row' }, skip))); app.scene = new GymScene(app.career!, true, () => false);

@@ -107,3 +107,15 @@ test('each goal pays once', () => {
   act(c, { k: 'write', of: 'rival', id: him, trigger: h[0].trigger, behavior: h[0].behavior, at: 0 }); const paid = C.goals.find((g) => g.id === 'note')!.money; assert.equal(c.money, cash + paid);
   act(c, { k: 'write', of: 'rival', id: him, trigger: h[1].trigger, behavior: h[1].behavior, at: 0 }); assert.equal(c.money, cash + paid);
 });
+
+test('every look anyone can be given has art and colours for it', () => {
+  const read = (f: string) => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
+  const B = read('builder'); const P = read('people'); const art = read('sprites'); const L = read('look');
+  const O = B.options; const every = (k: string, p: string): string[] => [...new Set<string>([...O[k], ...(P[p] ?? [])])];
+  for (const h of every('hair', 'hairs')) assert.ok(h === 'bald' || (art.hair[h]?.front && art.hair[h]?.back), `hair ${h}`);
+  for (const b of every('beard', 'beards')) assert.ok(!b || (art.beard[b]?.front && art.beard[b]?.back), `beard ${b}`);
+  for (const c of [...every('skin', 'skins'), ...every('color', 'colors'), ...O.boots]) assert.ok(L.ramps[c], `colour ${c}`);
+  for (const c of every('hairColor', 'hairColors')) assert.ok(L.ramps[c === 'black' ? 'jet' : c], `hair colour ${c}`);
+  for (const b of every('build', 'builds')) assert.ok(L.builds[b], `build ${b}`);
+  for (const c of [...P.trunks, ...P.trims, ...P.gloveCols]) assert.ok(L.ramps[c], `kit colour ${c}`);
+});

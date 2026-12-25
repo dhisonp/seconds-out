@@ -28,7 +28,7 @@ export interface Mark { f: 0 | 1; k: 0 | 1 | 2; body: boolean; age: number }
 export interface Frame { f: [Body, Body]; cam: Cam; marks: Mark[]; key: boolean; last?: [Body, Body] }
 interface Anim { pose: PoseVec; at: Placement; feet: [FootState, FootState]; aim: [V | null, V | null]; phase: number; breath: number; joints: Joints | null }
 
-export type Special = 'sit' | 'stand' | 'win' | 'skip' | null;
+export type Special = 'sit' | 'stand' | 'win' | 'winOne' | 'winKnee' | 'skip' | null;
 
 const env = (t: number, dur: number, i: number, o: number): number => smooth(Math.min(t / i, (dur - t) / o));
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));

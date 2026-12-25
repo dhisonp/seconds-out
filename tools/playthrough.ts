@@ -198,8 +198,18 @@ async function corner(n: number): Promise<void> {
 
 const save = from ? edge() : '';
 if (save) { await page.evaluate((s: string) => localStorage.setItem('seconds-out', s), save); await page.reload(); await page.evaluate(() => document.fonts.ready); await page.evaluate(() => { (window as any).SO.app.manual = true; }); await page.evaluate(`${player.outputFiles[0].text}; window.Stand = Stand;`); await adv(1500); await shot('title-saved'); await click('#carryon'); }
-else { await adv(2500); await shot('title'); await click('#start'); await adv(1200); await shot('builder-who'); await click('#next'); await adv(300); await shot('builder-points'); await click('#next'); await adv(300); await click('.line:nth-child(4)'); await shot('builder-flaw');
-await click('#next'); await click('.stat:nth-of-type(2) .nudge:last-child'); await click('.stat:nth-of-type(4) .nudge:last-child'); await click('#next'); await click('#sign'); await adv(600); }
+else {
+  // Make a boxer the long way, touching every page of the builder.
+  await adv(2500); await shot('title'); await click('#start'); await adv(900); await shot('builder-who');
+  await page.fill('#in-first', 'Robin'); await page.fill('#in-last', 'Okafor-Hale'); await click('#more-nick'); await click('[data-field="temper"] [data-v="hungry"]'); await shot('builder-who-typed');
+  await click('#next'); await click('[data-field="hair"] [data-v="braids"]'); await click('[data-field="beard"] [data-v="goatee"]'); await click('[data-field="mark"] [data-v="scar"]'); await adv(400); await shot('builder-face');
+  await click('#next'); await click('[data-field="height"] [data-v="tall"]'); await click('[data-view="back"]'); await adv(400); await shot('builder-body');
+  await click('#next'); await click('[data-field="trunks"] [data-v="black"]'); await click('[data-field="trim"] [data-v="gold"]'); await adv(400); await shot('builder-kit');
+  await click('#next'); await click('[data-field="combo"] [data-v="c12b3"]'); await click('[data-field="cheer"] [data-v="one"]'); await adv(700); await shot('builder-style');
+  await click('#next'); await click('[data-field="flaw"] .nudge:last-child'); await shot('builder-stats');
+  await click('#next'); await shot('builder-card-short'); await click('#spend'); await click('[data-stat="hands"] .nudge:last-child'); await click('[data-stat="feet"] .nudge:last-child'); await click('#next'); await adv(400); await shot('builder-card'); await click('#sign'); await adv(600);
+  const me = (await career()).men[0]; if (me.name !== 'Robin Okafor-Hale' || me.temper !== 'hungry' || me.look.hair !== 'braids' || me.look.trunks !== 'black' || me.cheer !== 'one' || !me.combos.includes('c12b3')) problems.push(`the man made is not the man chosen: ${JSON.stringify([me.name, me.temper, me.look.hair, me.look.trunks, me.cheer, me.combos])}`);
+}
 let fights = 0; let reloaded = false;
 for (let guard = 0; guard < weeks * 4; guard++) {
   await answer(); const s = await at(); const c = await career();

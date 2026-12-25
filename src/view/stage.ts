@@ -10,7 +10,7 @@ import { blend, hex, Px, rgb, sprite, type Col } from './px.ts';
 import type { Build } from './rig.ts';
 
 /** burst: seconds since a big moment (negative for none). shake in pixels. shift: slide everything this far right, to leave room for a menu. solo: the lone man at work in the gym. paint: a scene that draws itself. */
-export interface Shot { time: number; tape?: boolean; gym?: boolean; burst?: number; burstOn?: 0 | 1; calm?: boolean; shake?: number; dark?: number; solo?: boolean; stool?: boolean; shift?: number; paint?: (p: Px) => void }
+export interface Shot { time: number; tape?: boolean; gym?: boolean; burst?: number; burstOn?: 0 | 1; calm?: boolean; shake?: number; dark?: number; solo?: boolean; back?: boolean; stool?: boolean; shift?: number; paint?: (p: Px) => void }
 
 const K = look.stage; const S = look.man.scale; const FX = art.fx;
 const F = look.fx;
@@ -99,7 +99,7 @@ export class Stage {
     }
 
     if (shot.solo) {
-      const d = this.man(fr.f[1], 1, 0); const x = Math.round(w / 2 - 8) + jx; const y = h - Math.max(8, h - ground - 8); this.shadow(x + (d.feet[0][0] + d.feet[1][0]) / 2 - d.ox, y, 1); this.smear(fr, 1, x, y, 0); p.blit(d.s, x - d.ox, y - d.oy);
+      const i = shot.back ? 0 : 1; const d = this.man(fr.f[i], i, 0); const x = Math.round(w / 2 + (i ? -8 : 8)) + jx; const y = h - Math.max(8, h - ground - 8); this.shadow(x + (d.feet[0][0] + d.feet[1][0]) / 2 - d.ox, y, 1); this.smear(fr, i, x, y, 0); p.blit(d.s, x - d.ox, y - d.oy);
       this.finish(shot); return;
     }
     const [ax, ay] = apart(fr.cam.g); const lift = Math.sin(fr.cam.d) * fr.cam.g / 2 * S * K.turnLift; const cx = w / 2 + fr.cam.x * S - view + jx + Math.max(0, (shot.shift ?? 0) - Math.max(0, (LW - w) / 2 - 8)); const cd = Math.cos(fr.cam.d);

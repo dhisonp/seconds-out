@@ -3,7 +3,7 @@ import { create } from '../sim/engine.ts';
 import { fightSetup, preset } from '../sim/build.ts';
 import { PUNCH } from '../sim/config.ts';
 import type { Fight } from '../sim/types.ts';
-import { Animator, type Frame } from '../view/animator.ts';
+import { Animator, type Frame, type Special } from '../view/animator.ts';
 import type { Build } from '../view/rig.ts';
 import type { Shot } from '../view/stage.ts';
 import look from '../../data/look.json' with { type: 'json' };
@@ -18,6 +18,8 @@ export class Shadow {
   private s: Fight; private a: Animator; private cur: Frame; private acc = 0; private t = 0; private n = 0; private beats = ROUTINE; private len = 660;
   /** Give him something to repeat. */
   routine(b: Beat[]): void { this.beats = b; this.len = b[b.length - 1].at + 110; this.n = 0; }
+  /** Stop working and stand like this. */
+  pose(s: Special): void { this.a.special = [s, s]; this.beats = []; this.len = 660; }
   constructor(builds: [Build, Build]) {
     this.s = create(fightSetup(1, preset(), 0, { calls: [], conditioning: false, defense: false, flaw: false }));
     this.a = new Animator([builds[0], builds[0]]); this.a.snap(this.s);
@@ -63,9 +65,9 @@ export class Stool {
 /** The two of them in the middle of the ring, waiting. Or one of them with his arms up. */
 export class Posed {
   private s: Fight; private a: Animator; private cur: Frame; private acc = 0; private t = 0; private n = 0; shift = 0;
-  constructor(builds: [Build, Build], me: { swellL: number; swellR: number; cut: number }, winner: 0 | 1, won = false) {
+  constructor(builds: [Build, Build], me: { swellL: number; swellR: number; cut: number }, winner: 0 | 1, won = false, cheer: Special = 'win') {
     this.s = create(fightSetup(1, preset(), 0, { calls: [], conditioning: false, defense: false, flaw: false })); const [f, o] = this.s.f; f.x = 660; o.x = -660; f.swellL = me.swellL; f.swellR = me.swellR; f.cut = me.cut;
-    this.a = new Animator(builds); this.a.special = won ? (winner ? ['stand', 'win'] : ['win', 'stand']) : [null, null]; this.a.snap(this.s); this.cur = this.a.frame(this.s);
+    this.a = new Animator(builds); this.a.special = won ? (winner ? ['stand', 'win'] : [cheer, 'stand']) : [null, null]; this.a.snap(this.s); this.cur = this.a.frame(this.s);
   }
   update(dt: number): void { this.t += dt / 1000; this.acc += Math.min(dt, 100); while (this.acc >= TICK) { this.acc -= TICK; this.a.tick(this.s); if (++this.n % HOLD === 0) this.cur = this.a.frame(this.s); } }
   frame(): Frame { return this.cur; }

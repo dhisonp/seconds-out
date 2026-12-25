@@ -21,7 +21,7 @@ export function nightScreen(app: App, id: string): void {
   const text = (x: Carry): string => (x.call.kind === 'answer' ? HABITS.behaviors[x.call.behavior].call : x.call.kind === 'combo' ? CAMP.combos.find((k) => k.id === x.id)!.text : '');
   const draw = (): void => {
     fill(scale, over ? [h('button', { class: 'opt', 'data-how': 'sweat', 'aria-pressed': 'true' }, h('b', {}, X.sweat), h('span', {}, X.sweatNote)), h('button', { class: 'opt', 'data-how': 'scratch', onclick: () => { app.do({ k: 'scratch', man: id }); gymScreen(app, true); } }, h('b', {}, X.scratch), h('span', {}, X.scratchNote))] : null);
-    fill(list, all.length ? all.map((x) => h('button', { class: 'opt', 'data-take': x.id, 'aria-pressed': String(pick.has(x.id)), disabled: !pick.has(x.id) && pick.size >= CAMP.picks, onclick: () => { if (pick.has(x.id)) pick.delete(x.id); else pick.add(x.id); draw(); } }, h('b', {}, text(x)), h('span', {}, x.call.kind === 'answer' ? `${sentence(x.call.trigger, x.call.behavior)} ${X.levels[x.level]}.` : `${X.combo}.`))) : h('p', { class: 'note' }, X.takeNone));
+    fill(list, all.length ? all.map((x) => h('button', { class: 'opt', 'data-take': x.id, 'aria-pressed': String(pick.has(x.id)), disabled: !pick.has(x.id) && pick.size >= CAMP.picks, onclick: () => { if (pick.has(x.id)) pick.delete(x.id); else pick.add(x.id); draw(); } }, h('b', {}, text(x), h('em', {}, x.call.kind === 'answer' ? X.levels[x.level] : X.combo)), x.call.kind === 'answer' ? h('span', {}, sentence(x.call.trigger, x.call.behavior)) : null)) : h('p', { class: 'note' }, X.takeNone));
   };
   const go = (how2: 'corner' | 'radio' | 'skip'): void => {
     const take = all.filter((x) => pick.has(x.id)); const setup = nightSetup(c, m, take, how);

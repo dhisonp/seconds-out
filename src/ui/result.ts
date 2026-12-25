@@ -1,3 +1,5 @@
+import { cheerPose } from './builder.ts';
+import type { Special } from '../view/animator.ts';
 import type { App } from '../app/app.ts';
 import type { Payday } from '../career/night.ts';
 import type { Fight } from '../sim/types.ts';
@@ -35,7 +37,7 @@ export function resultScreen(app: App, s: Fight, pay: Payday): void {
     h('div', { class: 'row foot' }, h('button', { class: 'plain', id: 'togym', onclick: () => gymScreen(app) }, final ? X.toFinal : T.after.gym), h('button', { class: 'go', id: 'runtape', onclick: () => afterScreen(app) }, X.tape)));
   const a = new Animator(app.builds);
   // A man who was counted out stays down. Everyone else stands and hears it.
-  const pose = (i: number): 'win' | 'stand' | null => (r.winner === i ? 'win' : s.f[i as 0 | 1].act === 'out' ? null : 'stand');
+  const pose = (i: number): Special => (r.winner === i ? (i === 0 ? cheerPose(S.me.cheer ?? '') : 'win') : s.f[i as 0 | 1].act === 'out' ? null : 'stand');
   a.special = [pose(0), pose(1)]; a.pair = true;
   const st = structuredClone(s);
   st.f.forEach((f, i) => { if (a.special[i]) { f.act = 'guard'; f.hurt = 0; } f.arms = [null, null]; f.flaw = ''; });

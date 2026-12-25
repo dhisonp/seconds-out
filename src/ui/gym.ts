@@ -111,7 +111,7 @@ export function gymScreen(app: App, report = false): void {
         r ? h('button', { class: 'plain', 'data-do': 'reel', 'data-tip': X.reelTip, onclick: () => { const f = c.files[r.id]; if (f?.reels.length) tapeScreen(app, r.id, f.reels.length - 1); else if (c.evenings > 0 && (app.do({ k: 'reel', rival: r.id }) as number) >= 0) tapeScreen(app, r.id); } , disabled: c.evenings <= 0 && !c.files[r.id]?.reels.length }, X.reel) : null,
         h('button', { class: 'plain', 'data-do': 'pads', 'data-tip': X.padsTip, disabled: !eve, onclick: () => padsScreen(app, m.id) }, X.pads),
         h('button', { class: 'plain', 'data-do': 'spar', 'data-tip': X.watchTip, disabled: !eve, onclick: () => { if (app.do({ k: 'spar', man: m.id })) sparScreen(app, m.id); } }, X.watch),
-        h('button', { class: 'plain', 'data-do': 'talk', 'data-tip': fmt(X.talkTip, { n: C.mealCost }), disabled: !eve || c.money < C.mealCost, onclick: () => { if (app.do({ k: 'talk', man: m.id })) { draw(); modal(app, m.name, [h('div', { class: 'row' }, chip(face(m.look)), h('p', {}, X.talked[(m.trust + c.week) % X.talked.length]))]); } } }, X.talk)));
+        h('button', { class: 'plain', 'data-do': 'talk', 'data-tip': fmt(X.talkTip, { n: C.mealCost }), disabled: !eve || c.money < C.mealCost, onclick: () => { if (app.do({ k: 'talk', man: m.id })) { draw(); modal(app, m.name, [h('div', { class: 'row' }, chip(face(m.look)), h('p', {}, ((X.drives as Record<string, string[]>)[m.drive] && c.week % 2 ? (X.drives as Record<string, string[]>)[m.drive][(c.week >> 1) % 2] : X.talked[(m.trust + c.week) % X.talked.length])))]); } } }, X.talk)));
   };
 
   app.screen('gym', [], bar, bubble, cards); app.scene = scene; draw();

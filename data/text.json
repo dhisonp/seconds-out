@@ -12,28 +12,191 @@
   "off": "off"
  },
  "builder": {
-  "head": "Your fighter",
-  "who": "Your first man",
-  "make": "How he's made",
-  "flaw": "His flaw",
+  "tabs": {
+   "who": "Who",
+   "face": "Face",
+   "body": "Body",
+   "kit": "Kit",
+   "style": "Style",
+   "train": "Stats"
+  },
+  "heads": {
+   "who": "Who is he?",
+   "face": "His face",
+   "body": "His body",
+   "kit": "His colours",
+   "style": "How he boxes",
+   "train": "What he's got",
+   "card": "Your boxer"
+  },
   "name": "Name",
-  "look": "Look",
+  "first": "First name",
+  "last": "Last name",
+  "nick": "Ring name",
+  "nickNone": "None yet",
+  "gym": "Your gym",
+  "another": "Another {x}",
+  "age": "Age",
+  "home": "From",
+  "job": "Day job",
+  "drive": "Why",
+  "temper": "Temper",
+  "jobs": {
+   "docks": "Works the docks",
+   "courier": "Bike courier",
+   "cook": "Line cook",
+   "mover": "Moves furniture",
+   "student": "Night school",
+   "porter": "Hospital porter"
+  },
+  "jobNote": {
+   "docks": "Heavy lifting. A bit more power.",
+   "courier": "On his feet all day. Better feet.",
+   "cook": "Quick work. Faster hands.",
+   "mover": "Stairs and sofas. A bigger engine.",
+   "student": "He studies things. Better defense.",
+   "porter": "Night shifts. More heart."
+  },
+  "drives": {
+   "family": "For his family",
+   "prove": "To prove them wrong",
+   "out": "To get out",
+   "love": "He loves it"
+  },
+  "tempers": {
+   "calm": "Calm",
+   "hungry": "Hungry",
+   "tough": "Tough",
+   "proud": "Proud"
+  },
+  "temperNote": {
+   "calm": "He trusts you from the first day.",
+   "hungry": "He gets more out of training.",
+   "tough": "Knocks and swelling heal faster.",
+   "proud": "A win does more for him. So does a loss."
+  },
+  "skin": "Skin",
+  "hair": "Hair",
+  "hairColor": "Colour",
+  "beard": "Beard",
+  "brows": "Brows",
+  "nose": "Nose",
+  "mark": "Mark",
+  "hairs": {
+   "short": "Short",
+   "buzz": "Buzzed",
+   "curly": "Curly",
+   "afro": "Afro",
+   "flat": "Flat top",
+   "slick": "Slicked back",
+   "braids": "Braids",
+   "long": "Long",
+   "mohawk": "Mohawk",
+   "bald": "Bald"
+  },
+  "beards": {
+   "none": "Clean shaven",
+   "stubble": "Stubble",
+   "moustache": "Moustache",
+   "goatee": "Goatee",
+   "chinstrap": "Chinstrap",
+   "full": "Full beard"
+  },
+  "browNames": {
+   "flat": "Level",
+   "thick": "Heavy",
+   "arched": "Arched"
+  },
+  "noses": {
+   "straight": "Straight",
+   "small": "Small",
+   "broad": "Broad",
+   "broken": "Broken"
+  },
+  "marks": {
+   "none": "None",
+   "scar": "Scar",
+   "freckles": "Freckles"
+  },
   "weight": "Weight",
+  "height": "Height",
+  "arms": "Reach",
+  "build": "Build",
+  "heights": {
+   "short": "Short",
+   "average": "Middling",
+   "tall": "Tall"
+  },
+  "armsNames": {
+   "short": "Short",
+   "normal": "Middling",
+   "long": "Long"
+  },
+  "builds": {
+   "lean": "Lean",
+   "medium": "Trim",
+   "solid": "Solid",
+   "stocky": "Stocky"
+  },
+  "bodyNote": "Height, reach and build are how he looks. How he boxes is under Style and Stats.",
+  "trunks": "Trunks",
+  "trim": "Trim",
+  "cut": "Cut",
+  "vest": "Vest",
+  "vestTrim": "Edging",
+  "gloves": "Gloves",
+  "boots": "Boots",
+  "guard": "Guard",
+  "cuts": {
+   "stripe": "Stripe",
+   "plain": "Plain",
+   "band": "Band",
+   "split": "Halves"
+  },
+  "colors": {
+   "blue": "Blue",
+   "red": "Red",
+   "green": "Green",
+   "teal": "Teal",
+   "gold": "Gold",
+   "white": "White",
+   "black": "Black",
+   "grey": "Grey",
+   "brown": "Brown",
+   "ginger": "Ginger",
+   "cream": "Fair",
+   "s0": "Tone 1",
+   "s1": "Tone 2",
+   "s2": "Tone 3",
+   "s3": "Tone 4",
+   "s4": "Tone 5",
+   "s5": "Tone 6"
+  },
+  "style": "Style",
+  "styles": {
+   "boxer": "Boxer",
+   "pressure": "Pressure",
+   "counter": "Counter",
+   "puncher": "Puncher"
+  },
+  "styleNote": {
+   "boxer": "Behind the jab.",
+   "pressure": "Walks them down.",
+   "counter": "Waits, then pays them.",
+   "puncher": "Looks for one big one."
+  },
+  "combo": "His combination",
+  "cheer": "When he wins",
+  "cheers": {
+   "both": "Both arms",
+   "one": "One fist",
+   "knee": "On one knee"
+  },
+  "flaw": "Bad habit",
+  "flawNone": "None",
+  "flawNote": "A bad habit buys two more points. The other corner will be looking for it.",
+  "flawNoneNote": "Nothing for them to find. Two points fewer.",
   "left": "to spend",
-  "surprise": "Surprise me",
-  "next": "Next",
-  "back": "Back",
-  "done": "Open the doors",
-  "short": {
-   "light": "Light",
-   "middle": "Middle",
-   "heavy": "Heavy"
-  },
-  "weights": {
-   "light": "More punches, fewer knockouts.",
-   "middle": "A bit of everything.",
-   "heavy": "One punch can end it. Either way."
-  },
   "stats": {
    "hands": "Hands",
    "power": "Power",
@@ -50,11 +213,36 @@
    "defense": "not getting hit",
    "heart": "getting up"
   },
-  "flawNone": "No bad habits",
-  "flawNote": "A flaw buys two more points. The other corner will look for it.",
-  "flawBuy": "2 more points",
-  "chin": "Nobody knows about his chin until someone tests it.",
-  "gym": "Gym"
+  "weights": {
+   "light": "More punches, fewer knockouts.",
+   "middle": "A bit of everything.",
+   "heavy": "One punch can end it. Either way."
+  },
+  "short": {
+   "light": "Light",
+   "middle": "Middle",
+   "heavy": "Heavy"
+  },
+  "views": {
+   "move": "Moving",
+   "close": "Close up",
+   "back": "Behind"
+  },
+  "surprise": "Surprise me",
+  "next": "Next",
+  "back": "Back",
+  "meet": "Meet him",
+  "done": "Open the doors",
+  "card": {
+   "sub": "{age} years old, from {home}.",
+   "job": "{job}. {drive}.",
+   "record": "0‑0‑0, {weight}weight",
+   "style": "{style}. Knows {combo}",
+   "flaw": "Bad habit: {x}",
+   "flawNone": "No bad habit that you know of.",
+   "chin": "Nobody knows about his chin until someone tests it.",
+   "gym": "Boxes out of {gym}."
+  }
  },
  "tape": {
   "head": "Tape",
@@ -377,6 +565,24 @@
    "short": "Friday leaves the tin ${n} short.",
    "keep": "Not yet",
    "end": "End the week"
+  },
+  "drives": {
+   "family": [
+    "He showed you a picture of his little sister. He boxes for that.",
+    "His mother still doesn't watch. He talked about her all night."
+   ],
+   "prove": [
+    "He named a gym teacher. He hasn't forgotten a word.",
+    "Somebody at work laughed at him. He's counting on you."
+   ],
+   "out": [
+    "He talked about the bus out of town, and where it goes.",
+    "He wants a trade and a belt. In either order."
+   ],
+   "love": [
+    "He talked about old fights until they stacked the chairs.",
+    "He'd do this for nothing. He does do it for nothing."
+   ]
   }
  },
  "phone": {
@@ -529,7 +735,9 @@
   ],
   "go": "Let him go",
   "sure": "Sure?",
-  "close": "Close"
+  "close": "Close",
+  "why": "Why he boxes: {x}.",
+  "from": "From {home}."
  },
  "pads": {
   "head": "On the pads",
@@ -606,19 +814,19 @@
   "takeNote": "Two at most.",
   "takeNone": "Nothing written down and nothing drilled. He'll have to box.",
   "corner": "Work the corner",
-  "radio": "Send Walt. Put the radio on",
+  "radio": "Listen on the radio",
   "levels": [
-   "You'll have to tell him",
-   "He has the idea",
-   "He's sharp with it",
-   "He'll look for it himself"
+   "you'll have to tell him",
+   "has the idea",
+   "sharp with it",
+   "looks for it himself"
   ],
-  "combo": "He knows this one",
+  "combo": "knows it",
   "roundsCup": "{cup}: semi-final",
   "roundsFinal": "{cup}: the final",
   "scratch": "Pull him out",
   "scratchNote": "No bout. He'll take it badly.",
-  "skip": "Just tell me how it went"
+  "skip": "Just the result"
  },
  "radio": {
   "head": "On the radio",
@@ -654,7 +862,9 @@
   "lost": "The winner: {him}.",
   "drew": "They've called it a draw.",
   "next": "Turn it off",
-  "skip": "Skip to the end"
+  "skip": "Skip to the end",
+  "from": "{me} comes out of {gym}. He's from {home}.",
+  "nick": "Round here they call him {nick}."
  },
  "end": {
   "belt": "City Champion",

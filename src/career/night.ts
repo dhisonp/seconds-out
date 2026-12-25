@@ -88,7 +88,7 @@ export function settle(c: Career, m: Boxer, end: Fight, how: Making): Payday {
   // The winner of a semi-final goes again the same night, carrying whatever the first one left on him.
   const on = b.cup === 1 && won > 0 && f.cut < I.cutFrom;
   m.fresh = clamp(m.fresh - (on ? 10 : 22) - idiv(f.wear, 16) - f.kds * 8, 4, 100); m.sharp = clamp(m.sharp - (on ? 0 : 10), 0, 100); if (!on) m.over = clamp(m.over + (how === 'sweat' ? C.form.after.sweat : C.form.after.made), 0, C.form.most);
-  m.trust = clamp(idiv(m.trust + end.coach.trust, 2) + (won > 0 ? C.trust.win : won < 0 ? C.trust.lose : 0), 0, 1000);
+  m.trust = clamp(idiv(m.trust + end.coach.trust, 2) + (won > 0 ? C.trust.win : won < 0 ? C.trust.lose : 0) * (m.temper === 'proud' ? 2 : 1), 0, 1000);
   for (const k of STATS) m.stats[k] = Math.min(m.top[k], m.stats[k] + roll(c, C.gain.fight + 1));
   // He forgets the finer points unless you keep at it. The idea stays.
   if (!on) for (const k of Object.keys(m.knows) as Behavior[]) if (m.knows[k]! > 1) m.knows[k]!--;
