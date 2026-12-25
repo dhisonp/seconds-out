@@ -23,7 +23,9 @@ export function fontFile(id: FontId, bold = false): Buffer {
     list.push(new opentype.Glyph({ name: `u${ch.codePointAt(0)!.toString(16)}`, unicode: ch.codePointAt(0)!, advanceWidth: (w + 1) * U, path }));
   }
   const f = new opentype.Font({ familyName: `SO ${id}`, styleName: bold ? 'Bold' : 'Regular', unitsPerEm: em * U, ascender: F.cap * U, descender: -F.down * U, glyphs: list });
-  return Buffer.from(f.toArrayBuffer());
+  // The library stamps the time of day into the file. Stop the clock so the same source always builds the same page.
+  const clock = Date.prototype.getTime; Date.prototype.getTime = () => 0;
+  try { return Buffer.from(f.toArrayBuffer()); } finally { Date.prototype.getTime = clock; }
 }
 export const FACES: { family: string; id: FontId; bold: boolean }[] = [{ family: 'SO Text', id: 'text', bold: false }, { family: 'SO Text', id: 'text', bold: true }, { family: 'SO Bill', id: 'bill', bold: false }, { family: 'SO Pen', id: 'pen', bold: false }];
 export const fontCss = (): string => FACES.map((f) => `@font-face{font-family:"${f.family}";font-weight:${f.bold ? 700 : 400};src:url(data:font/otf;base64,${fontFile(f.id, f.bold).toString('base64')}) format("opentype")}`).join('');
