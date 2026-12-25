@@ -66,6 +66,9 @@ export class App {
     const u = new URLSearchParams(location.search).get('seed');
     return u ? Number(u) : crypto.getRandomValues(new Uint32Array(1))[0] >>> 1;
   }
+  private draws = 0;
+  /** A number below n. Repeatable when the page was opened with ?seed=. */
+  roll(n: number): number { return (Math.imul(this.newSeed() + ++this.draws * 40503, 0x9e3779b1) >>> 8) % n; }
 
   start(): void {
     this.fit();

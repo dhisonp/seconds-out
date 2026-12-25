@@ -23,7 +23,7 @@ export function builderScreen(app: App): void {
   const budget = (): number => BUILDER.points + (flaw >= 0 ? BUILDER.flawPoints : 0);
   const left = (): number => budget() - stats.reduce((a, s) => a + pts[s], 0);
   const me = (): MyFighter => ({ name: BUILDER.names[nameAt], weight, points: { ...pts }, flaw: flaw >= 0 ? { trigger: HABITS.table[flaw].trigger, behavior: HABITS.table[flaw].behavior } : null, look: looks[lookAt], chinSeed: app.newSeed() });
-  const rnd = (n: number): number => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+  const rnd = (n: number): number => app.roll(n);
   const body = h('div', { class: 'body' });
   const foot = h('div', { class: 'row foot' });
   const head = h('div', { class: 'headrow' });

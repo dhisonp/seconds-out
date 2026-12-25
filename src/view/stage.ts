@@ -26,6 +26,13 @@ function aged(c: Col, dim: boolean): Col {
   tapeSeen.set(k, o); return o;
 }
 
+/** The same colour with less light on it, in four steps. */
+const sinkSeen = [0, 1, 2, 3, 4].map(() => new Map<number, Col>());
+function sunk(c: Col, step: number): Col {
+  const m = sinkSeen[step]; let v = m.get(c); if (v !== undefined) return v;
+  const k = 1 - step * 0.17; const q = (n: number): number => Math.round(((c >> n) & 255) * k); v = ((255 << 24) | (q(16) << 16) | (q(8) << 8) | q(0)) >>> 0; m.set(c, v); return v;
+}
+
 export class Stage {
   readonly canvas: HTMLCanvasElement | null;
   private g: CanvasRenderingContext2D | null = null;
@@ -80,7 +87,7 @@ export class Stage {
       p.blit(pl.mid[mood], left - Math.round(view * K.crowdSlide), top);
       if (this.excite > 0.35 && !gym) this.bulbs(shot.time, ground, view);
       p.blit(pl.ring, left - view, top);
-      if ((burst >= F.rays && burst < F.hush) || shot.dark) this.hush(shot.dark ?? 9 * (1 - (burst - F.rays) / (F.hush - F.rays)), ground);
+      if ((burst >= F.rays && burst < F.hush) || shot.dark) this.hush(shot.dark ?? 4 * (1 - (burst - F.rays) / (F.hush - F.rays)), ground);
     }
 
     if (shot.solo) {
@@ -99,7 +106,7 @@ export class Stage {
     for (const m of fr.marks) {
       const e = d[m.f]; const s = m.f ? 1 : -1; const hx = at[m.f][0] - e.ox + e.head[0] + s * 8; const hy = at[m.f][1] - e.oy + (m.body ? (e.head[1] + e.oy) / 2 - 2 : e.head[1]);
       const list = m.k === 0 ? FX.puff : m.k === 1 ? FX.tap : FX.pop; const n = Math.floor(m.age / 4); if (n >= list.length) continue;
-      const q = this.fx(`${m.k}${n}`, list[n]); p.blit(q, Math.round(hx - q.w / 2), Math.round(hy - q.h / 2));
+      if (m.k < 2 || burst < 0 || burst > F.hush) { const q = this.fx(`${m.k}${n}`, list[n]); p.blit(q, Math.round(hx - q.w / 2), Math.round(hy - q.h / 2)); }
       if (m.k === 2) for (let i = 0; i < 6; i++) { const a = -0.4 - i * 0.42; const r = 7 + m.age * 2.1; const y = hy + Math.sin(a) * r + m.age * m.age * 0.09; p.rect(Math.round(hx - s * Math.cos(a) * r), Math.round(y), i % 2 ? 1 : 2, 1, hex(F.sweat)); }
     }
     if (burst >= 0 && burst < F.star && shot.burstOn !== undefined) {
@@ -127,7 +134,10 @@ export class Stage {
     for (let j = -5; j <= 5; j++) for (let i = Math.round(-rx); i <= rx; i++) { const q = (i / rx) ** 2 + (j / 5) ** 2; if (q > 1) continue; const px = Math.round(x) + i; const py = y + 1 + j; if (!p.get(px, py)) continue; if (q < 0.55 || bayer(px, py) < 9) p.set(px, py, q < 0.55 ? deep : cv[0]); }
   }
   /** The hall goes quiet: everything behind the men sinks. */
-  private hush(k: number, ground: number): void { const p = this.px; const ink = hex(look.place.night0); for (let y = 0; y < ground - K.farEdge; y++) for (let x = 0; x < p.w; x++) if (k > bayer(x, y)) p.d[y * p.w + x] = ink; }
+  private hush(k: number, ground: number): void {
+    const p = this.px; const step = Math.max(0, Math.min(4, Math.round(k))); if (!step) return;
+    for (let i = 0, n = Math.max(0, ground - K.farEdge) * p.w; i < n; i++) p.d[i] = sunk(p.d[i], step);
+  }
   private bulbs(t: number, ground: number, view: number): void {
     const n = Math.floor(t * 14); for (let i = 0; i < 3; i++) { const h = Math.imul(n * 31 + i * 977, 0x45d9f3b) >>> 0; if (h % 3) continue; const x = Math.round((h >> 4) % 420 - view * K.crowdSlide - 100); const y = ground - K.farEdge - 6 - ((h >> 14) % 66); const c = hex('#fffbe0'); this.px.rect(x - 3, y, 7, 1, c); this.px.rect(x, y - 3, 1, 7, c); this.px.rect(x - 1, y - 1, 3, 3, c); }
   }
