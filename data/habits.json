@@ -1,0 +1,32 @@
+{
+  "_note": "Owner-editable. Both fighters stand orthodox. Trigger + behavior = habit. 'answer' is what a drilled fighter does. 'open' is the zone left open. 'ticks' is how long the habit stays visible (60 ticks = 1 second).",
+  "triggers": {
+    "jab":      { "mark": "After his jab,",        "draw": "wait",  "short": "jab" },
+    "cross":    { "mark": "Before his cross,",     "draw": "wait",  "short": "cross" },
+    "slip":     { "mark": "When he slips,",        "draw": "jab",   "short": "slip" },
+    "pressure": { "mark": "When he's pressured,",  "draw": "press", "short": "pressure" },
+    "flurry":   { "mark": "After a flurry,",       "draw": "wait",  "short": "flurry" },
+    "reset":    { "mark": "When he resets,",       "draw": "wait",  "short": "reset" }
+  },
+  "behaviors": {
+    "dropRight":    { "mark": "he drops his right hand",          "open": "head", "ticks": 46, "onset": 6, "call": "Slip, hook!",   "answer": [ {"k":"slip","dir":-1}, {"k":"punch","p":3,"pay":1} ] },
+    "lowJab":       { "mark": "he brings the jab back low",       "open": "head", "ticks": 44, "onset": 10, "call": "Over the top!", "answer": [ {"k":"punch","p":2,"pay":1} ] },
+    "pullRight":    { "mark": "he pulls his right hand back",     "open": "head", "ticks": 38, "onset": 2, "call": "Beat him, 1-2!", "answer": [ {"k":"punch","p":1}, {"k":"punch","p":2,"pay":1} ] },
+    "bendWaist":    { "mark": "he bends forward at the waist",    "open": "head", "ticks": 42, "onset": 5, "call": "Uppercut!",     "answer": [ {"k":"punch","p":6,"pay":1} ] },
+    "straightBack": { "mark": "he backs up in a straight line",   "open": "head", "ticks": 62, "onset": 8, "call": "Run him down, 1-1-2!", "answer": [ {"k":"punch","p":1}, {"k":"punch","p":1}, {"k":"punch","p":2,"pay":1} ] },
+    "elbowsWide":   { "mark": "he covers high, elbows wide",      "open": "body", "ticks": 58, "onset": 5, "call": "Hook downstairs!", "answer": [ {"k":"punch","p":3,"body":true,"pay":1} ] },
+    "handsDrop":    { "mark": "he drops both hands to breathe",   "open": "head", "ticks": 60, "onset": 6, "call": "Now, 1-2-3!",    "answer": [ {"k":"punch","p":1}, {"k":"punch","p":2}, {"k":"punch","p":3,"pay":1} ] },
+    "circleLeft":   { "mark": "he circles to his own left",       "open": "head", "ticks": 58, "onset": 8, "call": "Right hand!",   "answer": [ {"k":"punch","p":2,"pay":1} ] }
+  },
+  "table": [
+    { "id": "A", "trigger": "jab",      "behavior": "dropRight" },
+    { "id": "B", "trigger": "jab",      "behavior": "lowJab" },
+    { "id": "C", "trigger": "cross",    "behavior": "pullRight" },
+    { "id": "D", "trigger": "slip",     "behavior": "bendWaist" },
+    { "id": "E", "trigger": "pressure", "behavior": "straightBack" },
+    { "id": "F", "trigger": "pressure", "behavior": "elbowsWide" },
+    { "id": "G", "trigger": "flurry",   "behavior": "handsDrop" },
+    { "id": "H", "trigger": "reset",    "behavior": "circleLeft" }
+  ],
+  "rates": { "real": 70, "false": 15 }
+}

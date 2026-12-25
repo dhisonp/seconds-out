@@ -1,0 +1,9 @@
+{
+  "_note": "hit = ticks from start to contact. dur = ticks until the hand is home. chain = ticks after contact before the next punch may start. ideal/max = centre distance in mm. arm 0 = lead, 1 = rear.",
+  "1": { "name": "jab",           "arm": 0, "straight": true,  "hit": 10, "dur": 27, "chain": 6, "ideal": 1240, "max": 1415, "dmg": 7,  "cost": 5 },
+  "2": { "name": "cross",         "arm": 1, "straight": true,  "hit": 13, "dur": 34, "chain": 7, "ideal": 1190, "max": 1365, "dmg": 15, "cost": 9 },
+  "3": { "name": "lead hook",     "arm": 0, "straight": false, "hit": 14, "dur": 35, "chain": 7, "ideal": 980, "max": 1155, "dmg": 16, "cost": 9 },
+  "4": { "name": "rear hook",     "arm": 1, "straight": false, "hit": 15, "dur": 37, "chain": 8, "ideal": 970, "max": 1145, "dmg": 16, "cost": 10 },
+  "5": { "name": "lead uppercut", "arm": 0, "straight": false, "hit": 14, "dur": 35, "chain": 7, "ideal": 920, "max": 1095,  "dmg": 14, "cost": 9 },
+  "6": { "name": "rear uppercut", "arm": 1, "straight": false, "hit": 15, "dur": 37, "chain": 8, "ideal": 920, "max": 1095,  "dmg": 17, "cost": 10 }
+}

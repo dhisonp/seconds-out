@@ -1,0 +1,43 @@
+{
+  "_note": "Real habits show at 'rate' percent of their trigger. 'noise' patterns show at 15 and only look like habits. 'adapt': after N landed answers the habit drops to toRate; he fakes it at fakeRate percent. 'exploit': percent chance he answers YOUR fighter's flaw.",
+  "list": [
+    {
+      "id": "costa", "name": "Danny Costa", "nick": "the Baker's Boy", "tag": "Comes straight at you. Honest as a brick.",
+      "stats": { "hands": 50, "power": 52, "feet": 42, "engine": 46, "defense": 40, "heart": 58 }, "chin": 48,
+      "style": { "range": 1430, "tempo": 104, "cue": 40, "slip": 14, "counter": 20, "press": 34, "body": 16,
+        "combos": [ {"w":30,"c":"1"}, {"w":26,"c":"1 1"}, {"w":16,"c":"1 2"}, {"w":6,"c":"2"}, {"w":14,"c":"1 2 3 2"}, {"w":12,"c":"1 1 2 3 2"} ] },
+      "habits": [ {"trigger":"jab","behavior":"dropRight","rate":70}, {"trigger":"flurry","behavior":"handsDrop","rate":70} ],
+      "noise":  [ {"trigger":"reset","behavior":"circleLeft","rate":15} ],
+      "adapt": { "after": 3, "toRate": 42, "fakeRate": 0 }, "exploit": 14,
+      "look": { "trunks": "red", "trim": "cream", "gloves": "red", "skin": "s2", "hair": "short", "hairColor": "black", "build": "stocky", "beard": true, "socks": false }
+    },
+    {
+      "id": "okafor", "name": "Teddy Okafor", "nick": "the Clerk", "tag": "Tidy. Lets you think you're winning.",
+      "stats": { "hands": 56, "power": 52, "feet": 54, "engine": 56, "defense": 52, "heart": 58 }, "chin": 54,
+      "style": { "range": 1490, "tempo": 100, "cue": 36, "slip": 24, "counter": 30, "press": 22, "body": 20,
+        "combos": [ {"w":34,"c":"1"}, {"w":22,"c":"1 1"}, {"w":22,"c":"1 2"}, {"w":7,"c":"2"}, {"w":8,"c":"1 2 3b"}, {"w":7,"c":"1 2 3 2"} ] },
+      "habits": [ {"trigger":"jab","behavior":"lowJab","rate":70}, {"trigger":"pressure","behavior":"elbowsWide","rate":70} ],
+      "noise":  [ {"trigger":"jab","behavior":"dropRight","rate":15}, {"trigger":"cross","behavior":"pullRight","rate":15}, {"trigger":"pressure","behavior":"straightBack","rate":15} ],
+      "adapt": { "after": 3, "toRate": 40, "fakeRate": 12 }, "exploit": 22,
+      "look": { "trunks": "gold", "trim": "black", "gloves": "black", "skin": "s4", "hair": "flat", "hairColor": "black", "build": "tall", "beard": false, "socks": true }
+    },
+    {
+      "id": "sorel", "name": "Marek Sorel", "nick": "Professor", "tag": "Seen everything twice. Watch what he wants you to see.",
+      "stats": { "hands": 60, "power": 54, "feet": 60, "engine": 60, "defense": 57, "heart": 62 }, "chin": 57,
+      "style": { "range": 1500, "tempo": 98, "cue": 30, "slip": 46, "counter": 34, "press": 22, "body": 24,
+        "combos": [ {"w":26,"c":"1"}, {"w":14,"c":"1 1"}, {"w":26,"c":"1 2"}, {"w":14,"c":"2"}, {"w":10,"c":"1 2 3"}, {"w":10,"c":"2 3 2 3b"} ] },
+      "habits": [ {"trigger":"slip","behavior":"bendWaist","rate":70}, {"trigger":"reset","behavior":"circleLeft","rate":70} ],
+      "noise":  [ {"trigger":"cross","behavior":"pullRight","rate":15}, {"trigger":"jab","behavior":"lowJab","rate":15}, {"trigger":"flurry","behavior":"handsDrop","rate":15}, {"trigger":"pressure","behavior":"elbowsWide","rate":15} ],
+      "adapt": { "after": 1, "toRate": 50, "fakeRate": 26 }, "exploit": 30,
+      "look": { "trunks": "black", "trim": "teal", "gloves": "teal", "skin": "s1", "hair": "bald", "hairColor": "grey", "build": "lean", "beard": true, "socks": false }
+    }
+  ],
+  "partner": {
+    "id": "partner", "name": "Sparring partner",
+    "stats": { "hands": 44, "power": 34, "feet": 46, "engine": 60, "defense": 46, "heart": 60 }, "chin": 90,
+    "style": { "range": 1450, "tempo": 92, "cue": 30, "slip": 16, "counter": 10, "press": 46, "body": 14,
+      "combos": [ {"w":46,"c":"1"}, {"w":26,"c":"1 1"}, {"w":28,"c":"1 2"} ] },
+    "habits": [], "noise": [], "adapt": { "after": 99, "toRate": 70, "fakeRate": 0 }, "exploit": 0,
+    "look": { "trunks": "grey", "trim": "grey", "gloves": "brown", "skin": "s3", "hair": "headgear", "hairColor": "brown", "build": "medium", "beard": false, "socks": true }
+  }
+}

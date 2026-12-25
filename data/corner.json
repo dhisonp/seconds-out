@@ -1,0 +1,18 @@
+{
+  "ticks": 3600,
+  "actions": 2,
+  "treat":   { "swell": 34, "cut": 40 },
+  "breathe": { "stam": 260, "tank": 70 },
+  "rest":    { "stam": 420, "tank": 40, "wearPct": 90, "swellPct": 96 },
+  "plans": {
+    "box":      { "range": 1520, "ratePct": 96,  "body": 14, "press": 14, "defense": 4 },
+    "pressure": { "range": 1330, "ratePct": 114, "body": 24, "press": 52, "defense": -4 },
+    "body":     { "range": 1400, "ratePct": 102, "body": 58, "press": 32, "defense": -1 }
+  },
+  "tones": {
+    "_note": "Each tone fits one situation. fit/miss change trust; gain is a small lift for the next round.",
+    "calm":   { "when": "hurtOrTired",  "fit": 50, "miss": -4,  "stam": 60, "defense": 3, "power": 0 },
+    "honest": { "when": "losing",       "fit": 50, "miss": -14, "stam": 0,  "defense": 2, "power": 3 },
+    "hard":   { "when": "freshAndFlat", "fit": 60, "miss": -40, "stam": 0,  "defense": 0, "power": 7 }
+  }
+}

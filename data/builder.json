@@ -1,0 +1,26 @@
+{
+  "stats": ["hands", "power", "feet", "engine", "defense", "heart"],
+  "points": 12, "flawPoints": 2, "maxPer": 5,
+  "base": 34, "perPoint": 9,
+  "chinMin": 34, "chinSpan": 34,
+  "weights": {
+    "light":  { "name": "Lightweight",  "ratePct": 116, "powerPct": 82,  "kdBias": -40, "stamPct": 92 },
+    "middle": { "name": "Middleweight", "ratePct": 100, "powerPct": 100, "kdBias": 0,   "stamPct": 100 },
+    "heavy":  { "name": "Heavyweight",  "ratePct": 82,  "powerPct": 132, "kdBias": 85,  "stamPct": 112 }
+  },
+  "style": { "range": 1460, "tempo": 100, "cue": 24, "slip": 20, "counter": 24, "press": 26, "body": 18,
+    "combos": [ {"w":36,"c":"1"}, {"w":14,"c":"1 1"}, {"w":28,"c":"1 2"}, {"w":8,"c":"1 2 3"}, {"w":7,"c":"2 3"}, {"w":7,"c":"1 3b"} ] },
+  "flawRate": 60,
+  "preset": {
+    "name": "Eddie Marsh", "weight": "middle",
+    "points": { "hands": 2, "power": 2, "feet": 2, "engine": 2, "defense": 2, "heart": 2 }, "flaw": null,
+    "look": { "trunks": "blue", "trim": "white", "gloves": "blue", "skin": "s3", "hair": "curly", "hairColor": "black", "build": "medium", "beard": false, "socks": true }
+  },
+  "names": ["Eddie Marsh", "Sal Romero", "Tommy Quill", "Isaac Boone", "Ray Dunmore", "Luis Varela", "Kofi Mensah", "Joe Pike"],
+  "looks": [
+    { "trunks": "blue",  "trim": "white", "gloves": "blue",  "skin": "s3", "hair": "curly", "hairColor": "black", "build": "medium", "beard": false, "socks": true },
+    { "trunks": "green", "trim": "gold",  "gloves": "gold",  "skin": "s4", "hair": "flat",  "hairColor": "black", "build": "lean",   "beard": false, "socks": true },
+    { "trunks": "white", "trim": "red",   "gloves": "white", "skin": "s1", "hair": "short", "hairColor": "ginger","build": "stocky", "beard": true,  "socks": true },
+    { "trunks": "teal",  "trim": "black", "gloves": "black", "skin": "s2", "hair": "bald",  "hairColor": "black", "build": "tall",   "beard": true,  "socks": false }
+  ]
+}

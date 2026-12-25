@@ -4,6 +4,7 @@
 
 - **I watched no video, played none of these games, and opened no full article or screenshot.** This container's network policy refused every page I tried to open (Steam, TheXboxHub, GameGrin, NoobFeed, vaporlens, Boxing News, UNLV, ExpertBoxing).
 - Everything below comes from **search-engine summaries** of the linked pages. Treat it as second-hand. Where the summaries didn't say, I say "not found".
+- The summaries often merged several pages. **Where one didn't name its source, I linked the page in that result set whose title fits best.** So a link shows where to check a claim, not proof that the page says it.
 - `Reference/` was empty.
 - Boxing judgements marked **(guess)** are mine and need the owner's eye.
 

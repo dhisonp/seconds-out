@@ -1,0 +1,22 @@
+{
+  "_note": "Ticks are 1/60 s. Texts of answer calls live in habits.json.",
+  "register": 12,
+  "primed": 66,
+  "lateGrace": 6,
+  "general": [
+    { "id": "body",  "text": "Body!",      "ticks": 260, "key": "1" },
+    { "id": "guard", "text": "Hands up!",  "ticks": 150, "key": "2" },
+    { "id": "angle", "text": "Angle out!", "ticks": 90,  "key": "3" },
+    { "id": "go",    "text": "Go now!",    "ticks": 130, "key": "4" }
+  ],
+  "campKeys": ["5", "6"],
+  "quality": { "drilled": 88, "told": 66, "wrongTrigger": 70 },
+  "reach": 62,
+  "reachCaught": 58,
+  "heat": { "perCall": 330, "decay": 1, "slowFrom": 480, "extraMax": 26, "trustLoss": 26 },
+  "trust": {
+    "start": 640, "listenBelow": 430, "ignoreMax": 75,
+    "answerLanded": 90, "answerMissed": -10, "goodGeneral": 22, "badGeneral": -14, "nothing": -26, "caught": -62, "baited": -40,
+    "nodAbove": 520
+  }
+}
