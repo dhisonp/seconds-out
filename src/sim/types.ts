@@ -64,7 +64,7 @@ export interface Fighter {
   think: number; stepIn: number; resetCd: number; pressCd: number; backSteps: number; wantReset: boolean; sideDir: number; sideSteps: number;
   stam: number; tank: number; wear: number; bodyWear: number; hurt: number;
   swellL: number; swellR: number; cut: number;
-  guardUp: number; bodyBias: number; goTime: number; angleTime: number;
+  rest: number; guardUp: number; bodyBias: number; goTime: number; angleTime: number;
   kds: number; kdRound: number; unanswered: number; unansweredT: number;
   hitDir: number; hitBody: boolean; hitForce: number;
   landed: number; clean: number; thrown: number;
@@ -73,7 +73,7 @@ export interface Fighter {
 export interface Coach {
   trust: number; heat: number;
   pend: { id: string; at: number } | null;
-  primed: { slot: number; id: string; trigger: Trigger; behavior: Behavior; quality: number; until: number; from: number; drew: boolean } | null;
+  primed: { id: string; trigger: Trigger; behavior: Behavior; quality: number; until: number; from: number; drawAt: number } | null;
   mood: 'none' | 'nod' | 'glance' | 'ignore'; moodT: number;
   verdict: { good: boolean; at: number; id: string } | null;
   lastCall: number;

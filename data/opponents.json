@@ -3,7 +3,7 @@
   "list": [
     {
       "id": "costa", "name": "Danny Costa", "nick": "the Baker's Boy", "tag": "Comes straight at you. Honest as a brick.",
-      "stats": { "hands": 50, "power": 52, "feet": 42, "engine": 46, "defense": 40, "heart": 58 }, "chin": 48,
+      "stats": { "hands": 57, "power": 55, "feet": 46, "engine": 50, "defense": 47, "heart": 58 }, "chin": 48,
       "style": { "range": 1430, "tempo": 104, "cue": 40, "slip": 14, "counter": 20, "press": 34, "body": 16,
         "combos": [ {"w":30,"c":"1"}, {"w":26,"c":"1 1"}, {"w":16,"c":"1 2"}, {"w":6,"c":"2"}, {"w":14,"c":"1 2 3 2"}, {"w":12,"c":"1 1 2 3 2"} ] },
       "habits": [ {"trigger":"jab","behavior":"dropRight","rate":70}, {"trigger":"flurry","behavior":"handsDrop","rate":70} ],
@@ -13,12 +13,12 @@
     },
     {
       "id": "okafor", "name": "Teddy Okafor", "nick": "the Clerk", "tag": "Tidy. Lets you think you're winning.",
-      "stats": { "hands": 56, "power": 52, "feet": 54, "engine": 56, "defense": 52, "heart": 58 }, "chin": 54,
+      "stats": { "hands": 61, "power": 54, "feet": 56, "engine": 58, "defense": 55, "heart": 60 }, "chin": 54,
       "style": { "range": 1490, "tempo": 100, "cue": 36, "slip": 24, "counter": 30, "press": 22, "body": 20,
         "combos": [ {"w":34,"c":"1"}, {"w":22,"c":"1 1"}, {"w":22,"c":"1 2"}, {"w":7,"c":"2"}, {"w":8,"c":"1 2 3b"}, {"w":7,"c":"1 2 3 2"} ] },
       "habits": [ {"trigger":"jab","behavior":"lowJab","rate":70}, {"trigger":"pressure","behavior":"elbowsWide","rate":70} ],
       "noise":  [ {"trigger":"jab","behavior":"dropRight","rate":15}, {"trigger":"cross","behavior":"pullRight","rate":15}, {"trigger":"pressure","behavior":"straightBack","rate":15} ],
-      "adapt": { "after": 3, "toRate": 40, "fakeRate": 12 }, "exploit": 22,
+      "adapt": { "after": 3, "toRate": 26, "fakeRate": 14 }, "exploit": 22,
       "look": { "trunks": "gold", "trim": "black", "gloves": "black", "skin": "s4", "hair": "flat", "hairColor": "black", "build": "tall", "beard": false, "socks": true }
     },
     {
@@ -28,7 +28,7 @@
         "combos": [ {"w":26,"c":"1"}, {"w":14,"c":"1 1"}, {"w":26,"c":"1 2"}, {"w":14,"c":"2"}, {"w":10,"c":"1 2 3"}, {"w":10,"c":"2 3 2 3b"} ] },
       "habits": [ {"trigger":"slip","behavior":"bendWaist","rate":70}, {"trigger":"reset","behavior":"circleLeft","rate":70} ],
       "noise":  [ {"trigger":"cross","behavior":"pullRight","rate":15}, {"trigger":"jab","behavior":"lowJab","rate":15}, {"trigger":"flurry","behavior":"handsDrop","rate":15}, {"trigger":"pressure","behavior":"elbowsWide","rate":15} ],
-      "adapt": { "after": 1, "toRate": 50, "fakeRate": 26 }, "exploit": 30,
+      "adapt": { "after": 1, "toRate": 60, "fakeRate": 13 }, "exploit": 30,
       "look": { "trunks": "black", "trim": "teal", "gloves": "teal", "skin": "s1", "hair": "bald", "hairColor": "grey", "build": "lean", "beard": true, "socks": false }
     }
   ],

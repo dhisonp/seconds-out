@@ -1,7 +1,7 @@
 {
   "stats": ["hands", "power", "feet", "engine", "defense", "heart"],
   "points": 12, "flawPoints": 2, "maxPer": 5,
-  "base": 34, "perPoint": 9,
+  "base": 25, "perPoint": 9,
   "chinMin": 34, "chinSpan": 34,
   "weights": {
     "light":  { "name": "Lightweight",  "ratePct": 116, "powerPct": 82,  "kdBias": -40, "stamPct": 92 },

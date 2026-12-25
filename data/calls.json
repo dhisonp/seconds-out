@@ -11,9 +11,9 @@
   ],
   "campKeys": ["5", "6"],
   "quality": { "drilled": 88, "told": 66, "wrongTrigger": 70 },
-  "reach": 62,
-  "reachCaught": 58,
-  "heat": { "perCall": 330, "decay": 1, "slowFrom": 480, "extraMax": 26, "trustLoss": 26 },
+  "reach": 48,
+  "reachCaught": 52,
+  "heat": { "perCall": 330, "decay": 1, "slowFrom": 480, "extraMax": 26, "muddleDiv": 22, "muddleMax": 18, "trustLoss": 26 },
   "trust": {
     "start": 640, "listenBelow": 430, "ignoreMax": 75,
     "answerLanded": 90, "answerMissed": -10, "goodGeneral": 22, "badGeneral": -14, "nothing": -26, "caught": -62, "baited": -40,

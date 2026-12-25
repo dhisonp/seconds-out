@@ -15,7 +15,7 @@ function newFighter(x: number, first: number): Fighter {
     combo: 0, think: first, stepIn: 0, resetCd: 0, pressCd: 0, backSteps: 0, wantReset: false, sideDir: 0, sideSteps: 0,
     stam: E.stamina.max, tank: E.stamina.max, wear: 0, bodyWear: 0, hurt: 0,
     swellL: 0, swellR: 0, cut: 0,
-    guardUp: 0, bodyBias: 0, goTime: 0, angleTime: 0,
+    rest: 0, guardUp: 0, bodyBias: 0, goTime: 0, angleTime: 0,
     kds: 0, kdRound: 0, unanswered: 0, unansweredT: 0, hitDir: 0, hitBody: false, hitForce: 0,
     landed: 0, clean: 0, thrown: 0,
   };
@@ -203,20 +203,20 @@ function startMove(s: Fight, setup: FightSetup, i: number, m: Move, ev: Ev[]): v
   f.stam = Math.max(0, f.stam - cost);
   f.tank = Math.max(E.stamina.tankMin, f.tank - idiv(p.cost * cond, 100 * E.stamina.tankDrainDiv));
   ev.push({ k: 'throw', f: i, p: m.p, body: m.body });
-  react(s, setup, 1 - i, arm, ev);
+  react(s, setup, 1 - i, arm, ev, m.dir === 1);
   void o;
 }
 
 /** Fighter i sees a punch coming. */
-function react(s: Fight, setup: FightSetup, i: number, arm: Arm, ev: Ev[]): void {
+function react(s: Fight, setup: FightSetup, i: number, arm: Arm, ev: Ev[], drawn: boolean): void {
   const f = s.f[i as 0 | 1];
   if ((f.act !== 'guard' && f.act !== 'set') || striking(f) || f.q.length > 0 || f.hurt > 0 || f.sideSteps > 0 || f.backSteps > 0) return;
   if (arm.ans && !arm.pay && i === 1) return;
   const st = setupOf(setup, i);
   const see = E.react.base + idiv(st.stats.defense * E.react.perDefense, 100) - idiv(tired(f) * E.react.tiredLoss, 100);
-  if (!pct(s, clamp(see, 5, 90)) || arm.ans) return;
+  if (arm.ans || !(drawn || pct(s, clamp(see, 5, 90)))) return;
   const p = PUNCH[arm.p];
-  if (p.straight && !arm.body && pct(s, st.style.slip) && (i === 1 || f.guardUp === 0)) {
+  if (p.straight && !arm.body && pct(s, st.style.slip + (drawn && f.rest === 0 ? E.drawSlip : 0)) && (i === 1 || f.guardUp === 0)) {
     const shown = trigger(s, setup, i, 'slip', ev);
     if (f.q.length > 0) return;
     f.stepIn = 0;
@@ -288,7 +288,7 @@ function advance(s: Fight, setup: FightSetup, i: number, ev: Ev[]): void {
     f.x = clamp(f.x, -E.ring, E.ring);
     f.z = clamp(f.z, -E.ring, E.ring);
   }
-  for (const k of ['resetCd', 'pressCd', 'guardUp', 'bodyBias', 'goTime', 'angleTime', 'hurt'] as const) if (f[k] > 0) f[k]--;
+  for (const k of ['rest', 'resetCd', 'pressCd', 'guardUp', 'bodyBias', 'goTime', 'angleTime', 'hurt'] as const) if (f[k] > 0) f[k]--;
   if (f.unansweredT > 0 && --f.unansweredT === 0) f.unanswered = 0;
   f.stam = Math.min(f.tank, f.stam + idiv(E.stamina.recover * (70 + idiv(st.stats.engine * 6, 10)) * (s.tick % 10 + 1), 1000) - idiv(E.stamina.recover * (70 + idiv(st.stats.engine * 6, 10)) * (s.tick % 10), 1000));
   f.t++;
@@ -329,6 +329,7 @@ function endAttack(s: Fight, setup: FightSetup, i: number, ev: Ev[]): void {
   f.combo = 0;
   if (n === 0) return;
   f.think = newThink(s, setup, i);
+  f.rest = E.restAfter;
   if (n >= E.flurryMin) {
     if (trigger(s, setup, i, 'flurry', ev) === 'handsDrop') { setAct(f, 'breathe', HABITS.behaviors.handsDrop.ticks); return; }
   }
@@ -370,19 +371,19 @@ function neutral(s: Fight, setup: FightSetup, i: number, ev: Ev[]): void {
   if (f.think > 0) f.think -= f.goTime > 0 ? 3 : 1;
   if (primed) {
     const draw = HABITS.triggers[primed.trigger].draw;
-    if (!primed.drew && s.tick - primed.from > 3 && f.mv === null) {
+    if (draw !== 'wait' && s.tick >= primed.drawAt && f.mv === null && o.act === 'guard' && !striking(o) && (draw !== 'press' || (o.pressCd === 0 && o.rest > 0))) {   // walk him down while he's getting his breath, not when he's set
+      primed.drawAt = s.tick + E.drawEvery;
       if (draw === 'press') {
-        primed.drew = true;
+        // Walk him down and make him show it.
         slide(s, i, clamp(g - E.near.press, 60, 330), 0, 16);
         ev.push({ k: 'step', f: i });
-        pressured(s, setup, 1, ev);
+        if (g < E.near.hold + 160) pressured(s, setup, 1, ev);
         return;
       }
-      if (draw === 'jab') {
-        primed.drew = true;
-        f.q = [punchMove({ p: 1 })]; f.nextAt = s.tick;
-        return;
-      }
+      // Show him a jab and see what he does with his head.
+      if (g > E.near.hold) slide(s, i, g - E.near.holdTo, 0, 10);
+      f.q = [{ ...punchMove({ p: 1 }), dir: 1 }]; f.nextAt = s.tick + (g > E.near.hold ? 8 : 0);
+      return;
     }
     if (f.mv === null && g > E.near.hold) { slide(s, i, Math.min(g - E.near.holdTo, E.step.dist), 0, E.step.ticks); ev.push({ k: 'step', f: i }); }
     return;
@@ -447,21 +448,23 @@ function resolve(s: Fight, setup: FightSetup, i: number, arm: Arm, ev: Ev[]): vo
     if (o.angleTime > 0 && pct(s, 38)) return miss();
     const covering = o.act === 'cover' || o.act === 'wide';
     let block: number;
-    if (open) block = 26;
-    else if (covering) block = arm.body ? (o.act === 'wide' ? E.react.wideCoverBody : 62) : E.react.coverBlock;
-    else if (o.act === 'stun' || o.act === 'breathe') block = 22;
+    if (covering && !open) block = arm.body ? (o.act === 'wide' ? E.react.wideCoverBody : 62) : E.react.coverBlock;
+    else if (o.act === 'stun') block = 22;
     else {
       block = E.react.guardBlock + idiv(os.stats.defense * E.react.guardPerDefense, 100) - idiv(tired(o) * E.react.tiredLoss, 100);
       if (striking(o)) block -= E.react.busy;
       if (arm.body) block -= 8;
+      if (open) block -= E.react.openLoss;      // on his own he rarely spots it; that's what you're for
     }
     if (o.guardUp > 0) block += E.react.handsUp;
-    if (o.goTime > 0) block -= 12;
+    if (o.goTime > 0) block -= E.react.goingLoss;
+    // Too much shouting and he's listening instead of boxing.
+    if (i === 1) block -= clamp(idiv(s.coach.heat - CALLS.heat.slowFrom, CALLS.heat.muddleDiv), 0, CALLS.heat.muddleMax);
     if (i === 1) block += (setup.defense ? CAMP.defense.bonus : 0) + s.tone.defense + CORNER.plans[s.plan].defense;
     block -= idiv(Math.max(o.swellL, o.swellR), 8);
     block -= arm.sharp;
     land = !pct(s, clamp(block, 6, 93));
-    clean = land && pct(s, open ? 40 : o.act === 'stun' || o.act === 'breathe' ? 34 : striking(o) ? 14 : 5);
+    clean = land && pct(s, open ? E.react.openClean : o.act === 'stun' ? 34 : striking(o) ? 14 : 5);
   }
 
   // Damage.
@@ -480,10 +483,10 @@ function resolve(s: Fight, setup: FightSetup, i: number, arm: Arm, ev: Ev[]): vo
     return;
   }
   arm.res = 1;
-  if (clean) dmg = idiv(dmg * (arm.pay || (arm.ans && i === 1) ? D.answerPct : arm.ans ? 110 : D.cleanPct), 100);
+  if (clean) dmg = idiv(dmg * (arm.pay ? D.answerPct : arm.ans && i === 0 ? 110 : D.cleanPct), 100);
   f.landed++;
   if (clean) f.clean++;
-  s.pts[i as 0 | 1] += arm.body ? E.judge.body + (clean ? 8 : 0) : clean ? E.judge.clean : E.judge.land;
+  s.pts[i as 0 | 1] += arm.body && !arm.pay ? E.judge.body + (clean ? 8 : 0) : arm.pay ? E.judge.answer : clean ? E.judge.clean : E.judge.land;
   o.unanswered++; o.unansweredT = E.ref.window; f.unanswered = 0;
   o.hitDir = p.straight ? 0 : p.arm === 0 ? 1 : -1;
   o.hitBody = arm.body; o.hitForce = dmg;
@@ -668,9 +671,9 @@ function register(s: Fight, setup: FightSetup, id: string, ev: Ev[]): void {
   if (spec.kind !== 'answer') return;
   const real = HABITS.table.some((h) => h.trigger === spec.trigger && h.behavior === spec.behavior);
   c.primed = {
-    slot: 0, id, trigger: spec.trigger, behavior: spec.behavior,
+    id, trigger: spec.trigger, behavior: spec.behavior,
     quality: !real ? CALLS.quality.wrongTrigger : spec.drilled ? CALLS.quality.drilled : CALLS.quality.told,
-    until: s.tick + CALLS.primed, from: s.tick, drew: false,
+    until: s.tick + CALLS.primed, from: s.tick, drawAt: s.tick + 3,
   };
   if (me.act === 'set') { me.q = []; me.stepIn = 0; me.combo = 0; setAct(me, 'guard', 0); me.think = 30; }
 }
