@@ -484,10 +484,10 @@ function resolve(s: Fight, setup: FightSetup, i: number, arm: Arm, ev: Ev[]): vo
     return;
   }
   arm.res = 1;
-  if (clean) dmg = idiv(dmg * (arm.pay ? D.answerPct : arm.ans && i === 0 ? 110 : D.cleanPct), 100);
+  if (clean) dmg = idiv(dmg * (arm.pay ? setup.answerPct ?? D.answerPct : arm.ans && i === 0 ? 110 : D.cleanPct), 100);
   f.landed++;
   if (clean) f.clean++;
-  s.pts[i as 0 | 1] += arm.body && !arm.pay ? E.judge.body + (clean ? 8 : 0) : arm.pay ? E.judge.answer : clean ? E.judge.clean : E.judge.land;
+  s.pts[i as 0 | 1] += arm.body && !arm.pay ? E.judge.body + (clean ? 8 : 0) : arm.pay ? setup.answerPoints ?? E.judge.answer : clean ? E.judge.clean : E.judge.land;
   o.unanswered++; o.unansweredT = E.ref.window; f.unanswered = 0;
   o.hitDir = p.straight ? 0 : p.arm === 0 ? 1 : -1;
   o.hitBody = arm.body; o.hitForce = dmg;

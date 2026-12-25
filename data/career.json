@@ -3,7 +3,7 @@
   "start": { "money": 400, "evenings": 3, "stable": 3, "members": 14 },
   "dues": 5, "rent": 45, "keep": 8, "sparCost": 15, "boutCost": 20,
   "members": { "min": 8, "max": 44, "win": 2, "stop": 1, "stopped": -1, "ranked": 2, "cup": 6, "show": 2 },
-  "bout": { "rounds": 3, "roundTicks": 2400, "clockSeconds": 120 },
+  "bout": { "rounds": 3, "roundTicks": 2400, "clockSeconds": 120, "answerPoints": 18, "answerPct": 190 },
   "open": { "wins": 3, "kids": 3 },
   "class": { "pay": [20, 35] },
   "flyers": { "cost": 10, "members": [1, 3] },

@@ -16,7 +16,7 @@ export const poundsOver = (m: Boxer): number => (m.weight === 'heavy' ? 0 : Math
 const tens = (s: Stats, add: Partial<Stats> = {}): Stats => { const o = {} as Stats; for (const k of STATS) o[k] = clamp(idiv(s[k], 10) + (add[k] ?? 0), 5, 99); return o; };
 const mine = (m: Boxer, stats: Stats, flaws: Pattern[]): FighterSetup => ({ name: m.name, stats, chin: m.chin, style: myStyle(m.style), habits: flaws, noise: [], adapt: { after: 99, toRate: 60, fakeRate: 0 }, exploit: 0 });
 /** Every amateur bout: three short rounds. */
-const bout = { rounds: C.bout.rounds, roundTicks: C.bout.roundTicks, clockSeconds: C.bout.clockSeconds };
+const bout = { rounds: C.bout.rounds, roundTicks: C.bout.roundTicks, clockSeconds: C.bout.clockSeconds, answerPoints: C.bout.answerPoints, answerPct: C.bout.answerPct };
 
 /** Something he can take in with him: an answer to a thing you wrote down, or a combination he's learned. */
 export type Carry = { id: string; call: CallSpec; level: number };

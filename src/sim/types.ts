@@ -31,6 +31,10 @@ export interface FightSetup {
   tape: boolean;                           // tape footage: no coach, no knockdowns, no bell
   /** How long a round runs, and what its clock reads. Left out, the engine's own. */
   roundTicks?: number; clockSeconds?: number;
+  /** What a judge gives a called answer. Left out, the engine's own. Short bouts need it lower, or one shout decides them. */
+  answerPoints?: number;
+  /** How much harder a called answer lands, in percent. Left out, the engine's own. */
+  answerPct?: number;
   /** How your man arrives on the night, and what the gym has taught him. Left out, he's fresh and knows nothing extra. */
   form?: Form;
 }
