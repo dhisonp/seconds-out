@@ -64,29 +64,34 @@ export function gymScreen(app: App, report = false): void {
   const wins: Record<string, () => void> = { p: () => phoneWindow(app, draw), t: () => tapesWindow(app, draw), l: () => ladderWindow(app, draw), s: () => shopWindow(app, draw) };
   const end = (): void => { app.do({ k: 'end' }); app.sound.play('bell'); gymScreen(app, true); };
 
+  // Point at something, or change it, and Walt says what it does.
+  let tip = ''; const speak = (): void => fill(bubble, h('b', {}, `${X.assistant} `), tip || walt(c));
+  const point = (e: Event): void => { if (e.target === cards) return; const t = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]')?.dataset.tip ?? ''; if (t !== tip) { tip = t; speak(); } };
+  cards.addEventListener('pointerover', point); cards.addEventListener('focusin', point); cards.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { tip = ''; speak(); } });
   const draw = (): void => {
     scene.sync();
     pips.setAttribute('aria-label', `${X.evenings}: ${c.evenings}`); fill(pips, Array.from({ length: Math.max(C.start.evenings, c.evenings) }, (_, i) => moon(i < c.evenings)));
     money.textContent = `$${c.money}`; money.classList.toggle('low', c.money < weekBill(c));
     fill(bar, h('h2', { class: 'wk' }, fmt(X.week, { n: c.week })), menu('phone', X.phone, 'P', wins.p, c.offers.length), menu('tapes', X.tapes, 'T', wins.t), menu('ladder', X.ladder, 'L', wins.l), menu('shop', X.shop, 'S', wins.s),
       h('span', { class: 'eves' }, h('span', { class: 'lab' }, X.evenings), pips), money, h('button', { class: 'go', id: 'end', onclick: end }, X.end));
-    fill(bubble, h('b', {}, `${X.assistant} `), walt(c));
+    speak();
     fill(cards, c.men.map((m) => card(m)), Array.from({ length: C.start.stable - c.men.length }, () => h('div', { class: 'card none' }, X.empty)));
   };
+  const workNote = (m: Boxer): string => (m.work === 'spar' && !wageBill(c, m) ? X.workNote.sparFree : fmt(X.workNote[m.work], { n: C.sparCost }));
   const card = (m: Boxer): HTMLElement => {
     const r = m.bout ? c.rivals[m.bout.rival] : null; const eve = c.evenings > 0 && m.out === 0; const at = place(c, m.id, m.weight);
-    const lim = C.limits[m.weight]; const over = poundsOver(m); const note = m.work === 'spar' && !wageBill(c, m) ? X.workNote.sparFree : fmt(X.workNote[m.work], { n: C.sparCost });
-    const move = (d: number): void => { app.do({ k: 'work', man: m.id, work: WORKS[(WORKS.indexOf(m.work) + d + WORKS.length) % WORKS.length] }); draw(); };
+    const lim = C.limits[m.weight]; const over = poundsOver(m); const note = workNote(m);
+    const move = (d: number): void => { app.do({ k: 'work', man: m.id, work: WORKS[(WORKS.indexOf(m.work) + d + WORKS.length) % WORKS.length] }); tip = workNote(m); draw(); };
     return h('section', { class: 'card', style: own(m.look.trunks), 'data-man': m.id, 'aria-label': m.name },
       h('button', { class: 'id', 'data-file': m.id, onclick: () => fileWindow(app, m.id, draw) }, chip(face(m.look)), h('span', {}, h('b', {}, m.name), h('small', {}, `${record(m.rec)}  ${rank(at)}`)), lim && over && !m.out ? h('em', {}, fmt(X.overBy, { n: over })) : null),
       h('p', { class: `date${m.bout?.weeks === 1 ? ' hot' : ''}` }, m.out ? (m.out === 1 ? X.out1 : fmt(X.out, { n: m.out })) : r ? `${fmt(m.bout!.weeks === 1 ? X.thisWeek : X.inWeeks, { name: last(r.name), n: m.bout!.weeks })}${m.bout!.title ? ` ${X.title}` : ''}` : X.noFight),
       h('p', { class: 'state' }, m.out ? '' : looks(m).map((k) => (X.looks as Record<string, string>)[k]).join(' ')),
-      m.out ? null : h('div', { class: 'pager', title: note }, h('button', { class: 'nudge', 'data-work': 'prev', 'aria-label': `${X.work} -`, onclick: () => move(-1) }, '‹'), h('b', {}, X.works[m.work]), h('button', { class: 'nudge', 'data-work': 'next', 'aria-label': `${X.work} +`, onclick: () => move(1) }, '›')),
+      m.out ? null : h('div', { class: 'pager', 'data-tip': note }, h('button', { class: 'nudge', 'data-work': 'prev', 'aria-label': `${X.work} -`, onclick: () => move(-1) }, '‹'), h('b', {}, X.works[m.work]), h('button', { class: 'nudge', 'data-work': 'next', 'aria-label': `${X.work} +`, onclick: () => move(1) }, '›')),
       h('div', { class: 'eve' },
-        r ? h('button', { class: 'plain', 'data-do': 'reel', title: X.reelTip, onclick: () => { const f = c.files[r.id]; if (f?.reels.length) tapeScreen(app, r.id, f.reels.length - 1); else if (c.evenings > 0 && (app.do({ k: 'reel', rival: r.id }) as number) >= 0) tapeScreen(app, r.id); } , disabled: c.evenings <= 0 && !c.files[r.id]?.reels.length }, X.reel) : null,
-        h('button', { class: 'plain', 'data-do': 'pads', title: X.padsTip, disabled: !eve, onclick: () => padsScreen(app, m.id) }, X.pads),
-        h('button', { class: 'plain', 'data-do': 'spar', title: X.watchTip, disabled: !eve, onclick: () => { if (app.do({ k: 'spar', man: m.id })) sparScreen(app, m.id); } }, X.watch),
-        h('button', { class: 'plain', 'data-do': 'talk', title: fmt(X.talkTip, { n: C.mealCost }), disabled: !eve || c.money < C.mealCost, onclick: () => { if (app.do({ k: 'talk', man: m.id })) { draw(); modal(app, m.name, [h('div', { class: 'row' }, chip(face(m.look)), h('p', {}, X.talked[(m.trust + c.week) % X.talked.length]))]); } } }, X.talk)));
+        r ? h('button', { class: 'plain', 'data-do': 'reel', 'data-tip': X.reelTip, onclick: () => { const f = c.files[r.id]; if (f?.reels.length) tapeScreen(app, r.id, f.reels.length - 1); else if (c.evenings > 0 && (app.do({ k: 'reel', rival: r.id }) as number) >= 0) tapeScreen(app, r.id); } , disabled: c.evenings <= 0 && !c.files[r.id]?.reels.length }, X.reel) : null,
+        h('button', { class: 'plain', 'data-do': 'pads', 'data-tip': X.padsTip, disabled: !eve, onclick: () => padsScreen(app, m.id) }, X.pads),
+        h('button', { class: 'plain', 'data-do': 'spar', 'data-tip': X.watchTip, disabled: !eve, onclick: () => { if (app.do({ k: 'spar', man: m.id })) sparScreen(app, m.id); } }, X.watch),
+        h('button', { class: 'plain', 'data-do': 'talk', 'data-tip': fmt(X.talkTip, { n: C.mealCost }), disabled: !eve || c.money < C.mealCost, onclick: () => { if (app.do({ k: 'talk', man: m.id })) { draw(); modal(app, m.name, [h('div', { class: 'row' }, chip(face(m.look)), h('p', {}, X.talked[(m.trust + c.week) % X.talked.length]))]); } } }, X.talk)));
   };
 
   app.screen('gym', [], bar, bubble, cards); app.scene = scene; draw();
