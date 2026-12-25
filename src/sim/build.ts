@@ -4,7 +4,11 @@ import { BUILDER, HABITS } from './config.ts';
 import { next } from './math.ts';
 import type { Behavior, CallSpec, Combo, FighterSetup, FightSetup, Pattern, PunchSpec, Stat, Style, Trigger, WeightId } from './types.ts';
 
-export interface Look { trunks: string; trim: string; gloves: string; skin: string; hair: string; hairColor: string; build: string; beard: boolean; socks: boolean }
+/** Everything about how a boxer looks. The optional parts are the finer points the builder offers. */
+export interface Look {
+  trunks: string; trim: string; gloves: string; skin: string; hair: string; hairColor: string; build: string; beard: string; boots: string;
+  vest?: string; vestTrim?: string; cut?: string; height?: string; arms?: string; nose?: string; brows?: string; mark?: string; guard?: string;
+}
 interface RawStyle extends Omit<Style, 'combos'> { combos: { w: number; c: string }[] }
 export interface OpponentData extends Omit<FighterSetup, 'style'> { id: string; nick: string; tag: string; style: RawStyle; look: Look }
 
@@ -19,9 +23,16 @@ export const toSetup = (o: OpponentData): FighterSetup => ({
   name: o.name, stats: o.stats, chin: o.chin, style: style(o.style), habits: o.habits, noise: o.noise, adapt: o.adapt, exploit: o.exploit,
 });
 
-export interface MyFighter { name: string; weight: WeightId; points: Record<Stat, number>; flaw: { trigger: Trigger; behavior: Behavior } | null; look: Look; chinSeed: number }
+export interface MyFighter {
+  name: string; weight: WeightId; points: Record<Stat, number>; flaw: { trigger: Trigger; behavior: Behavior } | null; look: Look; chinSeed: number;
+  /** Who he is outside the ring. Left out, he's nobody in particular. */
+  nick?: string; age?: number; home?: string; job?: string; drive?: string; temper?: string; style?: string; combo?: string; cheer?: string;
+}
 
 export const preset = (): MyFighter => ({ ...(BUILDER.preset as unknown as Omit<MyFighter, 'chinSeed'>), chinSeed: 7 });
+
+/** One of your own boxing styles, by name. */
+export const myStyle = (id = 'boxer'): Style => style(((BUILDER.styles as unknown as Record<string, RawStyle>)[id] ?? BUILDER.style) as RawStyle);
 
 export function mySetup(m: MyFighter, flawWork = false, flawWorkRate = 25): FighterSetup {
   const stats = {} as Record<Stat, number>;
@@ -29,7 +40,7 @@ export function mySetup(m: MyFighter, flawWork = false, flawWorkRate = 25): Figh
   const [v] = next(m.chinSeed);
   const flaw: Pattern[] = m.flaw ? [{ ...m.flaw, rate: flawWork ? flawWorkRate : BUILDER.flawRate }] : [];
   return {
-    name: m.name, stats, chin: BUILDER.chinMin + (v % BUILDER.chinSpan), style: style(BUILDER.style as unknown as RawStyle),
+    name: m.name, stats, chin: BUILDER.chinMin + (v % BUILDER.chinSpan), style: myStyle(m.style),
     habits: flaw, noise: [], adapt: { after: 99, toRate: 60, fakeRate: 0 }, exploit: 0,
   };
 }

@@ -1,26 +1,430 @@
 {
-  "stats": ["hands", "power", "feet", "engine", "defense", "heart"],
-  "points": 12, "flawPoints": 2, "maxPer": 5,
-  "base": 25, "perPoint": 9,
-  "chinMin": 34, "chinSpan": 34,
-  "weights": {
-    "light":  { "name": "Lightweight",  "ratePct": 112, "powerPct": 88,  "kdBias": -40, "stamPct": 92 },
-    "middle": { "name": "Middleweight", "ratePct": 100, "powerPct": 100, "kdBias": 0,   "stamPct": 100 },
-    "heavy":  { "name": "Heavyweight",  "ratePct": 82,  "powerPct": 120, "kdBias": 20,  "stamPct": 112 }
+ "stats": [
+  "hands",
+  "power",
+  "feet",
+  "engine",
+  "defense",
+  "heart"
+ ],
+ "points": 12,
+ "flawPoints": 2,
+ "maxPer": 5,
+ "base": 25,
+ "perPoint": 9,
+ "chinMin": 34,
+ "chinSpan": 34,
+ "weights": {
+  "light": {
+   "name": "Lightweight",
+   "ratePct": 112,
+   "powerPct": 88,
+   "kdBias": -40,
+   "stamPct": 92
   },
-  "style": { "range": 1460, "tempo": 100, "cue": 24, "slip": 20, "counter": 24, "press": 26, "body": 18,
-    "combos": [ {"w":36,"c":"1"}, {"w":14,"c":"1 1"}, {"w":28,"c":"1 2"}, {"w":8,"c":"1 2 3"}, {"w":7,"c":"2 3"}, {"w":7,"c":"1 3b"} ] },
-  "flawRate": 45,
-  "preset": {
-    "name": "Eddie Marsh", "weight": "middle",
-    "points": { "hands": 2, "power": 2, "feet": 2, "engine": 2, "defense": 2, "heart": 2 }, "flaw": null,
-    "look": { "trunks": "blue", "trim": "white", "gloves": "blue", "skin": "s3", "hair": "curly", "hairColor": "black", "build": "medium", "beard": false, "socks": true }
+  "middle": {
+   "name": "Middleweight",
+   "ratePct": 100,
+   "powerPct": 100,
+   "kdBias": 0,
+   "stamPct": 100
   },
-  "names": ["Eddie Marsh", "Sal Romero", "Tommy Quill", "Isaac Boone", "Ray Dunmore", "Luis Varela", "Kofi Mensah", "Joe Pike"],
-  "looks": [
-    { "trunks": "blue",  "trim": "white", "gloves": "blue",  "skin": "s3", "hair": "curly", "hairColor": "black", "build": "medium", "beard": false, "socks": true },
-    { "trunks": "green", "trim": "gold",  "gloves": "gold",  "skin": "s4", "hair": "flat",  "hairColor": "black", "build": "lean",   "beard": false, "socks": true },
-    { "trunks": "white", "trim": "red",   "gloves": "white", "skin": "s1", "hair": "short", "hairColor": "ginger","build": "stocky", "beard": true,  "socks": true },
-    { "trunks": "teal",  "trim": "black", "gloves": "black", "skin": "s2", "hair": "bald",  "hairColor": "black", "build": "tall",   "beard": true,  "socks": false }
+  "heavy": {
+   "name": "Heavyweight",
+   "ratePct": 82,
+   "powerPct": 120,
+   "kdBias": 20,
+   "stamPct": 112
+  }
+ },
+ "style": {
+  "range": 1460,
+  "tempo": 100,
+  "cue": 24,
+  "slip": 20,
+  "counter": 24,
+  "press": 26,
+  "body": 18,
+  "combos": [
+   {
+    "w": 36,
+    "c": "1"
+   },
+   {
+    "w": 14,
+    "c": "1 1"
+   },
+   {
+    "w": 28,
+    "c": "1 2"
+   },
+   {
+    "w": 8,
+    "c": "1 2 3"
+   },
+   {
+    "w": 7,
+    "c": "2 3"
+   },
+   {
+    "w": 7,
+    "c": "1 3b"
+   }
   ]
+ },
+ "flawRate": 45,
+ "preset": {
+  "name": "Eddie Marsh",
+  "weight": "middle",
+  "points": {
+   "hands": 2,
+   "power": 2,
+   "feet": 2,
+   "engine": 2,
+   "defense": 2,
+   "heart": 2
+  },
+  "flaw": null,
+  "look": {
+   "trunks": "blue",
+   "trim": "white",
+   "gloves": "blue",
+   "skin": "s3",
+   "hair": "curly",
+   "hairColor": "black",
+   "build": "medium",
+   "beard": "",
+   "boots": "white",
+   "vest": "blue",
+   "vestTrim": "white",
+   "cut": "stripe",
+   "height": "average",
+   "arms": "normal",
+   "nose": "straight",
+   "brows": "flat",
+   "mark": "none",
+   "guard": "red"
+  },
+  "nick": "",
+  "age": 19,
+  "home": "Dockside",
+  "job": "docks",
+  "drive": "family",
+  "temper": "calm",
+  "style": "boxer",
+  "combo": "c123",
+  "cheer": "both"
+ },
+ "looks": [
+  {
+   "trunks": "blue",
+   "trim": "white",
+   "gloves": "blue",
+   "skin": "s3",
+   "hair": "curly",
+   "hairColor": "black",
+   "build": "medium",
+   "beard": "",
+   "boots": "white",
+   "vest": "blue",
+   "vestTrim": "white",
+   "cut": "stripe",
+   "height": "average",
+   "arms": "normal",
+   "nose": "straight",
+   "brows": "flat",
+   "mark": "none",
+   "guard": "red"
+  },
+  {
+   "trunks": "green",
+   "trim": "gold",
+   "gloves": "gold",
+   "skin": "s4",
+   "hair": "flat",
+   "hairColor": "black",
+   "build": "lean",
+   "beard": "",
+   "boots": "white",
+   "vest": "green",
+   "vestTrim": "gold",
+   "cut": "stripe",
+   "height": "average",
+   "arms": "normal",
+   "nose": "straight",
+   "brows": "flat",
+   "mark": "none",
+   "guard": "red"
+  },
+  {
+   "trunks": "white",
+   "trim": "red",
+   "gloves": "white",
+   "skin": "s1",
+   "hair": "short",
+   "hairColor": "ginger",
+   "build": "stocky",
+   "beard": "full",
+   "boots": "white",
+   "vest": "white",
+   "vestTrim": "red",
+   "cut": "stripe",
+   "height": "short",
+   "arms": "normal",
+   "nose": "straight",
+   "brows": "flat",
+   "mark": "none",
+   "guard": "red"
+  },
+  {
+   "trunks": "teal",
+   "trim": "black",
+   "gloves": "black",
+   "skin": "s2",
+   "hair": "bald",
+   "hairColor": "black",
+   "build": "lean",
+   "beard": "full",
+   "boots": "black",
+   "vest": "teal",
+   "vestTrim": "black",
+   "cut": "stripe",
+   "height": "tall",
+   "arms": "normal",
+   "nose": "straight",
+   "brows": "flat",
+   "mark": "none",
+   "guard": "red"
+  }
+ ],
+ "styles": {
+  "boxer": {
+   "range": 1460,
+   "tempo": 100,
+   "cue": 24,
+   "slip": 20,
+   "counter": 24,
+   "press": 26,
+   "body": 18,
+   "combos": [
+    {
+     "w": 36,
+     "c": "1"
+    },
+    {
+     "w": 14,
+     "c": "1 1"
+    },
+    {
+     "w": 28,
+     "c": "1 2"
+    },
+    {
+     "w": 8,
+     "c": "1 2 3"
+    },
+    {
+     "w": 7,
+     "c": "2 3"
+    },
+    {
+     "w": 7,
+     "c": "1 3b"
+    }
+   ]
+  },
+  "pressure": {
+   "range": 1340,
+   "tempo": 108,
+   "cue": 22,
+   "slip": 14,
+   "counter": 18,
+   "press": 44,
+   "body": 26,
+   "combos": [
+    {
+     "w": 24,
+     "c": "1"
+    },
+    {
+     "w": 18,
+     "c": "1 1"
+    },
+    {
+     "w": 24,
+     "c": "1 2"
+    },
+    {
+     "w": 14,
+     "c": "1 2 3"
+    },
+    {
+     "w": 10,
+     "c": "2 3"
+    },
+    {
+     "w": 10,
+     "c": "3b 3"
+    }
+   ]
+  },
+  "counter": {
+   "range": 1530,
+   "tempo": 94,
+   "cue": 26,
+   "slip": 34,
+   "counter": 40,
+   "press": 16,
+   "body": 14,
+   "combos": [
+    {
+     "w": 42,
+     "c": "1"
+    },
+    {
+     "w": 12,
+     "c": "1 1"
+    },
+    {
+     "w": 28,
+     "c": "1 2"
+    },
+    {
+     "w": 10,
+     "c": "2"
+    },
+    {
+     "w": 8,
+     "c": "1 2 3"
+    }
+   ]
+  },
+  "puncher": {
+   "range": 1430,
+   "tempo": 92,
+   "cue": 26,
+   "slip": 14,
+   "counter": 26,
+   "press": 30,
+   "body": 22,
+   "combos": [
+    {
+     "w": 26,
+     "c": "1"
+    },
+    {
+     "w": 26,
+     "c": "1 2"
+    },
+    {
+     "w": 20,
+     "c": "2"
+    },
+    {
+     "w": 14,
+     "c": "2 3"
+    },
+    {
+     "w": 14,
+     "c": "1 2 3"
+    }
+   ]
+  }
+ },
+ "jobs": {
+  "docks": "power",
+  "courier": "feet",
+  "cook": "hands",
+  "mover": "engine",
+  "student": "defense",
+  "porter": "heart"
+ },
+ "jobBonus": 4,
+ "tempers": [
+  "calm",
+  "hungry",
+  "tough",
+  "proud"
+ ],
+ "drives": [
+  "family",
+  "prove",
+  "out",
+  "love"
+ ],
+ "homes": [
+  "Red Hook",
+  "the Fifth Ward",
+  "Canal Street",
+  "Dockside",
+  "the Heights",
+  "South Side",
+  "Little Harbor",
+  "Mill Road"
+ ],
+ "ages": [
+  16,
+  30
+ ],
+ "names_first": [
+  "Eddie",
+  "Sal",
+  "Tommy",
+  "Isaac",
+  "Ray",
+  "Luis",
+  "Kofi",
+  "Joe",
+  "Marco",
+  "Dre",
+  "Sami",
+  "Pete",
+  "Ivan",
+  "Theo",
+  "Andre",
+  "Kenji",
+  "Omar",
+  "Rory",
+  "Nate"
+ ],
+ "names_last": [
+  "Marsh",
+  "Romero",
+  "Quill",
+  "Boone",
+  "Dunmore",
+  "Varela",
+  "Mensah",
+  "Pike",
+  "Okoro",
+  "Bell",
+  "Santos",
+  "Haddad",
+  "Kowalski",
+  "Reyes",
+  "Lowe",
+  "Tanaka",
+  "Walsh",
+  "Moss",
+  "Fontaine",
+  "Greer"
+ ],
+ "nicks": [
+  "",
+  "the Kid",
+  "Hammer",
+  "Quickfoot",
+  "Sunday Punch",
+  "the Professor",
+  "Iron",
+  "Smiler",
+  "the Ghost",
+  "Dockyard",
+  "Lightning",
+  "the Mailman",
+  "Stone",
+  "Sweet",
+  "Junior",
+  "the Bull"
+ ]
 }

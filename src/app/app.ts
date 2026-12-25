@@ -69,7 +69,7 @@ export class App {
   /** Do something in the career, and put it in the book straight away. */
   do(a: Action): unknown { const v = act(this.career!, a); this.save(); return v; }
   save(): void { try { localStorage.setItem(SLOT, JSON.stringify(this.career)); } catch { /* a private window: play on without */ } }
-  saved(): Career | null { try { const c = JSON.parse(localStorage.getItem(SLOT) ?? 'null') as Career | null; return c && c.v === 1 && c.end !== 'broke' ? c : null; } catch { return null; } }
+  saved(): Career | null { try { const c = JSON.parse(localStorage.getItem(SLOT) ?? 'null') as Career | null; return c && c.v === 2 && c.end !== 'broke' ? c : null; } catch { return null; } }
   forget(): void { try { localStorage.removeItem(SLOT); } catch { /* nothing kept */ } }
 
   newSeed(): number {

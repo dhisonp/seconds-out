@@ -45,7 +45,7 @@ function paint(p: Px, s: Solid, x0: number, y0: number, r: Ramp, how?: (x: numbe
 const solids = new Map<string, Solid>();
 const solid = (key: string, make: () => Solid): Solid => { let s = solids.get(key); if (!s) { if (solids.size > 60) solids.clear(); s = make(); solids.set(key, s); } return s; };
 
-const WIDE: Record<string, number> = { stocky: 1.1, tall: 0.96, lean: 0.92, medium: 1 };
+const WIDE: Record<string, number> = { stocky: 1.1, tall: 0.96, lean: 0.92, medium: 1, solid: 1.06 };
 
 export function drawCorner(p: Px, b: Body, l: Look, time: number): void {
   const { w, h } = p; const skin = ramp(l.skin); const tr = ramp(l.trunks); const tm = ramp(l.trim); const gl = ramp(l.gloves);
@@ -70,10 +70,16 @@ export function drawCorner(p: Px, b: Body, l: Look, time: number): void {
     ], 3.2);
   });
   paint(p, body, cx, top, skin);
+  // His vest: two straps and a scooped neck.
+  if (l.vest) {
+    const vest = ramp(l.vest); const pipe = ramp(l.vestTrim ?? l.trim); const neck = top + 30 - rise;
+    const inside = (x: number, y: number): number => { const a = Math.abs(x - cx); if (y >= top + 83) return 0; const strap = a > 14 * g && a < 30 * g; if (strap && y < neck) return y < top + 2 ? 0 : a < 14 * g + 2.5 || a > 30 * g - 2.5 ? 2 : 1; const half = (y < top + 38 ? 30 : 36) * g; if (a > half) return 0; const dip = neck + (a < 14 * g ? Math.round(6 * (1 - (a / (14 * g)) ** 2)) : 0); return y < dip ? 0 : y < dip + 3 ? 2 : 1; };
+    for (let y = top - 6; y < top + 84; y++) for (let x = cx - Math.round(38 * g); x <= cx + Math.round(38 * g); x++) { const t = body.tone[(y - top + body.oy) * body.w + (x - cx + body.ox)]; if (t === undefined || t < 0) continue; const k = inside(x, y); const d = (x - cx) / g; const under = Math.abs(y - top - 46 + Math.round(((Math.abs(d) - 13) / 6) ** 2)) < 2 && Math.abs(d) > 2 && Math.abs(d) < 26; const lit = y < top + 40 ? t : under || d > 27 || (d > 21 && (x + y) % 2) ? 1 : d < -27 || (d < -21 && (x + y) % 2) ? 3 : 2; if (k) p.set(x, y, (k === 2 ? pipe : vest)[lit]); }
+  }
   // Collarbones and breastbone.
-  for (const s of [-1, 1]) p.line(cx + s * 5, top + 9 - rise + slump, cx + s * 25, top + 4 - rise + slump, skin[1]);
-  p.rect(cx, top + 16 - rise, 1, 20, skin[1]); p.rect(cx, top + 46, 1, 38, skin[1]);
-  for (const s of [-1, 1]) { p.rect(cx + s * Math.round(22 * g) - 1, top + 30 - rise, 3, 2, skin[0]); }
+  for (const s of [-1, 1]) p.line(cx + s * 5, top + 9 - rise + slump, cx + s * 13, top + 6 - rise + slump, skin[1]);
+  p.rect(cx, top + 16 - rise, 1, 18, skin[1]);
+  if (!l.vest) { p.rect(cx, top + 46, 1, 38, skin[1]); for (const s of [-1, 1]) p.rect(cx + s * Math.round(22 * g) - 1, top + 30 - rise, 3, 2, skin[0]); }
   // Waistband.
   const bw = Math.round(33 * g); p.rect(cx - bw - 1, top + 83, bw * 2 + 2, 12, INK); p.rect(cx - bw, top + 84, bw * 2, 10, tm[2]); p.rect(cx - bw, top + 84, bw * 2, 2, tm[3]); p.rect(cx - bw, top + 92, bw * 2, 2, tm[1]); for (let i = 0; i < 9; i++) p.rect(cx - 16 + i * 4, top + 87, i % 3 ? 2 : 3, 4, tr[1]);
   // Gloves resting on his thighs, laces taped.
@@ -105,13 +111,40 @@ function head(p: Px, cx: number, cy: number, b: Body, l: Look, skin: Ramp, hair:
   // Ears first shape the outline, so draw the whole solid once, then recolour hair, beard and bruises over it.
   paint(p, s, cx, cy, skin);
   const line = (x: number): number => -13 + Math.abs(x) * 0.02 - (Math.abs(x) > 14 ? -(Math.abs(x) - 14) * 1.6 : 0);
-  if (l.hair !== 'bald') paint(p, s, cx, cy, skin, (x, y, k) => (y < line(x) || (Math.abs(x) > 19 && y < -2 && Math.abs(x) < 23) ? hair[l.hair === 'curly' && k < 3 && (x + 60 + ((y + 60) >> 2 & 1) * 3) % 6 < 2 && (y + 60) % 4 < 1 ? k + 1 : k] : null));
-  if (l.hair === 'curly') for (let i = 0; i < 15; i++) { const a = Math.PI * (1 + i / 14); const x = Math.round(cx + Math.cos(a) * 22); const y = Math.round(cy - 10 + Math.sin(a) * 21); p.rect(x - 2, y - 1, 5, 4, INK); p.rect(x - 1, y - 2, 3, 6, INK); p.rect(x - 1, y - 1, 3, 4, hair[i < 7 ? 2 : 1]); p.set(x, y - 1, hair[i < 7 ? 3 : 2]); }
-  if (l.hair === 'flat') {
+  const onScalp = (x: number, y: number): boolean => y < line(x) || (Math.abs(x) > 19 && y < -2 && Math.abs(x) < 23);
+  const style = l.hair;
+  const grain = (x: number, y: number, k: number): Col | null => {
+    if (!onScalp(x, y)) return null;
+    const X = x + 60; const Y = y + 60;
+    if (style === 'curly' || style === 'afro') return hair[k < 3 && (X + ((Y >> 2) & 1) * 3) % 6 < 2 && Y % 4 < 1 ? k + 1 : k];
+    if (style === 'buzz') return (X + Y) % 2 ? hair[Math.max(0, k - 1)] : blend(skin[k], hair[1], 8);
+    if (style === 'mohawk') return Math.abs(x) < 6 ? hair[k] : (X + Y) % 2 ? blend(skin[k], hair[1], 6) : skin[k];
+    if (style === 'braids') return hair[(X + (Y >> 1)) % 5 < 2 ? 0 : Math.max(1, k)];
+    if (style === 'slick') return hair[(X * 2 + Y) % 11 < 3 && k >= 2 ? 3 : k];
+    return hair[k];
+  };
+  // Long hair falls behind the neck, down to the shoulders.
+  if (style === 'long') for (const d of [-1, 1]) { const pts: P2[] = [[cx + d * 14, cy - 22], [cx + d * 25, cy - 8], [cx + d * 26, cy + 30], [cx + d * 19, cy + 36], [cx + d * 17, cy + 4]]; p.poly(pts.map(([x, y]) => [x + d, y] as P2), INK); p.poly(pts, (x, y) => hair[(x * 3 + y) % 9 < 2 ? 3 : d * (x - cx) > 22 ? 1 : 2]); }
+  if (style !== 'bald') paint(p, s, cx, cy, skin, grain);
+  if (style === 'curly') for (let i = 0; i < 15; i++) { const a = Math.PI * (1 + i / 14); const x = Math.round(cx + Math.cos(a) * 22); const y = Math.round(cy - 10 + Math.sin(a) * 21); p.rect(x - 2, y - 1, 5, 4, INK); p.rect(x - 1, y - 2, 3, 6, INK); p.rect(x - 1, y - 1, 3, 4, hair[i < 7 ? 2 : 1]); p.set(x, y - 1, hair[i < 7 ? 3 : 2]); }
+  if (style === 'afro') { const ball = (x: number, y: number, r: number, c: Col): void => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) if (i * i + j * j <= r * r + 1) p.set(x + i, y + j, c); }; const ring = Array.from({ length: 19 }, (_, i): P2 => { const a = Math.PI * (0.93 + i / 16.8); return [Math.round(cx + Math.cos(a) * 24), Math.round(cy - 12 + Math.sin(a) * 23)]; }); for (const [x, y] of ring) ball(x, y, 7, INK); for (const [x, y] of ring) ball(x, y, 6, hair[1]); for (let y = -38; y < -12; y++) for (let x = -24; x <= 24; x++) if ((x / 24) ** 2 + ((y + 12) / 24) ** 2 < 1) p.set(cx + x, cy + y, hair[((x + 90) * 5 + (y + 90) * 3) % 13 < 3 ? 3 : x > 10 ? 1 : 2]); }
+  if (style === 'mohawk') { const shape = (o: number): P2[] => [[cx - 5 - o, cy - 30], [cx - 4 - o, cy - 40 - o], [cx + 4 + o, cy - 40 - o], [cx + 5 + o, cy - 30], [cx + 4, cy - 14], [cx - 4, cy - 14]]; p.poly(shape(1), INK); p.poly(shape(0), (x, y) => hair[x < cx - 1 ? 3 : (x + y) % 5 === 0 ? 1 : 2]); }
+  if (style === 'slick') { const shape = (o: number): P2[] => [[cx - 17 - o, cy - 27], [cx - 6, cy - 34 - o], [cx + 14 + o, cy - 33 - o], [cx + 20 + o, cy - 24], [cx + 6, cy - 22], [cx - 14, cy - 17]]; p.poly(shape(1), INK); p.poly(shape(0), (x, y) => hair[(x - y * 2 + 300) % 9 < 2 ? 3 : y > cy - 22 ? 1 : 2]); }
+  if (style === 'flat') {
     const shape = (o: number): P2[] => [[cx - 18 - o, cy - 33 - o], [cx + 18 + o, cy - 33 - o], [cx + 21 + o, cy - 29], [cx + 21 + o, cy - 13], [cx + 13, cy - 12], [cx - 13, cy - 12], [cx - 21 - o, cy - 13], [cx - 21 - o, cy - 29]];
     p.poly(shape(1), INK); p.poly(shape(0), (x, y) => (y < cy - 30 ? hair[3] : x > cx + 14 + (y & 1) ? hair[1] : y < cy - 27 && x < cx + 6 ? hair[3] : y > cy - 17 ? hair[1] : hair[2]));
   }
-  if (l.beard) paint(p, s, cx, cy, skin, (x, y, k) => { const a = Math.abs(x); const edge = a > 17 ? 1 : a > 12 ? 12 + (17 - a) : a > 8 ? 15 : 14; return y > edge && !(a < 6 && y > 16 && y < 21) && !(a < 2 && y < 16) ? hair[Math.max(0, k - (k > 1 ? 0 : 0))] : null; });
+  const jaw = (x: number): number => { const a = Math.abs(x); return a > 17 ? 1 : a > 12 ? 12 + (17 - a) : a > 8 ? 15 : 14; };
+  const lips = (x: number, y: number): boolean => Math.abs(x) < 7 && y > 16 && y < 21;
+  if (l.beard) paint(p, s, cx, cy, skin, (x, y, k) => {
+    const a = Math.abs(x);
+    const on = l.beard === 'full' ? y > jaw(x) && !(a < 2 && y < 16) && !lips(x, y)
+      : l.beard === 'moustache' ? a < 9 && y >= 14 && y <= 16 + (a > 6 ? 2 : 0)
+      : l.beard === 'goatee' ? (a < 8 && y >= 14 && y <= 16) || (a >= 6 && a < 9 && y > 14 && y < 23) || (a < 9 && y >= 22)
+      : l.beard === 'chinstrap' ? (a > 16 && y > -4 && y < 16) || (y > jaw(x) + 9 - (a > 12 ? 4 : 0))
+      : y > jaw(x) - 2 && !lips(x, y) && (x + y + 120) % 2 === 0;
+    return on && !lips(x, y) ? hair[l.beard === 'stubble' ? 1 : k] : null;
+  });
   // Bruising spreads out from the eye.
   [-1, 1].forEach((d, i) => { const v = q[i]; if (!v) return; paint(p, s, cx, cy, skin, (x, y, k) => { const r = Math.hypot((x - d * 10) / (7 + v * 6), (y - 3) / (5 + v * 6)); const c = br[Math.min(3, k + (v < 0.5 ? 1 : 0))]; return r < 0.62 ? c : r < 0.95 ? blend(skin[k], c, 7) : null; }); });
 
@@ -127,11 +160,16 @@ function head(p: Px, cx: number, cy: number, b: Body, l: Look, skin: Ramp, hair:
       if (tired > 0.45) p.rect(x - 3, y + open + 2, 7, 1, lid[1]);
     }
     // Brow: pinched when he's hurting.
-    const pinch = Math.round(tired * 2 + q[i]); const bc = l.hair === 'bald' && l.hairColor === 'grey' ? hair[1] : hair[Math.min(1, 1)];
-    for (let k = 0; k < 12; k++) p.rect(x - 6 + k, y - 6 - Math.round(q[i] * 2) + Math.round(((d > 0 ? 12 - k : k) / 12) * (1 + pinch)) - 1, 1, k === 0 || k === 11 ? 1 : 3, bc);
+    const pinch = Math.round(tired * 2 + q[i]); const bc = hair[1]; const thick = l.brows === 'thick' ? 4 : 3;
+    for (let k = 0; k < 12; k++) { const arch = l.brows === 'arched' ? -Math.round(Math.sin((k / 11) * Math.PI) * 2) : 0; p.rect(x - 6 + k, y - 6 - Math.round(q[i] * 2) + arch + Math.round(((d > 0 ? 12 - k : k) / 12) * (1 + pinch)) - 1, 1, k === 0 || k === 11 ? 1 : thick, bc); }
   });
   // Nose and mouth.
-  p.rect(cx - 5, cy + 12, 2, 2, skin[0]); p.rect(cx + 4, cy + 12, 2, 2, skin[0]); p.rect(cx - 2, cy + 13, 4, 1, skin[1]); p.rect(cx - 1, cy + 5, 2, 5, skin[3]);
+  if (l.nose === 'broad') { p.rect(cx - 7, cy + 12, 3, 2, skin[0]); p.rect(cx + 5, cy + 12, 3, 2, skin[0]); p.rect(cx - 4, cy + 13, 8, 1, skin[1]); p.rect(cx - 2, cy + 6, 4, 4, skin[3]); }
+  else if (l.nose === 'small') { p.rect(cx - 3, cy + 11, 2, 1, skin[0]); p.rect(cx + 2, cy + 11, 2, 1, skin[0]); p.rect(cx - 1, cy + 6, 2, 3, skin[3]); }
+  else { p.rect(cx - 5, cy + 12, 2, 2, skin[0]); p.rect(cx + 4, cy + 12, 2, 2, skin[0]); p.rect(cx - 2, cy + 13, 4, 1, skin[1]); p.rect(cx - 1, cy + 5, 2, 5, skin[3]); }
+  if (l.nose === 'broken') { p.rect(cx - 2, cy + 2, 3, 3, skin[3]); p.rect(cx + 1, cy + 5, 2, 3, skin[1]); p.rect(cx - 3, cy + 1, 6, 1, skin[1]); }
+  if (l.mark === 'scar') for (let i = 0; i < 9; i++) p.rect(cx + 8 + i, cy - 9 + i, 2, 1, i % 3 ? skin[3] : skin[1]);
+  if (l.mark === 'freckles') for (const [x, y] of [[-15, 9], [-12, 11], [-9, 9], [-14, 13], [15, 9], [12, 11], [9, 9], [14, 13], [-4, 7], [5, 7]]) p.set(cx + x, cy + y, skin[0]);
   const gape = Math.round(tired * 6 * (0.75 + 0.25 * Math.sin(t * 6)));
   if (gape > 1) { p.rect(cx - 6, cy + 17, 13, gape + 2, INK); p.rect(cx - 5, cy + 18, 11, gape, ramp('mouth')[3]); if (gape > 2) p.rect(cx - 4, cy + 18, 9, 1, hex('#e6e0d2')); p.rect(cx - 5, cy + 19 + gape, 11, 2, skin[1]); p.rect(cx - 3, cy + 19 + gape, 7, 1, skin[3]); } else { p.rect(cx - 7, cy + 18, 15, 1, INK); p.rect(cx - 5, cy + 16, 11, 2, skin[1]); p.rect(cx - 4, cy + 19, 9, 2, skin[1]); p.rect(cx - 3, cy + 19, 6, 1, skin[2]); }
   // The cut, over the eye that's worse.

@@ -13,6 +13,7 @@ import { gymScreen } from './gym.ts';
 import { titleScreen } from './title.ts';
 
 const B = T.builder;
+const NAMES = BUILDER.names_first.flatMap((a) => BUILDER.names_last.slice(0, 3).map((b) => `${a} ${b}`));
 const ramps = look.ramps as Record<string, string[]>;
 
 export function builderScreen(app: App): void {
@@ -24,7 +25,7 @@ export function builderScreen(app: App): void {
   let weight: WeightId = 'middle';
   const budget = (): number => BUILDER.points + (flaw >= 0 ? BUILDER.flawPoints : 0);
   const left = (): number => budget() - stats.reduce((a, s) => a + pts[s], 0);
-  const me = (): MyFighter => ({ name: BUILDER.names[nameAt], weight, points: { ...pts }, flaw: flaw >= 0 ? { trigger: HABITS.table[flaw].trigger, behavior: HABITS.table[flaw].behavior } : null, look: looks[lookAt], chinSeed: app.newSeed() });
+  const me = (): MyFighter => ({ name: NAMES[nameAt], weight, points: { ...pts }, flaw: flaw >= 0 ? { trigger: HABITS.table[flaw].trigger, behavior: HABITS.table[flaw].behavior } : null, look: looks[lookAt], chinSeed: app.newSeed() });
   const rnd = (n: number): number => app.roll(n);
   const body = h('div', { class: 'body' });
   const foot = h('div', { class: 'row foot' });
@@ -41,7 +42,7 @@ export function builderScreen(app: App): void {
     if (step === 0) {
       fill(body,
         pager(B.gym, T.gyms[gymAt], (d) => { gymAt = (gymAt + d + T.gyms.length) % T.gyms.length; draw(); }),
-        pager(B.name, BUILDER.names[nameAt], (d) => { nameAt = (nameAt + d + BUILDER.names.length) % BUILDER.names.length; draw(); }),
+        pager(B.name, NAMES[nameAt], (d) => { nameAt = (nameAt + d + NAMES.length) % NAMES.length; draw(); }),
         h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': B.look }, looks.map((l, i) => h('button', { class: 'swatch', role: 'radio', 'aria-checked': String(i === lookAt), 'aria-label': `${B.look} ${i + 1}`, onclick: () => { lookAt = i; dress(); draw(); } },
           chip(face(l)), h('i', { style: `background:${web(ramps[l.trunks][2])};border-color:${web(ramps[l.trim][2])}` })))),
         h('div', { class: 'seg', role: 'radiogroup', 'aria-label': B.weight }, (['light', 'middle', 'heavy'] as WeightId[]).map((w) => h('button', { role: 'radio', 'aria-checked': String(w === weight), onclick: () => { weight = w; dress(); draw(); } }, B.short[w]))),
@@ -65,7 +66,7 @@ export function builderScreen(app: App): void {
   // Dropping a flaw takes its points back, from whatever he has most of.
   const trim = (): void => { while (left() < 0) { const k = stats.reduce((a, s) => (pts[s] > pts[a] ? s : a), stats[0]); pts[k]--; } };
   const surprise = (): void => {
-    nameAt = rnd(BUILDER.names.length); lookAt = rnd(looks.length); weight = (['light', 'middle', 'heavy'] as WeightId[])[rnd(3)]; flaw = rnd(3) ? rnd(8) : -1;
+    nameAt = rnd(NAMES.length); lookAt = rnd(looks.length); weight = (['light', 'middle', 'heavy'] as WeightId[])[rnd(3)]; flaw = rnd(3) ? rnd(8) : -1;
     for (const s of stats) pts[s] = 0;
     while (left() > 0) { const s = stats[rnd(6)]; if (pts[s] < 4) pts[s]++; }
     step = 2; dress(); draw();

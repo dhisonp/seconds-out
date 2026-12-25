@@ -50,7 +50,9 @@ export function paintRoom(q: RoomPlan, r: RoomLook): Px {
   // The gym's name over the ring, painted by hand. New paint if you paid for it.
   { const x = Math.round((over ? q.ring.x + q.ring.w / 2 : Math.min(q.slots[2] + 6, q.ring.x - tw / 2 - 12)) - tw / 2); const y = over ? q.ring.feet - 116 - 20 : top + 4; const fresh = r.gear.includes('sign'); const k = ramp(fresh ? 'red' : 'brown');
     p.rect(x - 8, y - 6, tw + 16, 26, INK); p.rect(x - 7, y - 5, tw + 14, 24, fresh ? ramp('gold')[2] : c('wall1')); p.rect(x - 7, y - 5, tw + 14, 1, fresh ? ramp('gold')[3] : c('wall3')); p.rect(x - 5, y - 3, tw + 10, 20, fresh ? ramp('cream')[2] : c('wall2')); write(p, 'bill', t, x + 1, y + 2, k[0]); write(p, 'bill', t, x, y + 1, k[1]); }
-  desk(p, q, r); ring(p, q);
+  if (r.gear.includes('showers')) showers(p, Math.round((q.slots[1] + q.slots[2]) / 2) - 22, base);
+  if (r.gear.includes('speed')) speed(p, q.slots[0] + 34, base);
+  desk(p, q, r); ring(p, q, r.gear.includes('canvas'));
   // What each man is using.
   r.works.forEach((wk, i) => { const x = q.slots[i]; if (wk === 'rest') bench(p, x, feet); if (wk === 'slips') mirror(p, x + 26, base); });
   if (r.night) night(p, q);
@@ -107,8 +109,23 @@ export function drawRope(p: Px, l: [number, number], r: [number, number], a: num
   for (let i = 1; i <= 14; i++) { const s = i / 14; const x = (1 - s) * (1 - s) * l[0] + 2 * s * (1 - s) * (mx * 2 - (l[0] + r[0]) / 2) + s * s * r[0]; const y = (1 - s) * (1 - s) * l[1] + 2 * s * (1 - s) * (my * 2 - (l[1] + r[1]) / 2) + s * s * r[1]; p.line(px, py, x, y, ramp('white')[2]); px = x; py = y; }
 }
 
-function ring(p: Px, q: RoomPlan): void {
-  const { x, w, feet } = q.ring; const back = feet - 22; const front = feet + 10; const bl = ramp('blue'); const cv = ['gcanvas0', 'gcanvas1', 'gcanvas2', 'gcanvas3'].map(c);
+/** A speed ball on its board. */
+function speed(p: Px, x: number, base: number): void {
+  const y = base - 86; const w = ramp('wood'); const k = ramp('red');
+  p.rect(x - 13, y, 27, 6, INK); p.rect(x - 12, y + 1, 25, 4, w[2]); p.rect(x - 12, y + 1, 25, 1, w[3]); p.rect(x - 1, y + 6, 2, 4, c('steel2'));
+  const half = [2, 3, 5, 6, 7, 7, 7, 6, 5, 3];
+  half.forEach((h2, j) => { p.rect(x - h2 - 1, y + 10 + j, h2 * 2 + 2, 1, INK); p.rect(x - h2, y + 10 + j, h2 * 2, 1, k[1]); p.rect(x - h2 + 1, y + 10 + j, Math.max(1, h2 - 1), 1, k[2]); });
+  p.rect(x - 3, y + 13, 2, 2, k[3]); p.rect(x - 3, y + 20, 6, 1, INK);
+}
+/** The door to the hot water, tiled. */
+function showers(p: Px, x: number, base: number): void {
+  p.rect(x - 2, base - 66, 40, 66, INK); p.rect(x - 1, base - 65, 38, 65, c('wood1')); p.rect(x + 3, base - 61, 30, 61, ramp('white')[1]);
+  for (let j = 0; j < 8; j++) for (let i = 0; i < 4; i++) p.rect(x + 4 + i * 7 + (j % 2) * 3, base - 59 + j * 7, 5, 5, ramp('white')[(i + j) % 3 ? 2 : 3]);
+  p.rect(x + 14, base - 52, 8, 2, c('steel1')); p.rect(x + 16, base - 50, 4, 3, c('steel0')); for (let i = 0; i < 3; i++) for (let j = 0; j < 5; j++) p.set(x + 13 + i * 5 - j % 2, base - 43 + j * 6 + i, ramp('blue')[3]);
+}
+
+function ring(p: Px, q: RoomPlan, fresh: boolean): void {
+  const { x, w, feet } = q.ring; const back = feet - 22; const front = feet + 10; const bl = ramp('blue'); const cv = fresh ? [ramp('cream')[1], ramp('cream')[2], ramp('cream')[2], ramp('cream')[3]] : ['gcanvas0', 'gcanvas1', 'gcanvas2', 'gcanvas3'].map(c);
   const skew = (y: number): number => Math.round((front - y) * 0.5);        // the near corner is further left
   // Apron and steps.
   const down = q.feet + 8 - front; p.rect(x, front, w, down, INK); p.rect(x + 1, front + 1, w, down - 2, bl[1]); p.rect(x + 1, front + 1, w, 2, bl[2]); for (let i = 14; i < w; i += 26) p.rect(x + i, front + 3, 1, down - 4, bl[0]); p.rect(x + 1, front + down - 3, w, 2, bl[0]);

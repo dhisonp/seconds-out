@@ -20,7 +20,11 @@ const TABLE = HABITS.table;
 function lookOf(c: Career, not?: string): Look {
   let trunks = pick(c, PEOPLE.trunks); if (trunks === not) trunks = pick(c, PEOPLE.trunks.filter((t) => t !== not));
   let trim = pick(c, PEOPLE.trims); if (trim === trunks) trim = trunks === 'white' ? 'red' : 'white';
-  return { trunks, trim, gloves: pick(c, PEOPLE.gloveCols), skin: pick(c, PEOPLE.skins), hair: pick(c, PEOPLE.hairs), hairColor: pick(c, PEOPLE.hairColors), build: pick(c, PEOPLE.builds), beard: roll(c, 100) < 35, socks: roll(c, 100) < 60 };
+  return {
+    trunks, trim, gloves: pick(c, PEOPLE.gloveCols), skin: pick(c, PEOPLE.skins), hair: pick(c, PEOPLE.hairs), hairColor: pick(c, PEOPLE.hairColors), build: pick(c, PEOPLE.builds),
+    beard: roll(c, 100) < 35 ? pick(c, PEOPLE.beards) : '', boots: roll(c, 100) < 60 ? 'white' : 'black', vest: trunks, vestTrim: trim, cut: pick(c, PEOPLE.cuts),
+    height: pick(c, PEOPLE.heights), arms: pick(c, PEOPLE.arms), nose: pick(c, PEOPLE.noses), brows: pick(c, PEOPLE.browsets), mark: roll(c, 100) < 20 ? pick(c, PEOPLE.faceMarks) : 'none', guard: trunks,
+  };
 }
 /** Nobody at the door looks like anyone already in the gym. */
 function freshLook(c: Career, not?: string): Look {
@@ -69,7 +73,7 @@ export function flawFor(c: Career, not: Behavior[] = [], triggers: Trigger[] = [
 }
 
 const blank = (c: Career): Omit<Boxer, 'name' | 'age' | 'weight' | 'look' | 'from' | 'stats' | 'top' | 'chin' | 'flaws'> => ({
-  id: `m${c.next++}`, notes: [], watched: 0, knows: {}, combos: [], work: 'road', fresh: 78, sharp: 45, over: 2 + roll(c, 4), trust: C.trust.start,
+  id: `m${c.next++}`, nick: '', home: '', job: '', drive: '', temper: '', style: 'boxer', cheer: 'both', notes: [], watched: 0, knows: {}, combos: [], work: 'road', fresh: 78, sharp: 45, over: 1 + roll(c, 2), trust: C.trust.start,
   swellL: 0, swellR: 0, cut: 0, out: 0, why: '', rec: { w: 0, l: 0, d: 0, ko: 0 }, past: [], bout: null, spar: roll(c, 1 << 30),
 });
 export function makeKid(c: Career, weight: WeightId, not?: string): Boxer {
@@ -78,12 +82,16 @@ export function makeKid(c: Career, weight: WeightId, not?: string): Boxer {
   const flaws = [flawFor(c)]; if (roll(c, 100) < K.flaw2Pct) flaws.push(flawFor(c, [flaws[0].behavior], [flaws[0].trigger]));
   const used = new Set(c.men.map((m) => m.name).concat(c.kids.map((m) => m.name))); const free = PEOPLE.kids.filter((n) => !used.has(n));
   const w = roll(c, 3); const l = roll(c, 2);
-  return { ...blank(c), name: pick(c, free.length ? free : PEOPLE.kids), age, weight, look: freshLook(c, not), from: pick(c, young ? PEOPLE.from.young : PEOPLE.from.older), stats, top, chin: 34 + roll(c, 34), flaws, rec: { w: young ? 0 : w, l: young ? 0 : l, d: 0, ko: young ? 0 : roll(c, w + 1) } };
+  return { ...blank(c), name: pick(c, free.length ? free : PEOPLE.kids), age, weight, look: freshLook(c, not), from: pick(c, young ? PEOPLE.from.young : PEOPLE.from.older), stats, top, chin: 34 + roll(c, 34), flaws,
+    home: pick(c, BUILDER.homes), temper: pick(c, BUILDER.tempers), style: pick(c, Object.keys(BUILDER.styles)), cheer: pick(c, ['both', 'one', 'shadow']), rec: { w: young ? 0 : w, l: young ? 0 : l, d: 0, ko: young ? 0 : roll(c, w + 1) } };
 }
 /** The man you made yourself. You know his flaw, because you gave it to him; a man off the shelf has one you'll have to find. */
 export function firstMan(c: Career, m: MyFighter, made: boolean): Boxer {
-  const stats = {} as Stats; const top = {} as Stats;
-  for (const k of STATS) { stats[k] = (BUILDER.base + m.points[k] * BUILDER.perPoint) * 10; top[k] = stats[k] + (between(c, C.kid.room) + 4) * 10; }
+  const stats = {} as Stats; const top = {} as Stats; const job = (BUILDER.jobs as Record<string, string>)[m.job ?? ''];
+  for (const k of STATS) { stats[k] = (BUILDER.base + m.points[k] * BUILDER.perPoint + (job === k ? BUILDER.jobBonus : 0)) * 10; top[k] = stats[k] + (between(c, C.kid.room) + 4) * 10; }
   const flaws: Pattern[] = made ? (m.flaw ? [{ ...m.flaw, rate: BUILDER.flawRate + 10 }] : []) : [flawFor(c)];
-  return { ...blank(c), name: m.name, age: 22, weight: m.weight, look: m.look, from: '', stats, top, chin: BUILDER.chinMin + roll(c, BUILDER.chinSpan), flaws, notes: made && m.flaw ? [{ trigger: m.flaw.trigger, behavior: m.flaw.behavior, seen: [] }] : [] };
+  const b = { ...blank(c), name: m.name, nick: m.nick ?? '', age: m.age ?? 19, weight: m.weight, look: m.look, from: '', home: m.home ?? '', job: m.job ?? '', drive: m.drive ?? '', temper: m.temper ?? '', style: m.style ?? 'boxer', cheer: m.cheer ?? 'both', stats, top, chin: BUILDER.chinMin + roll(c, BUILDER.chinSpan), flaws, notes: made && m.flaw ? [{ trigger: m.flaw.trigger, behavior: m.flaw.behavior, seen: [] }] : [] };
+  if (m.combo) b.combos = [m.combo];
+  if (b.temper === 'calm') b.trust += C.trust.calm;
+  return b;
 }

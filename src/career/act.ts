@@ -2,19 +2,23 @@
 import { replay, step } from '../sim/engine.ts';
 import type { Behavior, Fight, Input, Trigger } from '../sim/types.ts';
 import { hash } from '../sim/math.ts';
-import { carries, nightSetup, settle, afterNights, type Making, type Payday } from './night.ts';
-import { accept, answerKnock, askMore, askTime, buy, endWeek, file, letGo, man, note, openReel, pads, rematch, setWork, takeKid, talk, watchSpar, type Lesson } from './week.ts';
+import { carries, nightSetup, scratch, settle, afterNights, type Making, type Payday } from './night.ts';
+import { checkGoals } from './goals.ts';
+import { accept, answerKnock, askTime, bookShow, buy, endWeek, enterCup, file, flyers, letGo, man, note, openReel, pads, rematch, runClass, setWork, takeKid, talk, watchSpar, type Lesson } from './week.ts';
 import type { Career, GearId, WorkId } from './types.ts';
 
 export type Action =
   | { k: 'kid'; n: number }                                   // take one of the kids at the door; -1 sends them home
   | { k: 'door'; pick: 'a' | 'b' }                            // answer whoever knocked
-  | { k: 'accept' | 'pass' | 'more' | 'time'; offer: string }
+  | { k: 'accept' | 'pass' | 'time'; offer: string }
+  | { k: 'class' | 'flyers' | 'show' }                        // an evening on the gym itself
+  | { k: 'cup'; man: string }                                 // enter him in the next tournament
+  | { k: 'scratch'; man: string }                             // pull him out on the night
   | { k: 'reel'; rival: string }
   | { k: 'write'; of: 'rival' | 'man'; id: string; trigger: Trigger; behavior: Behavior; at: number }
   | { k: 'cross'; of: 'rival' | 'man'; id: string; n: number }
   | { k: 'spar' | 'talk' | 'release'; man: string }
-  | { k: 'pads'; man: string; lesson: Lesson }
+  | { k: 'pads'; man: string; lesson: Lesson; score?: number }
   | { k: 'buy'; gear: GearId }
   | { k: 'work'; man: string; work: WorkId }
   | { k: 'end' }
@@ -24,21 +28,28 @@ export type Action =
   | { k: 'carry' };                                           // keep going after the belt
 
 export function act(c: Career, a: Action): unknown {
+  const v = run(c, a); checkGoals(c); return v;
+}
+function run(c: Career, a: Action): unknown {
   const offer = (): Career['offers'][number] | undefined => ('offer' in a ? c.offers.find((o) => o.id === a.offer) : undefined);
   switch (a.k) {
     case 'kid': if (a.n < 0) c.kids = []; else takeKid(c, a.n); return;
     case 'door': return c.knock ? answerKnock(c, a.pick) : '';
     case 'accept': { const o = offer(); if (o) accept(c, o); return; }
     case 'pass': c.offers = c.offers.filter((o) => o.id !== a.offer); return;
-    case 'more': { const o = offer(); return o ? askMore(c, o) : 'gone'; }
+    case 'class': return runClass(c);
+    case 'flyers': return flyers(c);
+    case 'show': return bookShow(c);
+    case 'cup': return enterCup(c, man(c, a.man));
+    case 'scratch': scratch(c, man(c, a.man)); return;
     case 'time': { const o = offer(); return o ? askTime(c, o) : false; }
     case 'reel': return openReel(c, a.rival);
     case 'write': note(a.of === 'man' ? man(c, a.id).notes : file(c, a.id).notes, a.trigger, a.behavior, a.at); return;
     case 'cross': (a.of === 'man' ? man(c, a.id).notes : file(c, a.id).notes).splice(a.n, 1); return;
     case 'spar': return watchSpar(c, man(c, a.man));
     case 'talk': return talk(c, man(c, a.man));
-    case 'release': letGo(c, a.man); return;
-    case 'pads': return pads(c, man(c, a.man), a.lesson);
+    case 'release': if (a.man !== c.first) letGo(c, a.man); return;
+    case 'pads': return pads(c, man(c, a.man), a.lesson, a.score);
     case 'buy': return buy(c, a.gear);
     case 'work': setWork(man(c, a.man), a.work); return;
     case 'end': endWeek(c); return;

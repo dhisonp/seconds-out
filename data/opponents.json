@@ -9,7 +9,7 @@
       "habits": [ {"trigger":"jab","behavior":"dropRight","rate":70}, {"trigger":"flurry","behavior":"handsDrop","rate":70} ],
       "noise":  [ {"trigger":"reset","behavior":"circleLeft","rate":15} ],
       "adapt": { "after": 3, "toRate": 42, "fakeRate": 0 }, "exploit": 8,
-      "look": { "trunks": "red", "trim": "cream", "gloves": "red", "skin": "s2", "hair": "short", "hairColor": "black", "build": "stocky", "beard": true, "socks": false }
+      "look": { "trunks": "red", "trim": "cream", "gloves": "red", "skin": "s2", "hair": "short", "hairColor": "black", "build": "stocky", "beard": "full", "boots": "black" }
     },
     {
       "id": "okafor", "name": "Teddy Okafor", "nick": "the Clerk", "tag": "Tidy. Lets you think you're winning.",
@@ -19,7 +19,7 @@
       "habits": [ {"trigger":"jab","behavior":"lowJab","rate":70}, {"trigger":"pressure","behavior":"elbowsWide","rate":70} ],
       "noise":  [ {"trigger":"jab","behavior":"dropRight","rate":15}, {"trigger":"cross","behavior":"pullRight","rate":15}, {"trigger":"pressure","behavior":"straightBack","rate":15} ],
       "adapt": { "after": 3, "toRate": 26, "fakeRate": 14 }, "exploit": 12,
-      "look": { "trunks": "gold", "trim": "black", "gloves": "black", "skin": "s4", "hair": "flat", "hairColor": "black", "build": "tall", "beard": false, "socks": true }
+      "look": { "trunks": "gold", "trim": "black", "gloves": "black", "skin": "s4", "hair": "flat", "hairColor": "black", "build": "tall", "beard": "", "boots": "white" }
     },
     {
       "id": "sorel", "name": "Marek Sorel", "nick": "Professor", "tag": "Seen everything twice. Watch what he wants you to see.",
@@ -29,7 +29,7 @@
       "habits": [ {"trigger":"slip","behavior":"bendWaist","rate":70}, {"trigger":"reset","behavior":"circleLeft","rate":70} ],
       "noise":  [ {"trigger":"cross","behavior":"pullRight","rate":15}, {"trigger":"jab","behavior":"lowJab","rate":15}, {"trigger":"flurry","behavior":"handsDrop","rate":15}, {"trigger":"pressure","behavior":"elbowsWide","rate":15} ],
       "adapt": { "after": 1, "toRate": 60, "fakeRate": 13 }, "exploit": 16,
-      "look": { "trunks": "black", "trim": "teal", "gloves": "teal", "skin": "s1", "hair": "bald", "hairColor": "grey", "build": "lean", "beard": true, "socks": false }
+      "look": { "trunks": "black", "trim": "teal", "gloves": "teal", "skin": "s1", "hair": "bald", "hairColor": "grey", "build": "lean", "beard": "full", "boots": "black" }
     }
   ],
   "partner": {
@@ -38,6 +38,6 @@
     "style": { "range": 1450, "tempo": 92, "cue": 30, "slip": 16, "counter": 10, "press": 46, "body": 14,
       "combos": [ {"w":46,"c":"1"}, {"w":26,"c":"1 1"}, {"w":28,"c":"1 2"} ] },
     "habits": [], "noise": [], "adapt": { "after": 99, "toRate": 70, "fakeRate": 0 }, "exploit": 0,
-    "look": { "trunks": "grey", "trim": "grey", "gloves": "brown", "skin": "s3", "hair": "headgear", "hairColor": "brown", "build": "medium", "beard": false, "socks": true }
+    "look": { "trunks": "grey", "trim": "grey", "gloves": "brown", "skin": "s3", "hair": "headgear", "hairColor": "brown", "build": "medium", "beard": "", "boots": "white" }
   }
 }

@@ -835,7 +835,7 @@ export function step(s: Fight, setup: FightSetup, inputs: Input[] = []): Ev[] {
   if ((s.phase as string) === 'fight') {
     if (!setup.tape && s.f[0].cut >= E.ref.cut) finish(s, 1, 'CUT', ev);
     else if (!setup.tape && s.f[1].cut >= E.ref.cut) finish(s, 0, 'CUT', ev);
-    else if (++s.clock >= E.roundTicks && !setup.tape) endRound(s, setup, ev);
+    else if (++s.clock >= (setup.roundTicks ?? E.roundTicks) && !setup.tape) endRound(s, setup, ev);
   }
   s.tick++;
   return ev;

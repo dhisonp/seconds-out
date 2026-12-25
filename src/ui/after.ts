@@ -29,7 +29,7 @@ export function afterScreen(app: App): void {
   const label = (x: Shown): string => x.f === 0 ? X.paid : x.fake && x.went ? X.baited : x.landed ? X.caught : X.missed;
   // Watching cycles through the moments worth seeing: the ones he got away with first, then the ones you caught.
   const queue = (list: Shown[]): Shown[] => {
-    const cut = (x: Shown): number => (x.clock > ENGINE.roundTicks - 100 ? 1 : 0);     // the bell went before you could see it
+    const cut = (x: Shown): number => (x.clock > (log.setup.roundTicks ?? ENGINE.roundTicks) - 100 ? 1 : 0);     // the bell went before you could see it
     const late = [...list].reverse().sort((a, b) => cut(a) - cut(b));
     const miss = late.filter((x) => !x.landed && !x.fake); const hit = late.filter((x) => x.landed); const bait = late.filter((x) => x.fake && x.went);
     const out: Shown[] = [];
@@ -79,5 +79,5 @@ export function afterScreen(app: App): void {
     update: (dt) => { if (!clip) return; clip.update(dt); if (!clip.playing && (wait += dt) > 900) { wait = 0; clip.seek(0); clip.playing = true; } },
     frame: () => clip!.frame(), shot: () => ({ time: app.time }),
   };
-  app.onFrame = () => { const w = clip?.when[Math.floor(clip.at)]; if (w) when.textContent = `${T.fight.round.toUpperCase()} ${w[0]}  ${clock(w[1])}`; };
+  app.onFrame = () => { const w = clip?.when[Math.floor(clip.at)]; if (w) when.textContent = `${T.fight.round.toUpperCase()} ${w[0]}  ${clock(w[1], log.setup)}`; };
 }

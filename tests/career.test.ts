@@ -3,9 +3,11 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { act, mark, type Action } from '../src/career/act.ts';
 import { C, EVENTS, PEOPLE } from '../src/career/data.ts';
-import { carries, nightSetup, poundsOver, reelSetup, sparSetup } from '../src/career/night.ts';
+import { carries, nightSetup, poundsOver, reelSetup, settle, sparSetup } from '../src/career/night.ts';
 import { findReels } from '../src/career/reels.ts';
-import { file, newCareer, place, weekBill } from '../src/career/week.ts';
+import { endWeek, enterCup, file, newCareer, nextCup, place, weekBooks, weekNet } from '../src/career/week.ts';
+import { makeKid } from '../src/career/people.ts';
+import type { Fight } from '../src/sim/types.ts';
 import type { Career } from '../src/career/types.ts';
 import { preset } from '../src/sim/build.ts';
 import { HABITS } from '../src/sim/config.ts';
@@ -13,7 +15,9 @@ import { create, step } from '../src/sim/engine.ts';
 import { career } from '../tools/manager.ts';
 import type { GoldenCareer } from '../tools/goldencareer.ts';
 
-const fresh = (seed = 5): Career => { const c = newCareer(seed, 'Test', preset(), false); act(c, { k: 'kid', n: 0 }); return c; };
+const fresh = (seed = 5): Career => newCareer(seed, 'Test', preset(), false);
+/** A night that went his way, on points, without a mark on him. */
+const win = { result: { winner: 0, method: 'DEC', round: 3 }, f: [{ cut: 0, swellL: 0, swellR: 0, wear: 0, kds: 0 }], coach: { trust: 600 } } as unknown as Fight;
 
 test('recorded careers play back to the same marks, week by week', () => {
   const list = JSON.parse(readFileSync(new URL('./golden-careers.json', import.meta.url), 'utf8')) as GoldenCareer[]; assert.ok(list.length >= 5);
@@ -38,7 +42,7 @@ test('evenings run out, and nothing free costs one', () => {
 });
 
 test('two men sparring need no hired help', () => {
-  const c = fresh(); c.men.forEach((m) => { m.work = 'road'; }); const base = weekBill(c); c.men[0].work = 'spar'; assert.equal(weekBill(c), base + C.sparCost); c.men[1].work = 'spar'; assert.equal(weekBill(c), base);
+  const c = fresh(); c.men.push(makeKid(c, 'middle')); c.men.forEach((m) => { m.work = 'road'; }); const base = weekNet(c); c.men[0].work = 'spar'; assert.equal(weekNet(c), base - C.sparCost); c.men[1].work = 'spar'; assert.equal(weekNet(c), base);
 });
 
 test('beat a man above you and his place is yours; the ladder never loses or doubles anyone', () => {
@@ -50,7 +54,7 @@ test('beat a man above you and his place is yours; the ladder never loses or dou
 });
 
 test('a tired man starts emptier, a heavy man has to sweat, and drilled answers go in with him', () => {
-  const c = fresh(8); const m = c.men[0]; act(c, { k: 'accept', offer: c.offers.find((o) => o.man === m.id)!.id }); m.fresh = 100; m.over = 0; const him = c.rivals[m.bout!.rival]; const f = file(c, him.id);
+  const c = fresh(8); const m = c.men[0]; act(c, { k: 'accept', offer: c.offers.find((o) => o.man === m.id)!.id }); m.fresh = 100; m.over = 0; m.combos = []; const him = c.rivals[m.bout!.rival]; const f = file(c, him.id);
   act(c, { k: 'write', of: 'rival', id: him.id, trigger: him.habits[0].trigger, behavior: him.habits[0].behavior, at: 0 }); m.knows[him.habits[0].behavior] = 3; assert.equal(f.notes.length, 1);
   const good = nightSetup(c, m, carries(c, m), 'made'); assert.equal(good.form!.tank, 1000); assert.equal(good.calls.length, 1); assert.equal(good.form!.own[him.habits[0].behavior], C.drill.own[3]);
   m.fresh = 40; m.over = 4; assert.equal(poundsOver(m), 4); const bad = nightSetup(c, m, [], 'sweat'); assert.equal(bad.form!.tank, 1000 - Math.trunc(60 * C.form.tankPer / 10) - 4 * C.form.sweatPerPound); m.weight = 'heavy'; assert.equal(poundsOver(m), 0);
@@ -69,6 +73,37 @@ test('three reels of any man show both his real habits, about as often as he doe
 test('people are made from the habit table, and every event has two answers', () => {
   const known = new Set(HABITS.table.map((h) => `${h.trigger}:${h.behavior}`)); const c = newCareer(12, 'x', preset(), false);
   for (const r of Object.values(c.rivals)) { assert.equal(r.habits.length, 2); for (const h of [...r.habits, ...r.noise]) assert.ok(known.has(`${h.trigger}:${h.behavior}`)); }
-  for (const k of c.kids) { assert.ok(k.flaws.length); create(sparSetup(k, 1)); for (const s of Object.keys(k.stats) as (keyof typeof k.stats)[]) assert.ok(k.top[s] > k.stats[s]); }
+  for (const k of [makeKid(c, 'light'), makeKid(c, 'heavy')]) { assert.ok(k.flaws.length); create(sparSetup(k, 1)); for (const s of Object.keys(k.stats) as (keyof typeof k.stats)[]) assert.ok(k.top[s] > k.stats[s]); }
   for (const e of EVENTS) assert.ok(e.text && e.a.say && e.a.then && e.b.say && e.b.then); assert.ok(PEOPLE.names.length >= C.ladder.men * 3 - 2); assert.equal(place(c, c.men[0].id, 'middle'), C.ladder.men);
+});
+
+test('the books on screen are the books that get paid, and a quiet week is never a loss', () => {
+  const c = fresh(3); assert.ok(weekNet(c) > 0, `first week nets ${weekNet(c)}`); const cash = c.money; const books = weekBooks(c); act(c, { k: 'end' });
+  assert.equal(c.money, cash + books.reduce((a, l) => a + l.n, 0)); assert.deepEqual(c.books, books);
+  const idle = fresh(4); for (let w = 0; w < 30 && !idle.end; w++) { act(idle, { k: 'end' }); while (idle.nights.length) settle(idle, idle.men[0], win, 'made'); } assert.notEqual(idle.end, 'broke'); assert.ok(idle.money >= C.start.money);
+});
+
+test('nobody else comes until your first man has won three, and then three do', () => {
+  let opened = 0;
+  for (const seed of [11, 12, 13]) { let was = false; career('complete', seed, 24, (_a, c) => {
+    if (!c.open) { assert.equal(c.men.length, 1); assert.equal(c.kids.length, 0); return; }
+    if (!was) { was = true; opened++; assert.ok(c.men[0].rec.w >= C.open.wins); assert.equal(c.kids.length, C.open.kids); }
+  }); }
+  assert.ok(opened >= 2);
+});
+
+test('amateur bouts are three short rounds', () => {
+  const c = fresh(); act(c, { k: 'accept', offer: c.offers[0].id }); const su = nightSetup(c, c.men[0], [], 'made'); assert.equal(su.rounds, 3); assert.equal(su.roundTicks, C.bout.roundTicks); assert.equal(su.clockSeconds, 120);
+});
+
+test('a tournament is a semi-final and a final on the same night', () => {
+  const c = fresh(6); c.week = nextCup(c).week - 1; const m = c.men[0]; assert.ok(enterCup(c, m)); assert.equal(m.bout!.cup, 1); endWeek(c); assert.equal(c.nights.length, 0); endWeek(c); assert.ok(c.nights.includes(m.id));
+  const first = m.bout!.rival; settle(c, m, win, 'made'); assert.equal(m.bout!.cup, 2); assert.notEqual(m.bout!.rival, first); assert.ok(c.nights.includes(m.id)); const n = c.members;
+  settle(c, m, win, 'made'); assert.equal(m.bout, null); assert.equal(c.cups.length, 1); assert.equal(c.nights.length, 0); assert.ok(c.members > n);
+});
+
+test('each goal pays once', () => {
+  const c = fresh(); const him = c.offers[0].rival; const h = c.rivals[him].habits; const cash = c.money;
+  act(c, { k: 'write', of: 'rival', id: him, trigger: h[0].trigger, behavior: h[0].behavior, at: 0 }); const paid = C.goals.find((g) => g.id === 'note')!.money; assert.equal(c.money, cash + paid);
+  act(c, { k: 'write', of: 'rival', id: him, trigger: h[1].trigger, behavior: h[1].behavior, at: 0 }); assert.equal(c.money, cash + paid);
 });

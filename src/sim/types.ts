@@ -29,6 +29,8 @@ export interface FightSetup {
   calls: CallSpec[];                       // camp calls; general calls are always available
   conditioning: boolean; defense: boolean;
   tape: boolean;                           // tape footage: no coach, no knockdowns, no bell
+  /** How long a round runs, and what its clock reads. Left out, the engine's own. */
+  roundTicks?: number; clockSeconds?: number;
   /** How your man arrives on the night, and what the gym has taught him. Left out, he's fresh and knows nothing extra. */
   form?: Form;
 }

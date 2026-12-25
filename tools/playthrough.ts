@@ -98,7 +98,7 @@ const turnOver = async (): Promise<void> => {
 /** Start from a gym a stand-in manager ran to the edge of something: the night he wins the belt, or the Friday he can't pay. */
 const from = opt('from', '');
 const edge = (): string => {
-  for (let sd = 1000; sd < 1200; sd++) { let was = ''; let last = ''; const o = runCareer(from === 'belt' ? 'manager' : 'sleepwalker', sd, 60, (a, c) => { if (a.k !== 'night' && a.k !== 'monday' && !c.end) last = JSON.stringify(c); if (a.k === 'night' && c.end === 'belt') was = last; if (a.k === 'end' && c.end === 'broke') was = last; }); if ((from === 'belt' ? o.belt : o.broke) && was) return was; }
+  for (let sd = 1000; sd < 1200; sd++) { let was = ''; let last = ''; const o = runCareer(from === 'belt' ? 'manager' : 'sleepwalker', sd, 60, (a, c) => { if (a.k !== 'night' && a.k !== 'monday' && !c.end) last = JSON.stringify(c); if (a.k === 'night' && c.end === 'champ') was = last; if (a.k === 'end' && c.end === 'broke') was = last; }); if ((from === 'belt' ? o.champ : o.broke) && was) return was; }
   return '';
 };
 
@@ -121,17 +121,28 @@ const work = (m: Boxer): Boxer['work'] => { const w = m.bout?.weeks ?? 9; const 
 async function phone(): Promise<void> {
   await click('#phone'); await adv(100); await shot('phone');
   for (let guard = 0; guard < 6; guard++) {
-    const c = await career(); const o = c.offers.filter((x) => { const m = c.men.find((q) => q.id === x.man)!; const r = c.rivals[x.rival]; return Object.values(r.stats).reduce((a, b) => a + b, 0) / 6 < Object.values(m.stats).reduce((a, b) => a + b, 0) / 60 + 17; }).sort((a, b) => b.purse - a.purse)[0]; if (!o) break;
-    const q = `[data-offer="${o.id}"]`; if (!o.asked && !seen.has('haggle')) { await click(`${q} [data-act="more"]`); await shot('haggle'); tick('haggled'); if (!(await has(q))) continue; }
+    const c = await career(); const o = c.offers.filter((x) => { const m = c.men.find((q) => q.id === x.man)!; const r = c.rivals[x.rival]; return Object.values(r.stats).reduce((a, b) => a + b, 0) / 6 < Object.values(m.stats).reduce((a, b) => a + b, 0) / 60 + 17; }).sort((a, b) => c.ladder[c.rivals[a.rival].weight].indexOf(a.rival) - c.ladder[c.rivals[b.rival].weight].indexOf(b.rival))[0]; if (!o) break;
+    const q = `[data-offer="${o.id}"]`; if (!o.timed && !seen.has('asked-time')) { await click(`${q} [data-act="time"]`); await shot('asked-time'); tick('asked for time'); }
     await click(`${q} [data-act="accept"]`); tick('signed fights'); await shot('signed');
   }
+  await click('.modal .shut');
+}
+/** The gym window and the books: evenings on the gym itself, entries, things to buy. */
+async function around(): Promise<void> {
+  let c = await career(); await click('#jobs'); await adv(60); await shot(c.week > 9 ? 'jobs-later' : 'jobs');
+  await click('[data-tab="shop"]'); await shot('shop');
+  for (const g of ['bags', 'speed', 'sign', 'cuts', 'canvas', 'showers'] as const) { c = await career(); if (!c.gear.includes(g) && c.money > C.gear[g].cost + 150) { await click(`[data-buy="${g}"]`); tick('gear'); break; } }
+  await click('[data-tab="week"]');
+  for (const m of (await career()).men) { const q = `.jobs [data-cup="${m.id}"]`; if (m.fresh > 50 && (await career()).money > 100 && await has(q)) { await click(q); tick('tournaments'); await shot('jobs-entered'); } }
+  c = await career(); if (c.evenings > 0 && c.money > 200 && c.members > 16 && await has('#job-show:not([disabled])')) { await click('#job-show'); tick('club nights'); }
+  c = await career(); if (c.evenings > 0 && c.members < 30 && c.money > 100 && await has('#job-flyers:not([disabled])')) { await click('#job-flyers'); tick('flyers'); }
+  c = await career(); if (c.evenings > 1 && await has('#job-class:not([disabled])')) { await click('#job-class'); tick('classes'); }
   await click('.modal .shut');
 }
 async function week(): Promise<void> {
   let c = await career(); await adv(700); await shot('gym'); if (c.week > 9 && c.men.length > 2) await shot('gym-later'); if (c.men.some((m) => m.out)) await shot('gym-injured');
   if (c.men.some((m) => !m.bout && !m.out && c.offers.some((o) => o.man === m.id))) await phone();
-  c = await career(); if (c.week === 2 || c.week === 12) { for (const w of ['ladder', 'shop', 'tapes']) { await click(`#${w}`); await adv(60); await shot(`${w}${c.week > 9 ? '-later' : ''}`); await click('.modal .shut'); } await click(`${card(c.men[0])} .id`); await shot(`file${c.week > 9 ? '-later' : ''}`); await click('.modal .shut'); }
-  if (c.money > 900) for (const g of ['sign', 'bags', 'cuts'] as const) if (!c.gear.includes(g) && c.money > C.gear[g].cost + 400) { await click('#shop'); await click(`[data-buy="${g}"]`); await click('.modal .shut'); tick('gear'); break; }
+  c = await career(); if (c.week === 2 || c.week === 12) { for (const w of ['books', 'ladder', 'jobs', 'tapes']) { await click(`#${w}`); await adv(60); await shot(`${w}${c.week > 9 ? '-later' : ''}`); await click('.modal .shut'); } await click(`${card(c.men[0])} .id`); await shot(`file${c.week > 9 ? '-later' : ''}`); await click('.modal .shut'); }
   for (const m of c.men) if (!m.out) for (let i = 0; i < 5 && (await career()).men.find((x) => x.id === m.id)!.work !== work(m); i++) await click(`${card(m)} [data-work="next"]`);
   void WORKS;
   for (const id of c.men.filter((m) => m.bout).sort((a, b) => a.bout!.weeks - b.bout!.weeks).map((m) => m.id)) {
@@ -151,8 +162,10 @@ async function week(): Promise<void> {
   }
   c = await career(); const own = c.men.find((m) => !m.out && m.watched < 3);
   if (c.evenings > 0 && own) { await click(`${card(own)} [data-do="spar"]`); await adv(2400); await shot('spar'); if (own.watched && !own.notes.length && own.flaws[0]) await mark(own.flaws[0].trigger, own.flaws[0].behavior); await click('#togym'); tick('sparring watched'); }
-  c = await career(); if (c.evenings > 0 && c.men[0] && !c.men[0].out && c.money > 200) { await click(`${card(c.men[0])} [data-do="talk"]`); await shot('talk'); await click('.modal .shut'); tick('meals'); }
+  c = await career(); if (c.evenings > 0 && c.men[0] && !c.men[0].out && c.money > 200 && c.week % 3 === 0) { await click(`${card(c.men[0])} [data-do="talk"]`); await shot('talk'); await click('.modal .shut'); tick('meals'); }
+  await around();
   if (laptop && c.week % 2) { await page.keyboard.press('e'); await adv(34); } else await click('#end');
+  if (await has('#endyes')) { await shot('end-confirm'); await click('#endyes'); tick('asked before ending'); }
 }
 
 /** The bell, the calls, the corners, all the way to the result. */
@@ -195,12 +208,13 @@ for (let guard = 0; guard < weeks * 4; guard++) {
     if (c.week === 4 && !reloaded && !from) { // close the window and come back: the gym must be exactly as it was
       reloaded = true; const was = JSON.stringify(c); await page.reload(); await page.evaluate(() => document.fonts.ready); await page.evaluate(() => { (window as any).SO.app.manual = true; }); await page.evaluate(`${player.outputFiles[0].text}; window.Stand = Stand;`); await adv(1500); await shot('title-saved'); await click('#carryon'); if (JSON.stringify(await career()) !== was) problems.push('the saved gym came back different');
     }
-    if (from === 'broke') await click('#end'); else await week();
+    if (from === 'broke') { await click('#end'); if (await has('#endyes')) await click('#endyes'); } else await week();
   } else if (s === 'night') {
     fights++; await adv(700); await shot('night'); const m = c.men.find((x) => x.id === c.nights[0])!; if (poundsOver(m)) { await shot('night-over'); await click('[data-how="sweat"]'); }
-    const radio = !!from || fights % 3 === 2 || fights > 7;
-    if (radio) { await click('#radio'); await adv(6000); await shot('radio'); await click('#skip'); await adv(200); await shot('radio-end'); await click('#off'); tick('fights on the radio'); await adv(1200); } else await corner(fights);
-    await shot(radio ? 'result-radio' : 'result'); const now = await career(); const me = now.men.find((x) => x.id === m.id); if (me) report.push(`week ${c.week}: ${me.name} ${me.past[0].won > 0 ? 'beat' : me.past[0].won < 0 ? 'lost to' : 'drew with'} ${me.past[0].name} (${me.past[0].method})${radio ? ', radio' : ''}, $${now.money}`);
+    const radio = !!from || fights % 3 === 2 || fights > 7; const just = !from && fights % 5 === 0;
+    if (just) { await click('#justresult'); await adv(600); tick('results only'); }
+    else if (radio) { await click('#radio'); await adv(6000); await shot('radio'); await click('#skip'); await adv(200); await shot('radio-end'); await click('#off'); tick('fights on the radio'); await adv(1200); } else await corner(fights);
+    await shot(radio ? 'result-radio' : 'result'); const now = await career(); const me = now.men.find((x) => x.id === m.id); if (me?.past[0]) report.push(`week ${c.week}: ${me.name} ${me.past[0].won > 0 ? 'beat' : me.past[0].won < 0 ? 'lost to' : 'drew with'} ${me.past[0].name} (${me.past[0].method})${radio ? ', radio' : ''}, $${now.money}`);
     if (fights % 2) { await click('#runtape'); await adv(1400); await shot('aftermath'); if (await has('[data-watch]')) { await click('[data-watch]'); await adv(900); } if (await has('#rematch') && fights < 5) { await click('#rematch'); tick('rematches'); } else await click('#togym'); } else await click('#togym');
   } else if (s === 'end') { await adv(1200); await shot(`end-${c.end}`); report.push(`week ${c.week}: ${c.end}`); if (c.end === 'broke') break; await click('#carry'); await answer(); await shot('gym-champion'); break; }
   else { problems.push(`lost on "${s}"`); break; }

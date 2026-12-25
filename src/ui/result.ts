@@ -22,13 +22,17 @@ export function resultScreen(app: App, s: Fight, pay: Payday): void {
   const cards = s.cards[0].length ? h('table', { class: 'cards' },
     h('thead', {}, h('tr', {}, h('th', {}, ''), s.cards[0].map((_, i) => h('th', {}, String(i + 1))), h('th', {}, X.total))),
     h('tbody', {}, s.cards.map((c, j) => h('tr', {}, h('th', {}, `${X.judge} ${j + 1}`), c.map(([a, b]) => h('td', { class: a > b ? 'w' : a < b ? 'l' : '' }, `${a}–${b}`)), h('td', { class: 'tot' }, `${tot[j][0]}–${tot[j][1]}`))))) : h('p', { class: 'note' }, X.noCards);
-  const lines = [fmt(X.purse, { n: pay.purse, c: pay.cut }), pay.forfeit ? fmt(X.forfeit, { f: `$${pay.forfeit}` }) : '', pay.belt ? X.belt : pay.lostBelt ? X.lostBelt : pay.to < pay.from ? fmt(X.up, { place: rank(pay.to) }) : pay.to > pay.from ? (rank(pay.to) === T.gym.unranked ? X.off : fmt(X.down, { place: rank(pay.to) })) : '', pay.out ? (pay.out === 1 ? X.rest1 : fmt(X.rest, { n: pay.out })) : ''].filter(Boolean);
+  const counted = (one: string, many: string, n: number): string => (n === 1 ? one : fmt(many, { n }));
+  const ladder = pay.champ ? X.champ : pay.lostTitle ? X.lostChamp : pay.to < pay.from ? fmt(X.up, { place: rank(pay.to) }) : pay.to > pay.from ? (rank(pay.to) === T.gym.unranked ? X.off : fmt(X.down, { place: rank(pay.to) })) : '';
+  const cup = !pay.cup ? '' : pay.cup === 1 && !pay.out && won ? X.cupOn : won && pay.cup === 2 ? fmt(X.cupWon, { cup: pay.cupName }) : fmt(X.cupOut, { cup: pay.cupName });
+  const lines = [cup, ladder, pay.members > 0 ? counted(X.member1, X.members, pay.members) : pay.members < 0 ? counted(X.quit1, X.quit, -pay.members) : '', pay.out ? (pay.out === 1 ? X.rest1 : fmt(X.rest, { n: pay.out })) : ''].filter(Boolean);
+  const final = cup === X.cupOn;
   app.screen('result', [],
     h('h1', { class: `verdict ${won ? 'won' : r.winner < 0 ? '' : 'lost'}` }, head),
-    h('p', { class: 'lead' }, `${how}${early ? `, ${X.round.toLowerCase()} ${r.round}, ${clock(r.clock)}` : ''}`),
+    h('p', { class: 'lead' }, `${how}${early ? `, ${X.round.toLowerCase()} ${r.round}, ${clock(r.clock, S.setup)}` : ''}`),
     h('p', { class: 'note' }, `${S.me.name} – ${S.foe.name}`), cards,
-    h('div', { class: 'win' }, lines.map((l) => h('p', {}, l))),
-    h('div', { class: 'row foot' }, h('button', { class: 'plain', id: 'togym', onclick: () => gymScreen(app) }, T.after.gym), h('button', { class: 'go', id: 'runtape', onclick: () => afterScreen(app) }, X.tape)));
+    lines.length ? h('div', { class: 'win' }, lines.map((l) => h('p', {}, l))) : null,
+    h('div', { class: 'row foot' }, h('button', { class: 'plain', id: 'togym', onclick: () => gymScreen(app) }, final ? X.toFinal : T.after.gym), h('button', { class: 'go', id: 'runtape', onclick: () => afterScreen(app) }, X.tape)));
   const a = new Animator(app.builds);
   // A man who was counted out stays down. Everyone else stands and hears it.
   const pose = (i: number): 'win' | 'stand' | null => (r.winner === i ? 'win' : s.f[i as 0 | 1].act === 'out' ? null : 'stand');

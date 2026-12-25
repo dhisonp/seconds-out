@@ -2,7 +2,7 @@ import { Recorder, type App } from '../app/app.ts';
 import { Live } from '../app/live.ts';
 import { Stool } from '../app/scenes.ts';
 import { CALLS, CAMP, CORNER, E, HABITS } from '../sim/config.ts';
-import type { CallSpec, Ev, Fight, PlanId, ToneId } from '../sim/types.ts';
+import type { CallSpec, Ev, Fight, FightSetup, PlanId, ToneId } from '../sim/types.ts';
 import T from '../../data/text.json' with { type: 'json' };
 import look from '../../data/look.json' with { type: 'json' };
 import { measure } from '../view/letters.ts';
@@ -13,8 +13,8 @@ import { last, own } from './gym.ts';
 
 const X = T.fight;
 const callText = (c: CallSpec): string => c.kind === 'answer' ? HABITS.behaviors[c.behavior].call : c.kind === 'combo' ? CAMP.combos.find((k) => k.id === c.combo)!.text : '';
-export const clock = (ticks: number): string => {
-  const left = Math.max(0, Math.ceil((E.roundTicks - ticks) * E.clockSeconds / E.roundTicks));
+export const clock = (ticks: number, setup?: FightSetup): string => {
+  const len = setup?.roundTicks ?? E.roundTicks; const left = Math.max(0, Math.ceil((len - ticks) * (setup?.clockSeconds ?? E.clockSeconds) / len));
   return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
 };
 /** A long name needs the room more than the glove does. */
@@ -84,8 +84,8 @@ export function fightScreen(app: App): void {
 
   const frame = (dt: number): void => {
     const s = live.s;
-    const sig = `${s.round}|${clock(s.clock)}`;
-    if (sig !== lastSync) { lastSync = sig; rnd.textContent = `${X.round} ${s.round}`; time.textContent = clock(s.clock); }
+    const sig = `${s.round}|${clock(s.clock, live.setup)}`;
+    if (sig !== lastSync) { lastSync = sig; rnd.textContent = `${X.round} ${s.round}`; time.textContent = clock(s.clock, live.setup); }
     if (shoutT > 0 && (shoutT -= dt) <= 0) shout.classList.remove('on');
     const c = s.coach;
     for (const [id, b] of btns) {

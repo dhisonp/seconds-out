@@ -84,26 +84,44 @@ function ball(put: (x: number, y: number, c: Col) => void, cx: number, cy: numbe
   }
 }
 
+type Overlay = { at?: number[]; front: string[]; back: string[] };
+/** Room round the head for hair that stands up or hangs down. */
+const PAD: [number, number] = [2, 3];
 const heads = new Map<string, { s: Px; cx: number; cy: number }>();
 function head(l: Look, view: 'front' | 'back', ang: number, flip: boolean, b: Body, mouth: boolean, eyes: boolean): { s: Px; cx: number; cy: number } {
   const step = Math.round(ang / M.headStep); const sw = [b.swellL, b.swellR, b.cut].map((v) => Math.round(Math.min(1, v) * 3));
-  const key = [l.skin, l.hair, l.hairColor, l.beard, view, step, flip, sw, mouth, eyes].join();
+  const key = [l.skin, l.hair, l.hairColor, l.beard, l.brows, l.nose, l.mark, l.guard, view, step, flip, sw, mouth, eyes].join();
   const old = heads.get(key); if (old) return old;
   const sk = ramp(l.skin); const H = art.head; const gear = l.hair === 'headgear';
-  const s = new Px(H.size[0], H.size[1]);
+  const [px, py] = PAD;
+  const s = new Px(H.size[0] + px * 2, H.size[1] + py);
   const eye = eyes ? INK : sk[1];
-  s.blit(sprite(H[view], { 0: sk[0], 1: sk[1], 2: sk[2], 3: sk[3], e: eye, w: eyes ? hex('#f3ead8') : sk[2], m: mouth ? hex('#3a0f18') : sk[0] }), 0, 0);
-  if (mouth && view === 'front') s.rect(10, 16, 5, 1, hex('#3a0f18')).rect(10, 15, 4, 1, hex('#f3ead8'));
-  const hr = ramp(gear ? 'brown' : hairRamp(l)); const hk = { 0: hr[0], 1: hr[1], 2: hr[2], 3: hr[3] };
-  if (l.beard) s.blit(sprite(art.beard[view], hk), 0, 0);
-  if (l.hair !== 'bald') s.blit(sprite((art.hair as Record<string, { front: string[]; back: string[] }>)[l.hair][view], hk), 0, 0);
+  s.blit(sprite(H[view], { 0: sk[0], 1: sk[1], 2: sk[2], 3: sk[3], e: eye, w: eyes ? hex('#f3ead8') : sk[2], m: mouth ? hex('#3a0f18') : sk[0] }), px, py);
+  const dot = (x: number, y: number, c: Col): void => { s.set(x + px, y + py, c); };
+  if (mouth && view === 'front') s.rect(10 + px, 16 + py, 5, 1, hex('#3a0f18')).rect(10 + px, 15 + py, 4, 1, hex('#f3ead8'));
+  const hr = ramp(gear ? l.guard ?? 'red' : hairRamp(l)); const hk = { 0: hr[0], 1: hr[1], 2: hr[2], 3: hr[3] };
+  if (view === 'front') {
+    // The small things that tell one face from another.
+    const bc = ramp(hairRamp(l))[0];
+    if (l.brows === 'thick') for (let x = 0; x < 18; x++) if (H.front[7][x] === '0') dot(x, 6, bc);
+    if (l.brows === 'arched') { dot(9, 6, bc); dot(10, 6, bc); dot(15, 6, bc); }
+    if (l.nose === 'broad') { dot(17, 11, sk[1]); dot(16, 11, sk[2]); }
+    if (l.nose === 'broken') { dot(17, 9, sk[2]); dot(17, 10, sk[1]); }
+    if (l.nose === 'small') { dot(17, 10, 0); dot(17, 8, 0); }
+    if (l.mark === 'scar') { dot(14, 6, sk[3]); dot(13, 7, sk[3]); dot(12, 8, sk[3]); }
+    if (l.mark === 'freckles') for (const [x, y] of [[10, 11], [12, 12], [9, 13], [15, 12]]) dot(x, y, sk[0]);
+  }
+  const beard = l.beard ? (art.beard as unknown as Record<string, Overlay>)[l.beard] : undefined;
+  if (beard) s.blit(sprite(beard[view], hk), px, py);
+  const hair = l.hair === 'bald' ? undefined : (art.hair as unknown as Record<string, Overlay>)[l.hair];
+  if (hair) s.blit(sprite(hair[view], hk), px + (hair.at?.[0] ?? 0), py + (hair.at?.[1] ?? 0));
   const br = ramp('bruise'); const bl = ramp('blood');
-  const paint = (list: number[][], n: number, c: Col): void => { list.slice(0, Math.ceil(list.length * n / 3)).forEach(([x, y]) => s.set(x, y, c)); };
+  const paint = (list: number[][], n: number, c: Col): void => { list.slice(0, Math.ceil(list.length * n / 3)).forEach(([x, y]) => dot(x, y, c)); };
   const near = flip ? sw[0] : sw[1]; const far = flip ? sw[1] : sw[0];
-  if (view === 'front') { paint(art.marks.swellFront, near, br[near > 2 ? 1 : 2]); paint(art.marks.swellFar, far, br[2]); if (near > 2) s.rect(8, 9, 3, 1, br[0]); paint(art.marks.cutFront, sw[2], bl[2]); }
+  if (view === 'front') { paint(art.marks.swellFront, near, br[near > 2 ? 1 : 2]); paint(art.marks.swellFar, far, br[2]); if (near > 2) s.rect(8 + px, 9 + py, 3, 1, br[0]); paint(art.marks.cutFront, sw[2], bl[2]); }
   else { paint(art.marks.swellBack, near, br[2]); paint(art.marks.cutBack, sw[2], bl[2]); }
   let f = s; if (flip) { f = new Px(s.w, s.h); f.blit(s, 0, 0, true); }
-  const cx = flip ? s.w - H.neck[0] : H.neck[0]; const cy = H.neck[1];
+  const cx = flip ? s.w - H.neck[0] - px : H.neck[0] + px; const cy = H.neck[1] + py;
   const out = step === 0 ? { s: f, cx, cy } : turn(f, step * M.headStep, cx, cy);
   heads.set(key, out); return out;
 }
@@ -120,7 +138,7 @@ export function drawMan(b: Body, l: Look, bd: Build, side: 0 | 1, jt?: Joints): 
   const P = (v: V): P2 => [ox + ((v[0] - b.at.x) * R[0] + (v[2] - b.at.z) * R[1]) * S, oy - v[1] * S + near(v) * S * M.ground];
   const dv = (v: V): V => [v[0] * R[0] + v[2] * R[1], v[1], v[0] * C[0] + v[2] * C[1]];   // direction in screen terms: right, up, towards us
   const sheet = new Sheet(W, Hh);
-  const skin = ramp(l.skin); const tr = ramp(l.trunks); const tm = ramp(l.trim); const gl = ramp(l.gloves); const boot = ramp(l.socks ? 'white' : 'black'); const lace = ramp(l.socks ? 'grey' : 'white');
+  const skin = ramp(l.skin); const tr = ramp(l.trunks); const tm = ramp(l.trim); const gl = ramp(l.gloves); const pale = l.boots === 'white'; const boot = ramp(l.boots || 'black'); const lace = ramp(pale ? 'grey' : 'white');
   const mus = bd.muscle; const wide = bd.w;
   const farLeg = near(J.hip[0]) < near(J.hip[1]) ? 0 : 1;
 
@@ -148,7 +166,7 @@ export function drawMan(b: Body, l: Look, bd: Build, side: 0 | 1, jt?: Joints): 
       const inside = (x: number, y: number): boolean => { let c = false; for (let n = 0, m2 = pts.length - 1; n < pts.length; m2 = n++) { const [xi, yi] = pts[n]; const [xj, yj] = pts[m2]; if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c; } return c; };
       for (let y = lo; y <= hi; y++) for (let x = xl; x <= xr; x++) if (inside(x + 0.5, y + 0.5)) {
         const bottom = !inside(x + 0.5, y + 1.5); const topp = !inside(x + 0.5, y - 0.5);
-        put(x, y, bottom ? lace[l.socks ? 1 : 2] : topp && !dark ? boot[3] : boot[Math.max(1, 2 - dark)]);
+        put(x, y, bottom ? lace[pale ? 1 : 2] : topp && !dark ? boot[3] : boot[Math.max(1, 2 - dark)]);
       }
     }, [[a[0], a[1], 5]]);
     void toe;
@@ -168,8 +186,10 @@ export function drawMan(b: Body, l: Look, bd: Build, side: 0 | 1, jt?: Joints): 
     sheet.part(tr[0], (put) => {
       limb(put, [h[0], h[1] - 4], e, [[0, 8.6, 8.6], [0.5, 9.4 * flare, 9.4 * flare], [1, 10.4 * flare, 10.4 * flare]], tr, dark, false, (t, s, q) => {
         const nx = (e[1] - h[1]) > 0 ? 1 : -1; const side2 = -s * nx * out;      // 1 on the outer seam
-        if (t > 0.9) return tm[Math.max(1, q)];
-        if (side2 > 0.34 && side2 < 0.8) return tm[Math.max(1, q)];
+        const cut = l.cut ?? 'stripe';
+        if (cut === 'band' && t > 0.74) return tm[Math.max(1, q)];
+        if (cut === 'split' && side2 > 0.05) return tm[Math.max(1, q)];
+        if (cut === 'stripe' && (t > 0.9 || (side2 > 0.34 && side2 < 0.8))) return tm[Math.max(1, q)];
         // Satin folds running down from the hip.
         const fold = Math.sin(s * 7 + t * 3.1 + i * 2);
         return fold > 0.86 && t > 0.25 ? tr[Math.max(1, q - 1)] : fold < -0.93 && q < 3 && !dark ? tr[3] : 0;
@@ -234,6 +254,9 @@ export function drawMan(b: Body, l: Look, bd: Build, side: 0 | 1, jt?: Joints): 
       const acr = (o[0] * nx - o[1] * ny) * S; const b2 = bow * Math.sin(Math.PI * t);
       return { p: [wp[0] + dx * t + nx * (acr + b2), wp[1] + dy * t + ny * (acr + b2)], z: o[2] };
     };
+    // An amateur boxes in a vest: straps over the shoulders, scooped at the neck, cut deeper at the back.
+    const vest = l.vest ? ramp(l.vest) : null; const piping = ramp(l.vestTrim ?? l.trim);
+    const worn = (t: number, ap: number): number => { if (!vest || t > 0.94) return 0; const neck = ap < 90 ? 0.68 : 0.76; if (t <= neck) return t > neck - 0.035 && (ap < 26 || ap > 154) ? 2 : 1; const lo = ap < 90 ? 24 : 116; const hi = ap < 90 ? 62 : 154; return ap >= lo && ap <= hi ? (ap < lo + 7 || ap > hi - 7 ? 2 : 1) : 0; };
     sheet.part(skin[0], (put) => {
       const m = 20;
       for (let y = Math.floor(Math.min(wp[1], n0[1]) - m); y <= Math.max(wp[1], n0[1]) + m; y++) for (let x = Math.floor(Math.min(wp[0], n0[0]) - m); x <= Math.max(wp[0], n0[0]) + m; x++) {
@@ -245,6 +268,8 @@ export function drawMan(b: Body, l: Look, bd: Build, side: 0 | 1, jt?: Joints): 
         let phi = (z1 > z2 ? f0 + q : f0 - q) * 180 / Math.PI; phi = ((phi + 540) % 360) - 180;
         const z = Math.sqrt(1 - s * s); const ap = Math.abs(phi);
         let v = s * nx * L3[0] - s * ny * L3[1] + z * L3[2];
+        const cloth = worn(t, ap);
+        if (cloth) { v += Math.sin(s * 6 + t * 9) > 0.9 ? -0.22 : 0; put(x, y, (cloth === 2 ? piping : vest!)[tone(v)]); continue; }
         if (ap < 80) { const low = 0.60 + 0.05 * ((ap - 36) / 40) ** 2; if (t > low && t < 0.86) v += 0.16; else if (t > low - 0.09 && t <= low) v -= 0.30; else if (t > 0.08 && t < low && ap < 34) v += 0.10; }
         else if (ap > 100) { if (t > 0.58 && t < 0.86 && ap < 168) v += 0.13; if (ap > 172) v -= 0.25; if (t < 0.5 && ap < 150) v -= 0.06; }
         put(x, y, skin[tone(v)]);
@@ -253,8 +278,8 @@ export function drawMan(b: Body, l: Look, bd: Build, side: 0 | 1, jt?: Joints): 
     const lay = (pts: [number, number][], c: Col): void => {
       let last: P2 | null = null;
       for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k <= 6; k++) {
-        const u = k / 6; const q = spot(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u);
-        if (q.z < 0.03) { last = null; continue; }
+        const u = k / 6; const phi = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * u; const t = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * u; const q = spot(phi, t);
+        if (q.z < 0.03 || worn(t, Math.abs(((phi + 540) % 360) - 180))) { last = null; continue; }
         if (last) sheet.px.line(last[0], last[1], q.p[0], q.p[1], c); last = q.p;
       }
     };
@@ -285,5 +310,5 @@ export function drawMan(b: Body, l: Look, bd: Build, side: 0 | 1, jt?: Joints): 
   return { s: sheet.px, ox, oy, glove: tips, head: P(J.head), feet: [P(b.feet[0].at), P(b.feet[1].at)] };
 }
 
-/** Just the head, facing right, for the menus. */
-export function headArt(l: Look): Px { const b = { swellL: 0, swellR: 0, cut: 0, tired: 0, mouth: 0, breathe: 0 } as unknown as Body; return head(l, 'front', 0, false, b, false, true).s; }
+/** Just the head, facing right, for the menus: always the same size, whatever's on it. */
+export function headArt(l: Look): Px { const b = { swellL: 0, swellR: 0, cut: 0, tired: 0, mouth: 0, breathe: 0 } as unknown as Body; const h = head(l, 'front', 0, false, b, false, true).s; const o = new Px(20, 22); return o.blit(h, 1 - PAD[0], 2 - PAD[1]); }

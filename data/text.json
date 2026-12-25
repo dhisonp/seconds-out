@@ -1,588 +1,722 @@
 {
-  "title": "Seconds Out",
-  "titleScreen": {
-    "line": "You run a boxing gym. You never throw a punch.",
-    "sub": "Find them, train them, match them right. Then be there on the night.",
-    "start": "Open a gym",
-    "quick": "Take over with Eddie Marsh",
-    "carry": "Carry on",
-    "carryNote": "{gym}, week {n}. The lights are still on.",
-    "sound": "Sound",
-    "on": "on",
-    "off": "off"
-  },
-  "builder": {
-    "head": "Your fighter",
-    "who": "Your first man",
-    "make": "How he's made",
-    "flaw": "His flaw",
-    "name": "Name",
-    "look": "Look",
-    "weight": "Weight",
-    "left": "to spend",
-    "surprise": "Surprise me",
-    "next": "Next",
-    "back": "Back",
-    "done": "Open the doors",
-    "short": {
-      "light": "Light",
-      "middle": "Middle",
-      "heavy": "Heavy"
-    },
-    "weights": {
-      "light": "More punches, fewer knockouts.",
-      "middle": "A bit of everything.",
-      "heavy": "One punch can end it. Either way."
-    },
-    "stats": {
-      "hands": "Hands",
-      "power": "Power",
-      "feet": "Feet",
-      "engine": "Engine",
-      "defense": "Defense",
-      "heart": "Heart"
-    },
-    "statNote": {
-      "hands": "speed",
-      "power": "weight behind it",
-      "feet": "getting there",
-      "engine": "lasting",
-      "defense": "not getting hit",
-      "heart": "getting up"
-    },
-    "flawNone": "No bad habits",
-    "flawNote": "A flaw buys two more points. The other corner will look for it.",
-    "flawBuy": "2 more points",
-    "chin": "Nobody knows about his chin until someone tests it.",
-    "gym": "Gym"
-  },
-  "tape": {
-    "head": "Tape",
-    "clip": "Reel",
-    "cam": "GYM CAM",
-    "mark": "Mark a habit",
-    "again": "Saw it again",
-    "notebook": "Notebook",
-    "camp": "Go to camp",
-    "sheet": "What did you see?",
-    "when": "When",
-    "what": "What he does",
-    "write": "Write it down",
-    "cancel": "Never mind",
-    "remove": "Cross out",
-    "sure": [
-      "Saw it on one tape. Might be nothing.",
-      "Two tapes. I like it.",
-      "Every tape. I'd bet the purse."
-    ],
-    "play": "Play",
-    "pause": "Pause",
-    "stepBack": "Back one frame",
-    "stepOn": "On one frame",
-    "scrub": "Scrub the clip",
-    "hint": "Watch him, not the punches. Pause when something looks wrong.",
-    "next": "Put on reel {n}",
-    "nextNote": "One evening",
-    "nextCost": "One evening and ${n}",
-    "seen": "Reel {n} of {of}",
-    "gym": "To the gym",
-    "noEvening": "No evenings left this week",
-    "hintGym": "Watch your own man. What does he keep doing?"
-  },
-  "fight": {
-    "round": "Round",
-    "towel": "Hold to throw in the towel",
-    "towelHold": "Keep holding",
-    "empty": "No call drilled",
-    "ready": "Seconds out",
-    "readyBtn": "Ring the bell",
-    "count": [
-      "One",
-      "Two",
-      "Three",
-      "Four",
-      "Five",
-      "Six",
-      "Seven",
-      "Eight",
-      "Nine",
-      "Ten"
-    ],
-    "down": "Down!",
-    "over": {
-      "TKO": "Stopped!",
-      "CUT": "Stopped!",
-      "TOWEL": "Towel’s in"
-    },
-    "sound": "Sound",
-    "intro": "Your man is on the right. Call it before it happens.",
-    "beat": "A shout takes a beat to reach him. Then he's ready for about a second."
-  },
-  "corner": {
-    "head": "One minute",
-    "left": [
-      "No time left for more",
-      "Time for one thing",
-      "Time for two things"
-    ],
-    "out": "Seconds out",
-    "treat": "Ice the swelling",
-    "treatCut": "Close the cut",
-    "breathe": "Slow his breathing",
-    "habit": "Tell him what you saw",
-    "plan": "Change the plan",
-    "toneHead": "How do you say it?",
-    "plans": {
-      "pressure": "Walk him down",
-      "box": "Box him",
-      "body": "Work the body"
-    },
-    "planNow": "now",
-    "tones": {
-      "calm": "Calm",
-      "honest": "Honest",
-      "hard": "Hard"
-    },
-    "lines": {
-      "calm": "Deep breath. You're all right.",
-      "honest": "You're giving this away.",
-      "hard": "Wake up! He's right there!"
-    },
-    "replace": "He can hold two calls. Drop which one?",
-    "done": "Done"
-  },
-  "result": {
-    "win": "Won",
-    "lose": "Lost",
-    "draw": "Draw",
-    "KO": "by knockout",
-    "TKO": "stopped by the referee",
-    "CUT": "stopped on cuts",
-    "DEC": "on points",
-    "DRAW": "on points",
-    "TOWEL": "You threw in the towel",
-    "round": "Round",
-    "judge": "Judge",
-    "total": "Total",
-    "tape": "Run the tape",
-    "noCards": "It never went to the cards.",
-    "purse": "Purse ${n}. The gym's third: ${c}.",
-    "forfeit": "${f} went to the scale.",
-    "up": "He's {place} now.",
-    "down": "He drops to {place}.",
-    "off": "He's off the ladder.",
-    "belt": "He's the champion.",
-    "lostBelt": "The belt's gone.",
-    "rest": "He'll need {n} weeks off.",
-    "rest1": "He'll need a week off."
-  },
-  "after": {
-    "head": "What was there",
-    "watch": "Watch",
-    "rematch": "Ask for the rematch",
-    "habitYes": "You had it written down.",
-    "habitHalf": "You saw the move but not what set it off.",
-    "habitNo": "You never wrote it down.",
-    "showed": "He showed it {n}.",
-    "showedNone": "He never showed it tonight.",
-    "went": "You went for it {c} and landed {l}.",
-    "wentMissed": "You went for it {c} and missed.",
-    "wentNone": "You never went for it.",
-    "bait": "Bait: {b}.",
-    "times": [
-      "none",
-      "once",
-      "twice"
-    ],
-    "timesN": "{n} times",
-    "wrong": "Not a habit. He did it {n} all night.",
-    "wrongNever": "Not a habit. He never did it tonight.",
-    "yours": "Your man",
-    "yoursShowed": "It showed {n}.",
-    "yoursNone": "It never showed tonight.",
-    "yoursPaid": "They made him pay {l}.",
-    "yoursSafe": "They never made him pay.",
-    "missed": "Missed",
-    "caught": "Caught",
-    "baited": "Bait",
-    "paid": "Paid for it",
-    "replay": "Fight tape",
-    "none": "Nothing to show.",
-    "gym": "To the gym",
-    "asked": "In three weeks."
-  },
-  "keys": {
-    "1": "1",
-    "towel": "hold T",
-    "space": "Space"
-  },
-  "gyms": [
-    "Harbor Gym",
-    "Canal Street",
-    "Fifth Ward",
-    "Dockside",
-    "Union Gym",
-    "Boiler Room",
-    "Iron Bridge",
-    "North End"
-  ],
-  "gym": {
-    "week": "Week {n}",
-    "evenings": "Evenings",
-    "end": "End the week",
-    "phone": "Phone",
-    "tapes": "Tapes",
-    "ladder": "Ladder",
-    "shop": "Shop",
-    "close": "Close",
-    "noFight": "No fight signed",
-    "inWeeks": "{name}, {n} weeks",
-    "thisWeek": "{name}, Friday",
-    "title": "(belt)",
-    "out": "Out {n} weeks",
-    "out1": "Out until next week",
-    "empty": "Empty locker",
-    "champ": "Champion",
-    "no": "No. {n}",
-    "unranked": "Unranked",
-    "pounds": "{n} lb",
-    "overBy": "+{n} lb", "assistant": "Walt:",
-    "work": "His week",
-    "works": {
-      "road": "Roadwork",
-      "bags": "Heavy bag",
-      "spar": "Sparring",
-      "slips": "Defense",
-      "rest": "Rest"
-    },
-    "workNote": {
-      "road": "Engine and feet. Takes weight off.",
-      "bags": "Power and hands. Hard on him.",
-      "spar": "Timing, hands and guard. Costs ${n}. He can get cut.",
-      "sparFree": "Timing, hands and guard. He can get cut.",
-      "slips": "Guard and feet.",
-      "rest": "He gets his legs back. The weight comes back too."
-    },
-    "looks": {
-      "out": "",
-      "dead": "Dead on his feet.",
-      "heavy": "Heavy legs.",
-      "fine": "Working well.",
-      "bouncing": "Bouncing.",
-      "rusty": "Rusty.",
-      "timing": "Timing's coming.",
-      "sharp": "Sharp.",
-      "razor": "Sharp as he gets.",
-      "quiet": "Not saying much."
-    },
-    "pads": "Pads",
-    "watch": "Watch",
-    "talk": "Talk",
-    "reel": "Tape",
-    "padsTip": "An evening on the pads. Teach him an answer, or put something right.",
-    "watchTip": "An evening watching him spar. You might see what he does wrong.",
-    "talkTip": "Take him for a meal. One evening and ${n}. A man who trusts you listens.",
-    "reelTip": "An evening with his next opponent's tape.",
-    "talked": [
-      "He talked about his brother for an hour. He feels better.",
-      "He had two puddings. Good night.",
-      "Mostly he listened. He'll be in early tomorrow.",
-      "He told you about the first time he got hit. You both laughed."
-    ],
-    "walt": {
-      "first": "Nobody's fought out of here in a year, boss. But the phone works, and there's {n} at the door asking for a locker.",
-      "kids": "There's {n} at the door asking for a locker, boss.",
-      "sign": "Phone's been ringing for {name}.",
-      "tape": "We've got tape on {b}, if you have an evening.",
-      "pads": "You've written something down about {b}. Get him on the pads.",
-      "tired": "{name}'s leaving it all in the gym. Rest him.",
-      "weight": "{name}'s {n} over. Nobody gets paid for being {n} over.",
-      "rusty": "{name} hasn't been hit in weeks. He needs rounds.",
-      "watch": "When did you last sit and watch {name}?",
-      "poor": "There's {n} dollars in the tin and rent on Friday.",
-      "broke": "Landlord's been by. Twice.",
-      "spent": "That's your evenings gone. Lock up when you leave.",
-      "friday": "{name} fights Friday. Keep him quiet this week.",
-      "idle": "Quiet week. I'll do the towels."
-    },
-    "numbers": ["a kid","two kids","three kids"], "look": "Have a look", "report": "Last week",
-    "ok": "Right",
-    "news": {
-      "rent": "Rent, wages and towels: ${n}.",
-      "landlord": "The landlord wants to know where his money is.",
-      "left": "{name} cleared out his locker. He'd had enough.",
-      "did_road": "{name} did his miles.",
-      "did_bags": "{name} hit the bag until the chain creaked.",
-      "did_spar": "{name} got his rounds in.",
-      "did_slips": "{name} worked on not being there.",
-      "did_rest": "{name} put his feet up.",
-      "back": "{name} is fit again.",
-      "strain": "{name} pulled something. He was worn out. {n} weeks.",
-      "strain1": "{name} pulled something. He was worn out. One week.",
-      "nick": "{name} got marked up in sparring.",
-      "won": "{name} beat {b} {how}. ${n} for the gym.",
-      "lost": "{name} lost to {b} {how}. ${n} for the gym.",
-      "drew": "{name} drew with {b}. ${n} for the gym.",
-      "upset": "{a} beat {b} and moves up to {place}.",
-      "held": "{a} held off {b}. He stays {place}.",
-      "upsetKo": "{a} knocked out {b} and moves up to {place}.",
-      "heldKo": "{a} knocked out {b}. He stays {place}."
-    }
-  },
-  "phone": {
-    "head": "Phone",
-    "none": "Nobody's ringing. Try next week.",
-    "for": "for {name}",
-    "weeks": "{n} weeks",
-    "rounds": "four rounds",
-    "purse": "Purse ${n}",
-    "third": "${n} to the gym",
-    "take": "Take it",
-    "more": "Ask for more",
-    "time": "Ask for time",
-    "no": "No",
-    "belt": "For the belt",
-    "rematch": "He'll give you another go.",
-    "said": {
-      "yes": "All right. {n}. Don't tell anyone.",
-      "no": "That's the number.",
-      "gone": "He hung up.",
-      "timeYes": "Fine. {n} weeks.",
-      "timeNo": "The hall's booked for that night."
-    },
-    "signed": "{name} fights {b} in {n} weeks."
-  },
-  "reels": {
-    "head": "Tapes",
-    "none": "No tapes in the cabinet. Sign a fight, or send for someone off the ladder.",
-    "seen": [
-      "Not watched",
-      "One reel watched",
-      "Two reels watched",
-      "All three watched"
-    ],
-    "open": "Put it on",
-    "again": "Watch",
-    "cost": "${n}",
-    "fights": "fights {name}, {n} weeks",
-    "fights1": "fights {name} this Friday"
-  },
-  "ladder": {
-    "head": "The ladder",
-    "champ": "C",
-    "others": "Looking for work",
-    "yours": "Yours",
-    "notes": "Your notes",
-    "noNotes": "Nothing written down.",
-    "truth": "What he really does",
-    "met": [
-      "",
-      "Fought him once",
-      "Fought him twice"
-    ],
-    "metN": "Fought him {n} times",
-    "send": "Watch his tape", "sendCost": "Tape, ${n}",
-    "age": "{n} years old"
-  },
-  "shop": {
-    "head": "Shop",
-    "have": "Got it",
-    "buy": "${n}",
-    "items": {
-      "bags": [
-        "New heavy bag",
-        "Bag work does him more good."
-      ],
-      "hats": [
-        "Headguards",
-        "Nobody gets cut in sparring."
-      ],
-      "scale": [
-        "Hot room and a true scale",
-        "Making weight takes less out of him."
-      ],
-      "cuts": [
-        "A proper cutman",
-        "Swelling and cuts come down more in the corner."
-      ],
-      "tapes": [
-        "A man with a camera",
-        "Any tape you want, for nothing."
-      ],
-      "sign": [
-        "New sign",
-        "More kids come up the stairs."
-      ]
-    }
-  },
-  "file": {
-    "age": "{n} years old",
-    "scale": "{n} lb. The limit is {m}.",
-    "scaleOver": "{n} lb. {o} over the limit.",
-    "scaleNone": "No limit at heavyweight.",
-    "faults": "What he does wrong",
-    "noFaults": "Nothing yet. Watch him spar.",
-    "knows": "What he knows",
-    "noKnows": "No answers drilled yet.",
-    "past": "Fights",
-    "noPast": "None yet.",
-    "levels": [
-      "never tried it",
-      "has the idea",
-      "sharp",
-      "second nature"
-    ],
-    "won": "Beat {b}",
-    "lost": "Lost to {b}",
-    "drew": "Drew with {b}",
-    "week": "wk {n}",
-    "think": "What you think of him",
-    "look": "You haven't had a proper look at him yet.",
-    "best": "Best thing about him: {x}.",
-    "worst": "What lets him down: {x}.",
-    "more": "There's plenty more in him.",
-    "some": "There's a bit more to come.",
-    "little": "This may be as good as he gets.",
-    "stats": {
-      "hands": "fast hands",
-      "power": "he can hit",
-      "feet": "good feet",
-      "engine": "he doesn't tire",
-      "defense": "hard to hit clean",
-      "heart": "heart"
-    },
-    "lacks": {
-      "hands": "slow hands",
-      "power": "he can't hurt anyone",
-      "feet": "flat feet",
-      "engine": "he blows up",
-      "defense": "he gets hit",
-      "heart": "he looks for a way out"
-    },
-    "trust": [
-      "One foot out of the door.",
-      "He's quiet with you.",
-      "He listens.",
-      "He'd run through a wall for you."
-    ],
-    "go": "Let him go",
-    "sure": "Sure?",
-    "close": "Close"
-  },
-  "pads": {
-    "head": "On the pads",
-    "for": "Next: {b}",
-    "none": "Nothing to work on yet. Watch some tape and write something down.",
-    "answers": "Answers for {b}",
-    "combos": "Combinations",
-    "faults": "Put him right",
-    "go": "Work on it",
-    "note": "One evening",
-    "done": [
-      "Again. Again. He's got the idea now.",
-      "Sharp. He's starting to look for it.",
-      "He threw it before you'd finished saying it.",
-      "He knows this one cold."
-    ],
-    "combo": "Up and down until it stuck. He has it.",
-    "clean": "An hour of the same thing. Time will tell.",
-    "known": "Knows it",
-    "back": "To the gym"
-  },
-  "spar": {
-    "head": "Sparring",
-    "sub": "with {b}",
-    "partner": "a hired man",
-    "again": "Another round",
-    "gym": "To the gym",
-    "cam": "RING, {n}"
-  },
-  "kids": {
-    "head": "At the door",
-    "take": "Sign him",
-    "none": "Nobody today",
-    "age": "{n}, {w}",
-    "rec": "{w} won, {l} lost",
-    "green": "Never had a bout",
-    "full": "No locker free",
-    "hint": "Watch each one go a round. You can sign one.",
-    "one": "Watch him go a round first."
-  },
-  "night": {
-    "head": "Fight night",
-    "vs": "v",
-    "rounds": "Four rounds",
-    "roundsBelt": "Four rounds for the belt",
-    "scaleOk": "On the scale: {n} lb. Inside the limit.",
-    "scaleHeavy": "On the scale: {n} lb.",
-    "scaleOver": "On the scale: {n} lb. {o} over.",
-    "sweat": "Sweat it off",
-    "sweatNote": "It comes out of his legs.",
-    "pay": "Pay the forfeit",
-    "payNote": "${n} off the purse.",
-    "payBelt": "${n} off the purse, and no belt if he wins.",
-    "take": "What do you send him in with?",
-    "takeNote": "Two at most.",
-    "takeNone": "Nothing written down and nothing drilled. He'll have to box.",
-    "corner": "Work the corner",
-    "radio": "Send Walt. Put the radio on",
-    "levels": [
-      "You'll have to tell him",
-      "He has the idea",
-      "He's sharp with it",
-      "He'll look for it himself"
-    ],
-    "combo": "He knows this one"
-  },
-  "radio": {
-    "head": "On the radio",
-    "open": [
-      "Good evening from {place}. {me} against {him}, four rounds.",
-      "Walt has the corner tonight. There's the bell."
-    ],
-    "round": "Round {n}.",
-    "mine": [
-      "{me} took that one. He got there first all round.",
-      "{me}'s round. {him} couldn't find him.",
-      "A good round for {me}, and {him} knows it."
-    ],
-    "his": [
-      "{him} took that one. {me} couldn't get started.",
-      "{him}'s round. He made {me} miss and made him pay.",
-      "{me} was second to everything in there."
-    ],
-    "even": [
-      "Nobody could pick that one.",
-      "Close round. The hall can't agree about it.",
-      "Both of them had their minute."
-    ],
-    "found": "{me} keeps landing when it matters. Somebody did their homework.",
-    "down": "{x} is down! He's up at {n}.",
-    "downOut": "{x} is down! He isn't getting up.",
-    "stopped": "The referee's seen enough. It's over in round {n}.",
-    "cut": "The doctor's looking at the cut. That's it. It's over.",
-    "swell": "{me}'s eye is closing.",
-    "swellHim": "{him}'s eye is closing.",
-    "cards": "It goes to the judges.",
-    "won": "The winner: {me}!",
-    "lost": "The winner: {him}.",
-    "drew": "They've called it a draw.",
-    "next": "Turn it off",
-    "skip": "Skip to the end"
-  },
-  "end": {
-    "belt": "Champion",
-    "beltLine": "{name} is the {w} champion of the world. He says it was all him. You know what it was.",
-    "beltSub": "Week {n}. {m} men trained, {f} fights, ${c} in the tin.",
-    "carry": "Carry on",
-    "again": "New gym",
-    "broke": "Shut",
-    "brokeLine": "The locks have been changed. Walt took the bell home so nobody else could have it.",
-    "brokeSub": "{n} weeks. {f} fights."
+ "title": "Seconds Out",
+ "titleScreen": {
+  "line": "You run a boxing gym. You never throw a punch.",
+  "sub": "Find them, train them, match them right. Then be there on the night.",
+  "start": "Open a gym",
+  "quick": "Quick start with Eddie Marsh",
+  "carry": "Carry on",
+  "carryNote": "{gym}, week {n}. The lights are still on.",
+  "sound": "Sound",
+  "on": "on",
+  "off": "off"
+ },
+ "builder": {
+  "head": "Your fighter",
+  "who": "Your first man",
+  "make": "How he's made",
+  "flaw": "His flaw",
+  "name": "Name",
+  "look": "Look",
+  "weight": "Weight",
+  "left": "to spend",
+  "surprise": "Surprise me",
+  "next": "Next",
+  "back": "Back",
+  "done": "Open the doors",
+  "short": {
+   "light": "Light",
+   "middle": "Middle",
+   "heavy": "Heavy"
   },
   "weights": {
-    "light": "lightweight",
-    "middle": "middleweight",
-    "heavy": "heavyweight"
+   "light": "More punches, fewer knockouts.",
+   "middle": "A bit of everything.",
+   "heavy": "One punch can end it. Either way."
+  },
+  "stats": {
+   "hands": "Hands",
+   "power": "Power",
+   "feet": "Feet",
+   "engine": "Engine",
+   "defense": "Defense",
+   "heart": "Heart"
+  },
+  "statNote": {
+   "hands": "speed",
+   "power": "weight behind it",
+   "feet": "getting there",
+   "engine": "lasting",
+   "defense": "not getting hit",
+   "heart": "getting up"
+  },
+  "flawNone": "No bad habits",
+  "flawNote": "A flaw buys two more points. The other corner will look for it.",
+  "flawBuy": "2 more points",
+  "chin": "Nobody knows about his chin until someone tests it.",
+  "gym": "Gym"
+ },
+ "tape": {
+  "head": "Tape",
+  "clip": "Reel",
+  "cam": "GYM CAM",
+  "mark": "Mark a habit",
+  "again": "Saw it again",
+  "notebook": "Notebook",
+  "camp": "Go to camp",
+  "sheet": "What did you see?",
+  "when": "When",
+  "what": "What he does",
+  "write": "Write it down",
+  "cancel": "Never mind",
+  "remove": "Cross out",
+  "sure": [
+   "Saw it on one tape. Might be nothing.",
+   "Two tapes. I like it.",
+   "Every tape. I'd bet the purse."
+  ],
+  "play": "Play",
+  "pause": "Pause",
+  "stepBack": "Back one frame",
+  "stepOn": "On one frame",
+  "scrub": "Scrub the clip",
+  "hint": "Watch him, not the punches. Pause when something looks wrong.",
+  "next": "Put on reel {n}",
+  "nextNote": "One evening",
+  "nextCost": "One evening and ${n}",
+  "seen": "Reel {n} of {of}",
+  "gym": "To the gym",
+  "noEvening": "No evenings left this week",
+  "hintGym": "Watch your own man. What does he keep doing?"
+ },
+ "fight": {
+  "round": "Round",
+  "towel": "Hold to throw in the towel",
+  "towelHold": "Keep holding",
+  "empty": "No call drilled",
+  "ready": "Seconds out",
+  "readyBtn": "Ring the bell",
+  "count": [
+   "One",
+   "Two",
+   "Three",
+   "Four",
+   "Five",
+   "Six",
+   "Seven",
+   "Eight",
+   "Nine",
+   "Ten"
+  ],
+  "down": "Down!",
+  "over": {
+   "TKO": "Stopped!",
+   "CUT": "Stopped!",
+   "TOWEL": "Towel’s in"
+  },
+  "sound": "Sound",
+  "intro": "Your man is on the right. Call it before it happens.",
+  "beat": "A shout takes a beat to reach him. Then he's ready for about a second."
+ },
+ "corner": {
+  "head": "One minute",
+  "left": [
+   "No time left for more",
+   "Time for one thing",
+   "Time for two things"
+  ],
+  "out": "Seconds out",
+  "treat": "Ice the swelling",
+  "treatCut": "Close the cut",
+  "breathe": "Slow his breathing",
+  "habit": "Tell him what you saw",
+  "plan": "Change the plan",
+  "toneHead": "How do you say it?",
+  "plans": {
+   "pressure": "Walk him down",
+   "box": "Box him",
+   "body": "Work the body"
+  },
+  "planNow": "now",
+  "tones": {
+   "calm": "Calm",
+   "honest": "Honest",
+   "hard": "Hard"
+  },
+  "lines": {
+   "calm": "Deep breath. You're all right.",
+   "honest": "You're giving this away.",
+   "hard": "Wake up! He's right there!"
+  },
+  "replace": "He can hold two calls. Drop which one?",
+  "done": "Done"
+ },
+ "result": {
+  "win": "Won",
+  "lose": "Lost",
+  "draw": "Draw",
+  "KO": "by knockout",
+  "TKO": "stopped by the referee",
+  "CUT": "stopped on cuts",
+  "DEC": "on points",
+  "DRAW": "on points",
+  "TOWEL": "You threw in the towel",
+  "round": "Round",
+  "judge": "Judge",
+  "total": "Total",
+  "tape": "Run the tape",
+  "noCards": "It never went to the cards.",
+  "up": "He's {place} now.",
+  "down": "He drops to {place}.",
+  "off": "He's off the ladder.",
+  "rest": "He'll need {n} weeks off.",
+  "rest1": "He'll need a week off.",
+  "members": "{n} new members.",
+  "member1": "One new member.",
+  "quit": "{n} members quit.",
+  "quit1": "A member quit.",
+  "champ": "He's City Champion.",
+  "lostChamp": "The city title's gone.",
+  "cupOn": "Through to the final. He goes again tonight.",
+  "cupWon": "He wins the {cup}!",
+  "cupOut": "He's out of the {cup}.",
+  "toFinal": "Go to the final"
+ },
+ "after": {
+  "head": "What was there",
+  "watch": "Watch",
+  "rematch": "Ask for the rematch",
+  "habitYes": "You had it written down.",
+  "habitHalf": "You saw the move but not what set it off.",
+  "habitNo": "You never wrote it down.",
+  "showed": "He showed it {n}.",
+  "showedNone": "He never showed it tonight.",
+  "went": "You went for it {c} and landed {l}.",
+  "wentMissed": "You went for it {c} and missed.",
+  "wentNone": "You never went for it.",
+  "bait": "Bait: {b}.",
+  "times": [
+   "none",
+   "once",
+   "twice"
+  ],
+  "timesN": "{n} times",
+  "wrong": "Not a habit. He did it {n} all night.",
+  "wrongNever": "Not a habit. He never did it tonight.",
+  "yours": "Your man",
+  "yoursShowed": "It showed {n}.",
+  "yoursNone": "It never showed tonight.",
+  "yoursPaid": "They made him pay {l}.",
+  "yoursSafe": "They never made him pay.",
+  "missed": "Missed",
+  "caught": "Caught",
+  "baited": "Bait",
+  "paid": "Paid for it",
+  "replay": "Fight tape",
+  "none": "Nothing to show.",
+  "gym": "To the gym",
+  "asked": "In three weeks."
+ },
+ "keys": {
+  "1": "1",
+  "towel": "hold T",
+  "space": "Space"
+ },
+ "gyms": [
+  "Harbor Gym",
+  "Canal Street",
+  "Fifth Ward",
+  "Dockside",
+  "Union Gym",
+  "Boiler Room",
+  "Iron Bridge",
+  "North End"
+ ],
+ "gym": {
+  "week": "Week {n}",
+  "evenings": "Evenings",
+  "end": "End the week",
+  "phone": "Phone",
+  "tapes": "Tapes",
+  "ladder": "Ladder",
+  "shop": "Shop",
+  "close": "Close",
+  "noFight": "No fight signed",
+  "inWeeks": "{name}, {n} weeks",
+  "thisWeek": "{name}, Friday",
+  "title": "(city title)",
+  "out": "Out {n} weeks",
+  "out1": "Out until next week",
+  "empty": "Empty locker",
+  "champ": "City champion",
+  "no": "No. {n}",
+  "unranked": "Unranked",
+  "pounds": "{n} lb",
+  "overBy": "+{n} lb",
+  "assistant": "Walt:",
+  "work": "His week",
+  "works": {
+   "road": "Roadwork",
+   "bags": "Heavy bag",
+   "spar": "Sparring",
+   "slips": "Defense",
+   "rest": "Rest"
+  },
+  "workNote": {
+   "road": "Engine and feet. Takes weight off.",
+   "bags": "Power and hands. Hard on him.",
+   "spar": "Timing, hands and guard. Costs ${n}. He can get cut.",
+   "sparFree": "Timing, hands and guard. He can get cut.",
+   "slips": "Guard and feet.",
+   "rest": "He gets his legs back. The weight comes back too."
+  },
+  "looks": {
+   "out": "",
+   "dead": "Dead on his feet.",
+   "heavy": "Heavy legs.",
+   "fine": "Working well.",
+   "bouncing": "Bouncing.",
+   "rusty": "Rusty.",
+   "timing": "Timing's coming.",
+   "sharp": "Sharp.",
+   "razor": "Sharp as he gets.",
+   "quiet": "Not saying much."
+  },
+  "pads": "Pads",
+  "watch": "Watch",
+  "talk": "Talk",
+  "reel": "Tape",
+  "padsTip": "An evening on the pads. Teach him an answer, or put something right.",
+  "watchTip": "An evening watching him spar. You might see what he does wrong.",
+  "talkTip": "Take him for a meal. One evening and ${n}. A man who trusts you listens.",
+  "reelTip": "An evening with his next opponent's tape.",
+  "talked": [
+   "He talked about his brother for an hour. He feels better.",
+   "He had two puddings. Good night.",
+   "Mostly he listened. He'll be in early tomorrow.",
+   "He told you about the first time he got hit. You both laughed."
+  ],
+  "walt": {
+   "kids": "There's {n} at the door asking for a locker, boss.",
+   "sign": "Phone's been ringing for {name}.",
+   "tape": "We've got tape on {b}, if you have an evening.",
+   "pads": "You've written something down about {b}. Get him on the pads.",
+   "tired": "{name}'s leaving it all in the gym. Rest him.",
+   "weight": "{name}'s {n} over. Miss the weight and there's no bout.",
+   "rusty": "{name} hasn't been hit in weeks. He needs rounds.",
+   "watch": "When did you last sit and watch {name}?",
+   "poor": "Friday will take the last of the tin, boss. A class would help.",
+   "broke": "Landlord's been by. Twice.",
+   "spent": "That's your evenings gone. Lock up when you leave.",
+   "friday": "{name} boxes Friday. Keep him quiet this week.",
+   "idle": "Quiet week. I'll do the towels.",
+   "cup": "You could put {name} in the {cup}.",
+   "jobs": "A class or some flyers would do the gym good."
+  },
+  "numbers": [
+   "a kid",
+   "two kids",
+   "three kids"
+  ],
+  "look": "Have a look",
+  "report": "Last week",
+  "ok": "Right",
+  "news": {
+   "landlord": "The landlord wants to know where his money is.",
+   "left": "{name} cleared out his locker. He'd had enough.",
+   "did_road": "{name} did his miles.",
+   "did_bags": "{name} hit the bag until the chain creaked.",
+   "did_spar": "{name} got his rounds in.",
+   "did_slips": "{name} worked on not being there.",
+   "did_rest": "{name} put his feet up.",
+   "back": "{name} is fit again.",
+   "strain": "{name} pulled something. He was worn out. {n} weeks.",
+   "strain1": "{name} pulled something. He was worn out. One week.",
+   "nick": "{name} got marked up in sparring.",
+   "lost": "{name} lost to {b} {how}.",
+   "drew": "{name} drew with {b}.",
+   "upset": "{a} beat {b} and moves up to {place}.",
+   "held": "{a} held off {b}. He stays {place}.",
+   "upsetKo": "{a} knocked out {b} and moves up to {place}.",
+   "heldKo": "{a} knocked out {b}. He stays {place}.",
+   "books": "Friday's books: {n}.",
+   "show": "Club night. ${n} in tickets.",
+   "won": "{name} beat {b} {how}.",
+   "joined": "{n} new members.",
+   "joined1": "A new member.",
+   "gone": "{n} members quit.",
+   "gone1": "A member quit.",
+   "scratch": "{name} missed the weight and you pulled him out against {b}. He took it badly.",
+   "goal": "Done: {what}. ${n} from the neighbourhood.",
+   "goalFree": "Done: {what}.",
+   "cup": "The {name} is in {n} weeks. Enter from the Gym menu.",
+   "word": "Word's got round about {name}. There are kids on the stairs.",
+   "cupWon": "{name} won the {b}!",
+   "cupOut": "{name} is out of the {b}."
+  },
+  "books": "Books",
+  "jobs": "Gym",
+  "eveningUse": "One evening each",
+  "goal": "Next",
+  "cupBtn": "Enter the {cup}",
+  "goals": {
+   "bout": "Sign a bout on the phone",
+   "note": "Watch tape and write down a habit",
+   "win": "Win a bout",
+   "three": "Win three with your first boxer",
+   "second": "Sign a second boxer",
+   "ranked": "Get a boxer into the top 8",
+   "cup": "Win a tournament",
+   "champ": "Win the city title"
+  },
+  "confirm": {
+   "head": "End the week?",
+   "evening": "You still have an evening to use.",
+   "evenings": "You still have {n} evenings to use.",
+   "sign": "{name} has no bout, and the phone is ringing.",
+   "short": "Friday leaves the tin ${n} short.",
+   "keep": "Not yet",
+   "end": "End the week"
   }
+ },
+ "phone": {
+  "head": "Phone",
+  "none": "Nobody's ringing. Try next week.",
+  "for": "for {name}",
+  "weeks": "{n} weeks",
+  "rounds": "three rounds",
+  "take": "Take it",
+  "time": "Ask for time",
+  "rematch": "He'll give you another go.",
+  "signed": "{name} fights {b} in {n} weeks.",
+  "belt": "For the city title",
+  "stake": "Beat him and you take No. {n}.",
+  "stakeChamp": "Beat him and you're City Champion.",
+  "stakeNone": "A bout to learn on.",
+  "said": {
+   "gone": "He hung up.",
+   "timeYes": "Fine. {n} weeks.",
+   "timeNo": "The hall's booked for that night."
+  },
+  "week1": "{place}, this Friday.",
+  "weeksAt": "{place}, in {n} weeks."
+ },
+ "reels": {
+  "head": "Tapes",
+  "none": "No tapes in the cabinet. Sign a fight, or send for someone off the ladder.",
+  "seen": [
+   "Not watched",
+   "One reel watched",
+   "Two reels watched",
+   "All three watched"
+  ],
+  "open": "Put it on",
+  "again": "Watch",
+  "cost": "${n}",
+  "fights": "fights {name}, {n} weeks",
+  "fights1": "fights {name} this Friday"
+ },
+ "ladder": {
+  "head": "The ladder",
+  "champ": "C",
+  "others": "Looking for work",
+  "yours": "Yours",
+  "notes": "Your notes",
+  "noNotes": "Nothing written down.",
+  "truth": "What he really does",
+  "met": [
+   "",
+   "Fought him once",
+   "Fought him twice"
+  ],
+  "metN": "Fought him {n} times",
+  "send": "Watch his tape",
+  "sendCost": "Tape, ${n}",
+  "age": "{n} years old"
+ },
+ "shop": {
+  "head": "Shop",
+  "have": "Got it",
+  "buy": "${n}",
+  "items": {
+   "bags": [
+    "New heavy bag",
+    "Bag work does him more good."
+   ],
+   "hats": [
+    "Headguards",
+    "Nobody gets cut in sparring."
+   ],
+   "scale": [
+    "Hot room and a true scale",
+    "Making weight takes less out of him."
+   ],
+   "cuts": [
+    "A proper cutman",
+    "Swelling and cuts come down more in the corner."
+   ],
+   "tapes": [
+    "A man with a camera",
+    "Any tape you want, for nothing."
+   ],
+   "sign": [
+    "New sign",
+    "3 members join, and more kids come up the stairs."
+   ],
+   "speed": [
+    "Speed bag",
+    "Bag days sharpen his hands too."
+   ],
+   "canvas": [
+    "New ring canvas",
+    "Sparring teaches more. 3 members join."
+   ],
+   "showers": [
+    "Hot showers",
+    "7 members join. Nobody misses the cold tap."
+   ]
+  }
+ },
+ "file": {
+  "age": "{n} years old",
+  "scale": "{n} lb. The limit is {m}.",
+  "scaleOver": "{n} lb. {o} over the limit.",
+  "scaleNone": "No limit at heavyweight.",
+  "faults": "What he does wrong",
+  "noFaults": "Nothing yet. Watch him spar.",
+  "knows": "What he knows",
+  "noKnows": "No answers drilled yet.",
+  "past": "Bouts",
+  "noPast": "None yet.",
+  "levels": [
+   "never tried it",
+   "has the idea",
+   "sharp",
+   "second nature"
+  ],
+  "won": "Beat {b}",
+  "lost": "Lost to {b}",
+  "drew": "Drew with {b}",
+  "week": "wk {n}",
+  "think": "What you think of him",
+  "look": "You haven't had a proper look at him yet.",
+  "best": "Best thing about him: {x}.",
+  "worst": "What lets him down: {x}.",
+  "more": "There's plenty more in him.",
+  "some": "There's a bit more to come.",
+  "little": "This may be as good as he gets.",
+  "stats": {
+   "hands": "fast hands",
+   "power": "he can hit",
+   "feet": "good feet",
+   "engine": "he doesn't tire",
+   "defense": "hard to hit clean",
+   "heart": "heart"
+  },
+  "lacks": {
+   "hands": "slow hands",
+   "power": "he can't hurt anyone",
+   "feet": "flat feet",
+   "engine": "he blows up",
+   "defense": "he gets hit",
+   "heart": "he looks for a way out"
+  },
+  "trust": [
+   "One foot out of the door.",
+   "He's quiet with you.",
+   "He listens.",
+   "He'd run through a wall for you."
+  ],
+  "go": "Let him go",
+  "sure": "Sure?",
+  "close": "Close"
+ },
+ "pads": {
+  "head": "On the pads",
+  "for": "Next: {b}",
+  "none": "Nothing to work on yet. Watch some tape and write something down.",
+  "answers": "Answers for {b}",
+  "combos": "Combinations",
+  "faults": "Put him right",
+  "go": "Work on it",
+  "note": "One evening",
+  "done": [
+   "Again. Again. He's got the idea now.",
+   "Sharp. He's starting to look for it.",
+   "He threw it before you'd finished saying it.",
+   "He knows this one cold."
+  ],
+  "combo": "Up and down until it stuck. He has it.",
+  "clean": "An hour of the same thing. Time will tell.",
+  "known": "Knows it",
+  "back": "To the gym",
+  "move": "Move him round",
+  "moveNote": "Hands and timing.",
+  "hold": "Hold the pads",
+  "walt": "Let Walt hold them",
+  "how": "Press each call as he throws it.",
+  "ready": "Ready",
+  "score": "{n}%",
+  "great": "Clean. He's buzzing.",
+  "ok": "Good work.",
+  "poor": "You dropped a few. He still learned it.",
+  "moved": "Three rounds, light on his feet.",
+  "keys": {
+   "slipL": "Slip left",
+   "slipR": "Slip right",
+   "p1": "1 Jab",
+   "p2": "2 Cross",
+   "p3": "3 Hook",
+   "p4": "4 Right hook",
+   "p5": "5 Uppercut",
+   "p6": "6 Right upper"
+  },
+  "done2": "Done"
+ },
+ "spar": {
+  "head": "Sparring",
+  "sub": "with {b}",
+  "partner": "a hired man",
+  "again": "Another round",
+  "gym": "To the gym",
+  "cam": "RING, {n}"
+ },
+ "kids": {
+  "head": "At the door",
+  "take": "Sign him",
+  "none": "Nobody today",
+  "age": "{n}, {w}",
+  "rec": "{w} won, {l} lost",
+  "green": "Never had a bout",
+  "full": "No locker free",
+  "hint": "Watch each one go a round. Sign whoever you like.",
+  "one": "Watch him go a round first."
+ },
+ "night": {
+  "head": "Fight night",
+  "vs": "v",
+  "rounds": "Three two-minute rounds",
+  "roundsBelt": "Three rounds for the city title",
+  "scaleOk": "On the scale: {n} lb. Inside the limit.",
+  "scaleHeavy": "On the scale: {n} lb.",
+  "scaleOver": "On the scale: {n} lb. {o} over.",
+  "sweat": "Sweat it off",
+  "sweatNote": "It comes out of his legs.",
+  "take": "What do you send him in with?",
+  "takeNote": "Two at most.",
+  "takeNone": "Nothing written down and nothing drilled. He'll have to box.",
+  "corner": "Work the corner",
+  "radio": "Send Walt. Put the radio on",
+  "levels": [
+   "You'll have to tell him",
+   "He has the idea",
+   "He's sharp with it",
+   "He'll look for it himself"
+  ],
+  "combo": "He knows this one",
+  "roundsCup": "{cup}: semi-final",
+  "roundsFinal": "{cup}: the final",
+  "scratch": "Pull him out",
+  "scratchNote": "No bout. He'll take it badly.",
+  "skip": "Just tell me how it went"
+ },
+ "radio": {
+  "head": "On the radio",
+  "open": [
+   "Good evening from {place}. {me} against {him}, three rounds.",
+   "Walt has the corner tonight. There's the bell."
+  ],
+  "round": "Round {n}.",
+  "mine": [
+   "{me} took that one. He got there first all round.",
+   "{me}'s round. {him} couldn't find him.",
+   "A good round for {me}, and {him} knows it."
+  ],
+  "his": [
+   "{him} took that one. {me} couldn't get started.",
+   "{him}'s round. He made {me} miss and made him pay.",
+   "{me} was second to everything in there."
+  ],
+  "even": [
+   "Nobody could pick that one.",
+   "Close round. The hall can't agree about it.",
+   "Both of them had their minute."
+  ],
+  "found": "{me} keeps landing when it matters. Somebody did their homework.",
+  "down": "{x} is down! He's up at {n}.",
+  "downOut": "{x} is down! He isn't getting up.",
+  "stopped": "The referee's seen enough. It's over in round {n}.",
+  "cut": "The doctor's looking at the cut. That's it. It's over.",
+  "swell": "{me}'s eye is closing.",
+  "swellHim": "{him}'s eye is closing.",
+  "cards": "It goes to the judges.",
+  "won": "The winner: {me}!",
+  "lost": "The winner: {him}.",
+  "drew": "They've called it a draw.",
+  "next": "Turn it off",
+  "skip": "Skip to the end"
+ },
+ "end": {
+  "belt": "City Champion",
+  "beltLine": "{name} is the {w} champion of the city. There's talk of turning pro. That's a talk for another day.",
+  "beltSub": "Week {n}. {m} boxers, {f} bouts, {k} members on the books.",
+  "carry": "Carry on",
+  "again": "New gym",
+  "broke": "Shut",
+  "brokeLine": "The locks have been changed. Walt took the bell home so nobody else could have it.",
+  "brokeSub": "{n} weeks. {f} fights."
+ },
+ "weights": {
+  "light": "lightweight",
+  "middle": "middleweight",
+  "heavy": "heavyweight"
+ },
+ "books": {
+  "head": "The books",
+  "next": "This Friday",
+  "last": "Last Friday",
+  "tin": "In the tin",
+  "net": "Change",
+  "members": "{n} members",
+  "lines": {
+   "dues": "Dues, {m} members at ${d}",
+   "rent": "Rent",
+   "kit": "Kit and towels",
+   "partner": "Hired sparring partner",
+   "van": "Van and medical card",
+   "tickets": "Club night tickets"
+  },
+  "note": "Members pay the bills. Winning brings more of them in.",
+  "rule": "Three Fridays running with an empty tin and the doors shut."
+ },
+ "jobs": {
+  "head": "Around the gym",
+  "evening": "One evening",
+  "class": "Run a class",
+  "classNote": "Anyone who pays. ${a} to ${b}.",
+  "flyers": "Put up flyers",
+  "flyersNote": "${n}. Brings in {a} to {b} members.",
+  "show": "Put on a club night",
+  "showNote": "${n} for chairs. About ${t} in tickets on Friday.",
+  "showWait": "Again in {n} weeks.",
+  "done": "Done this week.",
+  "booked": "Booked for Friday.",
+  "cups": "Tournament",
+  "cupIn": "{cup} in {n} weeks. Semi-final and final in one night.",
+  "cupNow": "{cup} this Friday. Semi-final and final in one night.",
+  "enter": "Enter {name}",
+  "fee": "${n}",
+  "cupBooked": "{name} has a bout booked.",
+  "cupHurt": "{name} isn't fit.",
+  "cupLater": "Entries open {n} weeks before.",
+  "cupIn2": "{name} is entered.",
+  "won": "Cups on the shelf: {n}",
+  "shop": "Buy for the gym",
+  "nextClass": "You've run a class this week.",
+  "tabWeek": "This week",
+  "tabShop": "Shop",
+  "none": "No evenings left this week.",
+  "left": "{n} evenings left.",
+  "left1": "One evening left."
+ }
 }

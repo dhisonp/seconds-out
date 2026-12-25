@@ -1,15 +1,15 @@
 // The windows that open over the gym: the phone, the tape cabinet, the ladder, the shop, a man's file.
 import type { App } from '../app/app.ts';
 import { C, GEAR } from '../career/data.ts';
-import { file, man, place, ranked, reelCost } from '../career/week.ts';
+import { canEnter, file, man, nextCup, place, ranked, reelCost, showReady, showTake, weekBooks } from '../career/week.ts';
 import { STATS, WEIGHTS } from '../career/people.ts';
-import type { Note, Offer } from '../career/types.ts';
+import type { Line, Note, Offer } from '../career/types.ts';
 import { CAMP, HABITS } from '../sim/config.ts';
 import type { Behavior, Stat, WeightId } from '../sim/types.ts';
 import T from '../../data/text.json' with { type: 'json' };
 import { chip, face } from '../view/badge.ts';
 import { fill, fmt, h } from './dom.ts';
-import { last, own, rank, record } from './gym.ts';
+import { last, own, rank, record, signed } from './gym.ts';
 import { sentence } from './sheet.ts';
 import { tapeScreen } from './tape.ts';
 
@@ -34,12 +34,11 @@ export function phoneWindow(app: App, done: () => void): void {
     fill(body, c.offers.length ? c.offers.map(offer) : h('p', {}, said._ ?? X.none)); done();
   };
   const offer = (o: Offer): HTMLElement => {
-    const r = c.rivals[o.rival]; const m = man(c, o.man); const at = place(c, r.id, r.weight);
+    const r = c.rivals[o.rival]; const m = man(c, o.man); const at = place(c, r.id, r.weight); const up = at < place(c, m.id, m.weight);
     return h('section', { class: 'offer', style: own(r.look.trunks), 'data-offer': o.id }, h('div', { class: 'who' }, chip(face(r.look)), h('div', {}, h('b', {}, r.name), h('small', {}, `${record(r.rec)}  ${rank(at)}`), h('small', { class: 'for' }, fmt(X.for, { name: m.name })))),
-      h('p', { class: 'deal' }, h('b', {}, o.title ? `${X.belt}. ` : ''), `${fmt(X.weeks, { n: o.weeks })}. ${o.place}.`, h('br'), h('b', {}, fmt(X.purse, { n: o.purse })), `, ${fmt(X.third, { n: Math.trunc(o.purse / C.share) })}`),
+      h('p', { class: 'deal' }, o.title ? h('b', {}, `${X.belt}. `) : null, fmt(o.weeks === 1 ? X.week1 : X.weeksAt, { n: o.weeks, place: o.place }), h('br'), h('b', {}, at === 0 ? X.stakeChamp : up && ranked(at) ? fmt(X.stake, { n: at }) : X.stakeNone)),
       said[o.id] || o.rematch ? h('p', { class: 'reply' }, `“${said[o.id] ?? X.rematch}”`) : null,
       h('div', { class: 'acts4' }, h('button', { class: 'go', 'data-act': 'accept', onclick: () => { app.do({ k: 'accept', offer: o.id }); app.sound.play('glove'); said = { _: fmt(X.signed, { name: last(m.name), b: r.name, n: o.weeks }) }; draw(); } }, X.take),
-        h('button', { class: 'plain', 'data-act': 'more', disabled: o.asked, onclick: () => { const v = app.do({ k: 'more', offer: o.id }) as 'yes' | 'no' | 'gone'; if (v === 'gone') said._ = X.said.gone; said[o.id] = fmt(X.said[v], { n: `$${o.purse}` }); draw(); if (v === 'gone') body.prepend(h('p', { class: 'reply' }, X.said.gone)); } }, X.more),
         h('button', { class: 'plain', 'data-act': 'time', disabled: o.timed, onclick: () => { const v = app.do({ k: 'time', offer: o.id }); said[o.id] = fmt(v ? X.said.timeYes : X.said.timeNo, { n: o.weeks }); draw(); } }, X.time), reelBtn(app, r.id)));
   };
   modal(app, X.head, [body]); draw();
@@ -66,10 +65,37 @@ export function ladderWindow(app: App, done: () => void): void {
   modal(app, X.head, [h('div', { class: 'split' }, h('div', {}, tabs, list), side)]); draw();
 }
 
-export function shopWindow(app: App, done: () => void): void {
-  const X = T.shop; const c = app.career!; const list = h('div', { class: 'shop' });
-  const draw = (): void => { fill(list, GEAR.map((g) => { const [name, what] = X.items[g]; const own2 = c.gear.includes(g); return h('button', { class: `opt${own2 ? ' got' : ''}`, 'data-buy': g, disabled: own2 || c.money < C.gear[g].cost, onclick: () => { if (app.do({ k: 'buy', gear: g })) { app.sound.play('glove'); draw(); done(); } } }, h('b', {}, name, h('em', {}, own2 ? X.have : fmt(X.buy, { n: C.gear[g].cost }))), h('span', {}, what)); })); };
-  modal(app, X.head, [list]); draw();
+/** Evenings spent on the gym itself, the tournament, and things to buy. */
+export function jobsWindow(app: App, done: () => void): void {
+  const X = T.jobs; const c = app.career!; const body = h('div', { class: 'jobs' });
+  const job = (id: 'class' | 'flyers' | 'show', name: string, note: string, off: string, cost: number): HTMLElement => {
+    const can = !off && c.evenings > 0 && c.money >= cost;
+    return h('button', { class: 'opt', id: `job-${id}`, disabled: !can, onclick: () => { const v = app.do({ k: id }) as number | boolean; if (v !== false && v !== 0) { app.sound.play('glove'); draw(); done(); } } }, h('b', {}, name, h('em', {}, off || X.evening)), h('span', {}, note));
+  };
+  const cup = (): HTMLElement[] => {
+    const k = nextCup(c); const away = k.week - c.week;
+    return [h('p', {}, fmt(away ? X.cupIn : X.cupNow, { cup: k.name, n: away })), ...c.men.map((m) => m.bout?.cup ? h('p', { class: 'reply' }, fmt(X.cupIn2, { name: m.name })) : canEnter(c, m) ? h('button', { class: 'opt', 'data-cup': m.id, onclick: () => { if (app.do({ k: 'cup', man: m.id })) { app.sound.play('glove'); draw(); done(); } } }, h('b', {}, fmt(X.enter, { name: m.name }), h('em', {}, fmt(X.fee, { n: C.cup.fee })))) : h('p', { class: 'aside' }, m.bout ? fmt(X.cupBooked, { name: m.name }) : m.out ? fmt(X.cupHurt, { name: m.name }) : fmt(X.cupLater, { n: C.cup.notice })))];
+  };
+  let tab: 'week' | 'shop' = 'week'; const tabs = h('div', { class: 'seg', role: 'tablist' });
+  const draw = (): void => {
+    const S = T.shop; const wait = C.show.every - (c.week - c.used.show);
+    fill(tabs, (['week', 'shop'] as const).map((k) => h('button', { role: 'tab', 'aria-checked': String(k === tab), 'aria-selected': String(k === tab), 'data-tab': k, onclick: () => { tab = k; draw(); } }, k === 'week' ? X.tabWeek : X.tabShop)));
+    if (tab === 'shop') fill(body, h('div', { class: 'shop' }, GEAR.map((g) => { const [name, what] = S.items[g]; const got = c.gear.includes(g); return h('button', { class: `opt${got ? ' got' : ''}`, 'data-buy': g, disabled: got || c.money < C.gear[g].cost, onclick: () => { if (app.do({ k: 'buy', gear: g })) { app.sound.play('glove'); draw(); done(); } } }, h('b', {}, name, h('em', {}, got ? S.have : fmt(S.buy, { n: C.gear[g].cost }))), h('span', {}, what)); })));
+    else fill(body, h('div', { class: 'split even' }, h('div', { class: 'info' },
+      h('p', { class: 'lab' }, c.evenings === 1 ? X.left1 : c.evenings ? fmt(X.left, { n: c.evenings }) : X.none),
+      job('class', X.class, fmt(X.classNote, { a: C.class.pay[0], b: C.class.pay[1] }), c.used.class === c.week ? X.done : '', 0),
+      job('flyers', X.flyers, fmt(X.flyersNote, { n: C.flyers.cost, a: C.flyers.members[0], b: C.flyers.members[1] }), c.used.flyers === c.week ? X.done : '', C.flyers.cost),
+      job('show', X.show, fmt(X.showNote, { n: C.show.cost, t: showTake(c) }), c.used.show === c.week ? X.booked : showReady(c) ? '' : fmt(X.showWait, { n: wait }), C.show.cost)),
+    h('div', { class: 'info' }, h('p', { class: 'lab' }, X.cups), cup(), c.cups.length ? h('p', { class: 'aside' }, fmt(X.won, { n: c.cups.length })) : null)));
+  };
+  modal(app, `${X.head}. ${fmt(T.books.members, { n: c.members })}`, [tabs, body]); draw();
+}
+
+/** Where the money comes from and where it goes. */
+export function booksWindow(app: App): void {
+  const X = T.books; const c = app.career!; const L = X.lines as Record<string, string>;
+  const table = (lines: Line[]): HTMLElement => h('table', { class: 'books' }, h('tbody', {}, lines.map((l) => h('tr', {}, h('th', {}, fmt(L[l.k], { m: c.members, d: C.dues })), h('td', { class: l.n < 0 ? 'down' : '' }, signed(l.n)))), h('tr', { class: 'net' }, h('th', {}, X.net), h('td', {}, signed(lines.reduce((a, l) => a + l.n, 0))))));
+  modal(app, X.head, [h('p', { class: 'lead' }, `${X.tin}: $${c.money}. ${fmt(X.members, { n: c.members })}.`), h('div', { class: c.books.length ? 'split even' : '' }, h('div', { class: 'info' }, h('p', { class: 'lab' }, X.next), table(weekBooks(c))), c.books.length ? h('div', { class: 'info' }, h('p', { class: 'lab' }, X.last), table(c.books)) : null), h('p', {}, X.note), h('p', { class: 'aside' }, X.rule)]);
 }
 
 export function fileWindow(app: App, id: string, done: () => void): void {
@@ -84,5 +110,5 @@ export function fileWindow(app: App, id: string, done: () => void): void {
     h('p', { class: 'lab' }, X.think), think.length ? think.map((t) => h('p', {}, t)) : h('p', { class: 'aside' }, X.look), h('p', {}, X.trust[m.trust < 330 ? 0 : m.trust < 540 ? 1 : m.trust < 800 ? 2 : 3])),
   h('div', { class: 'info' }, h('p', { class: 'lab' }, X.faults), m.notes.length ? pen(m.notes) : h('p', { class: 'aside' }, X.noFaults), h('p', { class: 'lab' }, X.knows),
     known.length || m.combos.length ? h('ul', { class: 'known' }, known.map(([b, l]) => h('li', {}, h('b', {}, HABITS.behaviors[b].call), ` ${X.levels[l]}`)), m.combos.map((k) => h('li', {}, h('b', {}, CAMP.combos.find((q) => q.id === k)!.text)))) : h('p', { class: 'aside' }, X.noKnows),
-    h('p', { class: 'lab' }, X.past), m.past.length ? h('ul', { class: 'known' }, m.past.slice(0, 4).map((p) => h('li', {}, fmt(p.won > 0 ? X.won : p.won < 0 ? X.lost : X.drew, { b: last(p.name) }), `, ${(T.result as unknown as Record<string, string>)[p.method]}`))) : h('p', { class: 'aside' }, X.noPast), c.men.length > 1 && !m.bout ? go : null))]);
+    h('p', { class: 'lab' }, X.past), m.past.length ? h('ul', { class: 'known' }, m.past.slice(0, 4).map((p) => h('li', {}, fmt(p.won > 0 ? X.won : p.won < 0 ? X.lost : X.drew, { b: last(p.name) }), `, ${(T.result as unknown as Record<string, string>)[p.method]}`))) : h('p', { class: 'aside' }, X.noPast), c.men.length > 1 && !m.bout && id !== c.first ? go : null))]);
 }
