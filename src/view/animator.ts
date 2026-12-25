@@ -26,7 +26,12 @@ export interface Cam { x: number; v: number; g: number; d: number }
 export interface Mark { f: 0 | 1; k: 0 | 1 | 2; body: boolean; age: number }
 /** `key` frames are never skipped when the drawing is held for a few ticks. */
 export interface Frame { f: [Body, Body]; cam: Cam; marks: Mark[]; key: boolean; last?: [Body, Body] }
-interface Anim { pose: PoseVec; at: Placement; feet: [FootState, FootState]; aim: [V | null, V | null]; phase: number; breath: number; joints: Joints | null }
+/** A loose spring: knocked, it swings back past where it was and settles. */
+interface Spring { q: number; v: number; dir: number }
+type Kick = 'head' | 'body' | 'guard' | 'floor';
+const KICK = poses.kick; const LIFE = poses.life;
+interface Anim { pose: PoseVec; shown: PoseVec; at: Placement; feet: [FootState, FootState]; aim: [V | null, V | null]; phase: number; breath: number; joints: Joints | null; kick: Record<Kick, Spring>; idle: number }
+const still = (): Record<Kick, Spring> => ({ head: { q: 0, v: 0, dir: 0 }, body: { q: 0, v: 0, dir: 0 }, guard: { q: 0, v: 0, dir: 0 }, floor: { q: 0, v: 0, dir: 0 } });
 
 export type Special = 'sit' | 'stand' | 'win' | 'winOne' | 'winKnee' | 'skip' | null;
 
@@ -48,7 +53,7 @@ export class Animator {
   constructor(builds: [Build, Build]) {
     this.builds = builds;
     const mk = (): Anim => ({
-      pose: { ...G }, at: { x: 0, z: 0, face: 0 }, aim: [null, null], phase: 0, breath: 0, joints: null,
+      pose: { ...G }, shown: { ...G }, at: { x: 0, z: 0, face: 0 }, aim: [null, null], phase: 0, breath: 0, joints: null, kick: still(), idle: 0,
       feet: [0, 1].map(() => ({ x: 0, z: 0, turn: 0, heel: 0, lift: 0, sw: -1, fx: 0, fz: 0, ft: 0 })) as [FootState, FootState],
     });
     this.a = [mk(), mk()];
@@ -59,6 +64,7 @@ export class Animator {
   snap(s: Fight): void {
     this.cam = null; this.th = null; this.marks = [];
     for (let n = 0; n < 40; n++) this.tick(s, n === 0);
+    for (const an of this.a) an.kick = still();
   }
 
   tick(s: Fight, hard = false): void {
@@ -67,7 +73,12 @@ export class Animator {
     this.marks = this.marks.filter((m) => ++m.age < 14);
     for (const i of [0, 1] as const) for (const a of s.f[i].arms) if (a && a.t === a.hit && a.res > 0) {
       this.key = true;
-      if (a.res < 3) { const o = s.f[1 - i as 0 | 1]; this.marks.push({ f: (1 - i) as 0 | 1, k: a.res === 2 ? 0 : o.act === 'stun' || o.hitForce >= look.stage.cleanForce ? 2 : 1, body: a.body, age: 0 }); }
+      if (a.res < 3) {
+        const o = s.f[1 - i as 0 | 1]; const k = a.res === 2 ? 0 : o.act === 'stun' || o.hitForce >= look.stage.cleanForce ? 2 : 1;
+        this.marks.push({ f: (1 - i) as 0 | 1, k, body: a.body, age: 0 });
+        const an = this.a[1 - i as 0 | 1]; const s2 = an.kick[k === 0 ? 'guard' : a.body ? 'body' : 'head'];
+        s2.v += KICK.power[k === 0 ? 'block' : k === 2 ? 'clean' : 'land']; s2.dir = a.p === 3 || a.p === 4 ? o.hitDir : 0;
+      }
     }
     const o = s.f[1]; const m = s.f[0];
     const th = Math.atan2(m.z - o.z, m.x - o.x); const ux = Math.cos(th); const uz = Math.sin(th);
@@ -104,6 +115,7 @@ export class Animator {
     ap(A.tired, tired * 0.95);
     if (special) ap(A[special], 1);
     else this.act(f, p, ap, tired);
+    if (f.act === 'down' && f.t === 24) an.kick.floor.v += 0.45;
     // Walking to the neutral corner, hands down.
     if (!special && s.phase === 'count' && f.act === 'guard' && (o.act === 'down' || o.act === 'up')) ap(A.stand, smooth(f.t / 20) * 0.75);
 
@@ -119,7 +131,8 @@ export class Animator {
     // Bounce, weight shift and breathing. Nobody stands still.
     const B = poses.bounce;
     const live = f.act === 'guard' || f.act === 'slip' ? 1 : f.act === 'set' || f.act === 'punch' ? 0.45 : f.act === 'down' || f.act === 'out' ? 0 : 0.2;
-    const k = special === 'sit' ? 0 : special === 'skip' ? 2.6 : special ? 0.15 : live;
+    const cheer = special === 'win' || special === 'winOne' || special === 'winKnee';
+    const k = special === 'sit' ? 0 : special === 'skip' ? 2.6 : special === 'winKnee' ? 0.5 : cheer ? LIFE.cheer : special ? 0.15 : live;
     an.phase += 1 / (B.ticks * (1 + tired * 0.5));
     an.breath += 1 / lerp(B.breatheTicks, B.tiredBreatheTicks, tired);
     const ph = an.phase * Math.PI * 2;
@@ -130,6 +143,13 @@ export class Animator {
     p.rx += Math.sin(ph / 2 + 2.2) * 0.008 * k; p.ry += Math.sin(ph + 1) * 0.007 * k;
     const ba = lerp(B.breathe, B.tiredBreathe, tired) * (special === 'sit' ? 1.5 : 1);
     p.lu += br * ba; p.ru += br * ba; p.cl += br * ba * 95;
+    // Up on the toes while the legs are still there; the head never stays on one line.
+    const fresh = k * (1 - tired);
+    if (!cheer && special !== 'skip') { p.frh += Math.abs(Math.sin(ph / 2)) * LIFE.toes * fresh; p.flh += Math.abs(Math.sin(ph / 2 + 1.2)) * LIFE.toes * 0.5 * fresh; p.hz += Math.sin(ph / 3.1) * LIFE.sway * k; p.ht += Math.sin(ph / 4.3) * LIFE.turn * k; }
+    // A paw with the lead hand, finding the distance.
+    const beat = (++an.idle + i * 61) % LIFE.pawEvery;
+    if (!special && f.act === 'guard' && !f.arms[0] && !f.arms[1] && !f.flaw && beat < LIFE.pawTicks) p.lx += Math.sin(Math.PI * beat / LIFE.pawTicks) * LIFE.paw * (1 - tired);
+    if (cheer) { const up = Math.sin(ph) * LIFE.pump; p.ry += up; if (special !== 'winOne') p.ly += up; }
 
     for (const key of KEYS) {
       const sm = hard ? 1 : FAST.has(key) ? poses.smooth.fast : poses.smooth.body;
@@ -142,8 +162,15 @@ export class Animator {
       if (arm && op.joints) an.aim[n as 0 | 1] = this.target(arm, o, op, an.at);
       else if (an.pose[n ? 'aR' : 'aL'] < 0.02) an.aim[n as 0 | 1] = null;
     }
+    // What a glove did to him, on top of whatever he meant to be doing.
+    an.shown = { ...an.pose };
+    for (const name of ['head', 'body', 'guard', 'floor'] as const) {
+      const sp = an.kick[name]; sp.v += -KICK.stiff * sp.q - KICK.damp * sp.v; sp.q += sp.v;
+      const over = KICK[name] as Over; for (const key in over) an.shown[key] += over[key] * sp.q;
+      if (name === 'head' && sp.dir) { const side = KICK.side as Over; for (const key in side) an.shown[key] += side[key] * sp.q * sp.dir; }
+    }
     this.feet(an, hard);
-    an.joints = solve(an.pose, an.at, this.footOut(an), this.builds[i as 0 | 1], an.aim);
+    an.joints = solve(an.shown, an.at, this.footOut(an), this.builds[i as 0 | 1], an.aim);
   }
 
   private act(f: Fighter, p: PoseVec, ap: (o: Over, w: number) => void, tired: number): void {
@@ -286,7 +313,7 @@ export class Animator {
       const tired = clamp01((1000 - f.stam) / 1000 * 1.15 - 0.1);
       const down = f.act === 'down' || f.act === 'out';
       return {
-        pose: { ...an.pose }, at: { ...an.at }, feet: this.footOut(an), aim: [an.aim[0], an.aim[1]],
+        pose: { ...an.shown }, at: { ...an.at }, feet: this.footOut(an), aim: [an.aim[0], an.aim[1]],
         swellL: f.swellL / 100, swellR: f.swellR / 100, cut: f.cut / 100, tired,
         mouth: clamp01((tired - 0.35) * 2.2) + (f.act === 'breathe' || f.act === 'stun' || down ? 1 : 0),
         breathe: Math.sin(an.breath * Math.PI * 2) * lerp(0.15, 1, tired),

@@ -214,3 +214,8 @@ button[disabled] { cursor: default; } .go[disabled], .nudge[disabled], .opt[disa
 .reps { margin: 0; text-align: center; font-weight: 700; min-height: 12u; } .reps .score { font: 24u/24u var(--bill); color: var(--goldlit); text-shadow: 0 2u 0 var(--ink); }
 .mitts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4u; } .mitts button { min-height: 34u; min-width: 0; padding-inline: 1u; touch-action: none; } .mitts button:nth-child(-n+2) { grid-column: span 2; min-height: 24u; }
 .mitts button[data-hit="good"] { animation: mitt .25s steps(2) 1; background: var(--gold); } .mitts button[data-hit="bad"] { animation: mitt .25s steps(2) 1; background: var(--redlit); color: var(--paper); } @keyframes mitt { 50% { transform: translateY(3u); } }
+/* Windows and verdicts arrive rather than appear. */
+.sheetwin, .sheet { animation: pop .16s steps(4) 1; } @keyframes pop { from { transform: translateY(10u) scale(.92); } }
+[data-screen="result"] .verdict { animation: slam .32s steps(4) 1; transform-origin: left bottom; } @keyframes slam { from { transform: scale(1.8); } }
+.coach { animation: pop .16s steps(4) 1; }
+@media (prefers-reduced-motion: reduce) { .sheetwin, .sheet, .verdict, .coach { animation: none !important; } }

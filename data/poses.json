@@ -65,6 +65,16 @@
     "upper": [-0.09, -0.16, 0.0],
     "body": [-0.17, 0.02, 0.0], "bodyHookLead": [-0.10, 0.02, -0.17], "bodyHookRear": [-0.10, 0.02, 0.17]
   },
+  "kick": {
+    "stiff": 0.085, "damp": 0.23,
+    "power": { "block": 0.3, "land": 0.42, "clean": 0.6 },
+    "head":  { "hl": -17, "cl": -5, "px": -0.028 },
+    "side":  { "hz": 0.045, "ht": 24, "cs": 7 },
+    "body":  { "cl": 13, "py": -0.04, "ly": -0.045, "ry": -0.045 },
+    "guard": { "lx": -0.06, "rx": -0.04, "px": -0.018, "hl": -4 },
+    "floor": { "py": 0.07, "hl": 16 }
+  },
+  "life": { "toes": 0.05, "sway": 0.014, "turn": 4, "pawEvery": 130, "pawTicks": 14, "paw": 0.055, "cheer": 1.9, "pump": 0.085 },
   "bounce": { "amp": 0.022, "tiredAmp": 0.004, "ticks": 34, "rock": 0.022, "breathe": 0.006, "tiredBreathe": 0.028, "breatheTicks": 110, "tiredBreatheTicks": 52 },
   "feet": { "slack": 0.075, "swing": 9, "lift": 0.055, "lead": 0.55 }
 }

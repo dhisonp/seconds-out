@@ -38,7 +38,8 @@
     "ropeRed": ["#700c34", "#bc1c34", "#f44034", "#ff9c70"],
     "wood": ["#2c1830", "#643430", "#a86038", "#dc9850"]
   },
-  "fx": { "white": 0.06, "rays": 0.24, "hush": 1.2, "freeze": 230, "shake": 4, "star": 0.34, "whiteCol": "#fff7ea", "hitCol": "#f44034", "rayA": "#f44034", "rayB": "#fcd444", "sweat": "#d4f4ff", "shadow": "#202058", "shade": 8, "mosaic": [14, 10, 7, 5, 3, 2], "mosaicStep": 0.05, "letters": 45 },
+  "fx": { "white": 0.06, "rays": 0.24, "hush": 1.2, "freeze": 230,
+    "hitStop": 55, "shake": 4, "star": 0.34, "whiteCol": "#fff7ea", "hitCol": "#f44034", "rayA": "#f44034", "rayB": "#fcd444", "sweat": "#d4f4ff", "shadow": "#202058", "shade": 8, "mosaic": [14, 10, 7, 5, 3, 2], "mosaicStep": 0.05, "letters": 45 },
   "corner": { "sitting": 116, "neck": 24, "fps": 10, "breathSlow": 2.1, "breathFast": 6.2, "light": [-0.42, -0.6, 0.68], "cuts": [0.1, 0.5, 0.9], "faceCuts": [0.12, 0.5, 0.9], "crease": 3.2 },
   "tape": { "reels": [660, 840, 1000], "spars": [900, 1100], "keep": 0.36, "line": 0.86, "ramp": ["#12140f", "#23271c", "#3a4030", "#565d45", "#747a5c", "#959973", "#b5b68c", "#d2d1a8", "#ecead0"] },
   "crowd": [
@@ -62,7 +63,7 @@
     "wide": { "title": "full", "gym": "full", "radio": "full", "end": "full", "fight": "deck" } },
   "title": { "shift": 96 },
   "room": { "head": 28, "foot": 104, "front": 12, "wall": 34, "desk": 92, "ring": [0.35, 138, 214], "ringUp": 26, "gap": 1.25, "pan": { "least": 400, "speed": 22, "stop": 4 }, "night": "#0c1040", "nightDeep": 9 },
-  "stage": { "half": 2.45, "settle": 0.045, "maxTurn": 26, "slide": 0.09, "pan": 0.07, "downLook": 0.55, "pairLook": -0.3, "downPan": 0.06, "cleanForce": 15, "turnLift": 0.6, "hold": 3, "holdSlow": 2, "layer": [660, 320], "ground": 276, "farEdge": 36, "ropes": [17, 32, 47, 62], "edge": 178, "crowdSlide": 0.6, "backSlide": 0.32 },
+  "stage": { "half": 2.45, "settle": 0.045, "maxTurn": 26, "slide": 0.09, "pan": 0.07, "downLook": 0.55, "pairLook": -0.3, "downPan": 0.06, "cleanForce": 15, "turnLift": 0.6, "hold": 2, "holdSlow": 2, "layer": [660, 320], "ground": 276, "farEdge": 36, "ropes": [17, 32, 47, 62], "edge": 178, "crowdSlide": 0.6, "backSlide": 0.32 },
   "man": {
     "scale": 57, "view": 22, "ground": 0.27, "sheet": [190, 150], "floor": 14, "headStep": 0.2, "headDrop": 7, "chin": 0.24,
     "light": [-0.5, 0.72, 0.62], "tones": [0.9, 0.3], "waist": [0.165, 0.125], "shorts": 0.74, "band": 5,

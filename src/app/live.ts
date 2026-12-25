@@ -97,7 +97,11 @@ export class Live {
       switch (e.k) {
         case 'bell': S?.play('bell'); S?.crowd(0.35, 0.4); this.settle(1.2); break;
         case 'roundEnd': S?.play('bell'); S?.crowd(0.25, 0.4); this.settle(2); break;
-        case 'land': if (!big) S?.play(e.body ? 'body' : e.clean ? 'clean' : 'glove', e.clean ? 1 : 0.8); break;
+        case 'land':
+          if (!big) S?.play(e.body ? 'body' : e.clean ? 'clean' : 'glove', e.clean ? 1 : 0.8);
+          // A clean one stops the picture for a blink.
+          if (e.clean && !this.calm) this.freeze = Math.max(this.freeze, FX.hitStop / this.speed);
+          break;
         case 'block': S?.play('block', 0.7); break;
         case 'miss': S?.play('whiff'); break;
         case 'step': S?.play('step', 0.8); break;
