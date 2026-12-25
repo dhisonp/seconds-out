@@ -17,7 +17,7 @@
   "damage": { "powerBase": 62, "powerPer": 76, "blockPct": 10, "cleanPct": 175, "answerPct": 200, "bodyWear": 80, "bodyStam": 260, "fatigueLoss": 30, "openPct": 130 },
   "kd": { "need": 21, "perDmg": 13, "wearDiv": 9, "hurt": 90, "chin": 5, "base": 6, "max": 620 },
   "hurt": { "need": 19, "perDmg": 6, "max": 170 },
-  "count": { "min": 4, "max": 9, "wearDiv": 90, "chanceOut": 14 },
+  "count": { "min": 4, "max": 9, "wearDiv": 90, "chanceOut": 14, "turnAway": 40, "corner": 1950, "walk": 17 },
   "ref": { "kdRound": 3, "unanswered": 5, "window": 210, "cut": 100 },
   "stamina": { "max": 1000, "punchMul": 11, "hitMul": 4, "recover": 11, "recoverDiv": 10, "tankDrainDiv": 3, "tankMin": 260, "stepCost": 3 },
   "swell": { "per": 6, "cutChance": 5, "cutPer": 14 },

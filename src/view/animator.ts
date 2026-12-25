@@ -60,15 +60,27 @@ export class Animator {
     const g = Math.hypot(m.x - o.x, m.z - o.z) / 1000;
     const C = this.camera;
     const w = C.minWidth + C.perGap * Math.max(0, g - 0.95);
-    const cx = (m.x + o.x) / 2000; const cz = (m.z + o.z) / 2000;
-    if (!this.cam) this.cam = { th, x: cx, z: cz, w, swing: C.swing };
+    let cx = (m.x + o.x) / 2000; let cz = (m.z + o.z) / 2000; let wide = w; let hold = false;
+    // A man on the floor is the picture. Keep the angle and frame all of him, and the other man only while he's near.
+    const low = s.f.findIndex((f) => f.act === 'down' || f.act === 'out' || (f.act === 'up' && s.phase === 'count'));
+    if (low >= 0 && !this.special.includes('sit')) {
+      const D = look.downCamera; const f = s.f[low as 0 | 1]; const far = this.a[low as 0 | 1].at.face + Math.PI;
+      const hx = f.x / 1000 + Math.cos(far) * D.body; const hz = f.z / 1000 + Math.sin(far) * D.body;
+      const near = s.f[(1 - low) as 0 | 1];
+      const k = 0.5 + 0.5 * clamp01((g - D.near) / (D.far - D.near));
+      const ax = f.x / 1000 + (near.x - f.x) / 1000 * Math.min(1, D.near / Math.max(g, 0.1)); const az = f.z / 1000 + (near.z - f.z) / 1000 * Math.min(1, D.near / Math.max(g, 0.1));
+      const bx = lerp(ax, f.x / 1000, (k - 0.5) * 2); const bz = lerp(az, f.z / 1000, (k - 0.5) * 2);
+      cx = (hx + bx) / 2; cz = (hz + bz) / 2;
+      wide = Math.hypot(hx - bx, hz - bz) + D.pad; hold = this.cam !== null;
+    }
+    if (!this.cam) this.cam = { th, x: cx, z: cz, w: wide, swing: C.swing };
     else {
       const c = this.cam;
       let d = wrap(th - c.th) * (1 - C.follow);
       const lim = rad(C.maxLag);
-      d = Math.max(-lim, Math.min(lim, d));
-      c.th = wrap(th - d);
-      c.x = lerp(c.x, cx, 0.09); c.z = lerp(c.z, cz, 0.09); c.w = lerp(c.w, w, 0.05); c.swing = C.swing;
+      if (Math.abs(d) > lim) d = Math.sign(d) * (lim + (Math.abs(d) - lim) * 0.9);
+      if (!hold) c.th = wrap(th - d);
+      c.x = lerp(c.x, cx, 0.09); c.z = lerp(c.z, cz, 0.09); c.w = lerp(c.w, wide, 0.05); c.swing = C.swing;
     }
   }
 
@@ -85,13 +97,15 @@ export class Animator {
     ap(A.tired, tired * 0.95);
     if (special) ap(A[special], 1);
     else this.act(f, p, ap, tired);
+    // Walking to the neutral corner, hands down.
+    if (!special && s.phase === 'count' && f.act === 'guard' && (o.act === 'down' || o.act === 'up')) ap(A.stand, smooth(f.t / 20) * 0.75);
 
     // How he takes the coaching shows only here.
     if (i === 0 && s.coach.moodT > 0 && s.phase === 'fight' && (f.act === 'guard' || f.act === 'set')) {
       const mt = s.coach.moodT;
-      if (s.coach.mood === 'nod') p.hl += Math.sin((26 - mt) / 26 * Math.PI * 2) * 26;
+      if (s.coach.mood === 'nod') { const q = Math.max(0, Math.sin((36 - mt) / 36 * Math.PI * 2 * 1.5)); p.hl += q * 42; p.cl += q * 9; p.ly -= q * 0.07; p.ry -= q * 0.07; }
       if (s.coach.mood === 'glance') p.ht -= 84 * env(50 - mt, 50, 9, 9);
-      if (s.coach.mood === 'ignore') p.ht += Math.sin((44 - mt) / 4.6) * 30 * env(44 - mt, 44, 5, 8);
+      if (s.coach.mood === 'ignore') p.ht += Math.sin((44 - mt) / 5.2) * 88 * env(44 - mt, 44, 5, 8);
     }
     if (i === 0 && s.coach.primed) { p.py -= 0.03; p.cl += 4; p.px += 0.02; }
 

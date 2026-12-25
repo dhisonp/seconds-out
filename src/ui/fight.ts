@@ -64,7 +64,7 @@ export function fightScreen(app: App): void {
     for (const e of ev) {
       if (e.k === 'kd') { big.textContent = X.down; big.classList.add('on'); }
       if (e.k === 'count') big.textContent = X.count[e.n - 1];
-      if (e.k === 'end') { ending = 0; big.classList.toggle('on', e.method === 'KO'); }
+      if (e.k === 'end') { ending = 0; const word = (X.over as Record<string, string>)[e.method]; if (word) big.textContent = word; big.classList.toggle('on', !!word || e.method === 'KO'); }
       if (e.k === 'roundEnd' && s.phase === 'corner') corner();
       if (e.k === 'cornerEnd') { stool = null; ring(); }
     }

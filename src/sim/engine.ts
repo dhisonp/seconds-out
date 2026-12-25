@@ -551,7 +551,7 @@ function knockdown(s: Fight, setup: FightSetup, i: number, ev: Ev[]): void {
   f.kds++; f.kdRound++; s.roundKd[(1 - i) as 0 | 1]++;
   setAct(f, 'down', 99999);
   const o = s.f[(1 - i) as 0 | 1];
-  dropPlans(o); o.flaw = '';
+  dropPlans(o); o.flaw = ''; o.mv = null;
   s.coach.primed = null; s.coach.pend = null; s.coach.verdict = null;
   ev.push({ k: 'kd', f: i });
   if (f.kdRound >= E.ref.kdRound) return finish(s, 1 - i, 'TKO', ev);
@@ -601,7 +601,7 @@ function coachTick(s: Fight, setup: FightSetup, inputs: Input[], ev: Ev[]): void
     ev.push({ k: 'heard', id, ok });
     if (!ok) { c.mood = 'ignore'; c.moodT = 44; }
     else {
-      if (c.trust >= T.nodAbove) { c.mood = 'nod'; c.moodT = 26; }
+      if (c.trust >= T.nodAbove) { c.mood = 'nod'; c.moodT = 36; }
       if (c.primed) { ev.push({ k: 'primeEnd', id: c.primed.id, reached: false }); c.primed = null; }
       c.lastCall = s.tick;
       register(s, setup, id, ev);
@@ -767,17 +767,27 @@ function cornerTick(s: Fight, setup: FightSetup, inputs: Input[], ev: Ev[]): voi
   ev.push({ k: 'cornerEnd' }, { k: 'bell' });
 }
 
+/** Let any punch already thrown finish its way home without landing again. */
+function lowerArms(f: Fighter): void {
+  for (let n = 0; n < 2; n++) { const a = f.arms[n as 0 | 1]; if (a && ++a.t >= a.dur) f.arms[n as 0 | 1] = null; }
+}
+
 function countTick(s: Fight, ev: Ev[]): void {
   const c = s.count!;
   const f = s.f[c.who as 0 | 1];
   f.t++;
   c.t++;
-  // The other man walks to a neutral corner.
+  // The other man lets his hands down and walks to the farther neutral corner, then comes back out once the man is up.
   const o = s.f[(1 - c.who) as 0 | 1];
-  if (o.mv) { const m = o.mv; o.x += idiv(m.dx * (m.t + 1), m.dur) - idiv(m.dx * m.t, m.dur); o.z += idiv(m.dz * (m.t + 1), m.dur) - idiv(m.dz * m.t, m.dur); if (++m.t >= m.dur) o.mv = null; }
-  else if (gap(s) < E.near.neutralCorner) slide(s, 1 - c.who, -240, 0, 22);
-  o.x = clamp(o.x, -E.ring, E.ring); o.z = clamp(o.z, -E.ring, E.ring);
-  o.t++;
+  lowerArms(o);
+  if (c.t === E.count.turnAway) setAct(o, 'guard', 0); else o.t++;
+  if (c.t > E.count.turnAway) {
+    const side = f.x + f.z > 0 ? -1 : 1;
+    const back = f.act === 'guard';
+    const tx = back ? f.x : side * E.count.corner; const tz = back ? f.z : side * E.count.corner;
+    const d = isqrt((tx - o.x) * (tx - o.x) + (tz - o.z) * (tz - o.z));
+    if (d > (back ? E.near.neutralCorner : E.count.walk)) { o.x += idiv((tx - o.x) * E.count.walk, d); o.z += idiv((tz - o.z) * E.count.walk, d); }
+  }
   if (f.act === 'up' && f.t >= 46) { setAct(f, 'guard', 0); }
   if (c.t % 60 === 0 && c.n < 10) {
     c.n++;
@@ -796,7 +806,7 @@ function countTick(s: Fight, ev: Ev[]): void {
 export function step(s: Fight, setup: FightSetup, inputs: Input[] = []): Ev[] {
   const ev: Ev[] = [];
   if (s.tick === 0 && !setup.tape) ev.push({ k: 'bell' });
-  if (s.phase === 'over') { s.tick++; for (const f of s.f) f.t++; return ev; }
+  if (s.phase === 'over') { s.tick++; for (const f of s.f) { f.t++; lowerArms(f); } return ev; }
   if (s.phase === 'corner') { cornerTick(s, setup, inputs, ev); s.tick++; return ev; }
   if (s.phase === 'count') {
     if (inputs.some((x) => x.k === 'towel')) finish(s, 1, 'TOWEL', ev);

@@ -41,6 +41,7 @@
   "outline": "#0b0912",
   "light": { "dir": [0.28, 1.0, 0.42], "ambient": 0.30, "gain": 0.86, "wrap": 0.25, "rim": 0.34 },
   "camera": { "fov": 27, "height": 1.72, "lookY": 0.98, "swing": 24, "follow": 0.045, "maxLag": 30, "minWidth": 2.02, "perGap": 0.55, "pad": 0.0, "vertical": 2.3 },
+  "downCamera": { "body": 1.25, "near": 1.2, "far": 2.1, "pad": 1.0 },
   "tapeCamera": { "height": 1.62, "swing": 20, "follow": 0.028, "maxLag": 34, "minWidth": 2.0, "perGap": 0.55 },
   "outlineDepth": 0.055
 }

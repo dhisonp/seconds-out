@@ -13,7 +13,7 @@
     },
     {
       "id": "okafor", "name": "Teddy Okafor", "nick": "the Clerk", "tag": "Tidy. Lets you think you're winning.",
-      "stats": { "hands": 61, "power": 54, "feet": 56, "engine": 58, "defense": 55, "heart": 60 }, "chin": 54,
+      "stats": { "hands": 62, "power": 54, "feet": 56, "engine": 58, "defense": 55, "heart": 60 }, "chin": 54,
       "style": { "range": 1490, "tempo": 100, "cue": 36, "slip": 24, "counter": 30, "press": 22, "body": 20,
         "combos": [ {"w":34,"c":"1"}, {"w":22,"c":"1 1"}, {"w":22,"c":"1 2"}, {"w":7,"c":"2"}, {"w":8,"c":"1 2 3b"}, {"w":7,"c":"1 2 3 2"} ] },
       "habits": [ {"trigger":"jab","behavior":"lowJab","rate":70}, {"trigger":"pressure","behavior":"elbowsWide","rate":70} ],

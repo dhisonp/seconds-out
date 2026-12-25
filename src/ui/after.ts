@@ -14,6 +14,12 @@ import { clock } from './fight.ts';
 const X = T.after;
 const times = (n: number): string => (n < 3 ? X.times[n] : fmt(X.timesN, { n }));
 
+const tally = (list: Shown[]): string => {
+  if (!list.length) return X.showedNone;
+  const c = list.filter((x) => x.went).length; const l = list.filter((x) => x.landed).length;
+  return `${fmt(X.showed, { n: times(list.length) })} ${!c ? X.wentNone : l ? fmt(X.went, { c: times(c), l: times(l) }) : fmt(X.wentMissed, { c: times(c) })}`;
+};
+
 export function afterScreen(app: App): void {
   const S = app.session; const log = S.log!; const o = OPPONENTS[S.opp];
   app.stage.excite = 0;
@@ -50,7 +56,7 @@ export function afterScreen(app: App): void {
     const sc = app.markScore(r.trigger, r.behavior);
     const bait = list.filter((x) => x.fake).length;
     row(r.trigger, r.behavior, sc === 2 ? X.habitYes : sc === 1 ? X.habitHalf : X.habitNo,
-      fmt(X.count, { n: times(list.length), c: times(list.filter((x) => x.went).length), l: times(list.filter((x) => x.landed).length) }) + (bait ? ` ${fmt(X.bait, { b: bait })}` : ''), list, sc === 2 ? 'yes' : 'no');
+      tally(list) + (bait ? ` ${fmt(X.bait, { b: times(bait) })}` : ''), list, sc === 2 ? 'yes' : 'no');
   }
   for (const m of S.marks) if (!app.isReal(m)) {
     const list = his.filter((x) => x.trigger === m.trigger && x.behavior === m.behavior);
@@ -58,7 +64,8 @@ export function afterScreen(app: App): void {
   }
   if (S.me.flaw) {
     const list = log.shown.filter((x) => x.f === 0 && x.behavior === S.me.flaw!.behavior);
-    row(S.me.flaw.trigger, S.me.flaw.behavior, X.yours, fmt(X.yoursCount, { n: times(list.length), l: times(list.filter((x) => x.landed).length) }), list.filter((x) => x.landed), 'mine');
+    const paid = list.filter((x) => x.landed).length;
+    row(S.me.flaw.trigger, S.me.flaw.behavior, X.yours, list.length ? `${fmt(X.yoursShowed, { n: times(list.length) })} ${paid ? fmt(X.yoursPaid, { l: times(paid) }) : X.yoursSafe}` : X.yoursNone, list.filter((x) => x.landed), 'mine');
   }
 
   const again = (screen: (a: App) => void) => (): void => screen(app);

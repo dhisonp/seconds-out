@@ -33,6 +33,11 @@ export function resultScreen(app: App, live: Live): void {
   const st = structuredClone(s);
   st.f.forEach((f, i) => { if (a.special[i]) { f.act = 'guard'; f.hurt = 0; } f.arms = [null, null]; f.flaw = ''; });
   if (Math.hypot(st.f[0].x - st.f[1].x, st.f[0].z - st.f[1].z) < 1250) { st.f[0].x = 640; st.f[0].z = 0; st.f[1].x = -640; st.f[1].z = 0; }
+  if (r.winner >= 0 && s.f[(1 - r.winner) as 0 | 1].act === 'out') {
+    // Bring the winner back beside him for the picture.
+    const l = st.f[(1 - r.winner) as 0 | 1]; const w = st.f[r.winner as 0 | 1]; const g = Math.hypot(w.x - l.x, w.z - l.z) || 1;
+    w.x = l.x + (w.x - l.x) / g * 1300; w.z = l.z + (w.z - l.z) / g * 1300;
+  }
   a.snap(st);
   let prev = a.frame(st); let cur = prev; let acc = 0; let t = 0;
   app.scene = {
