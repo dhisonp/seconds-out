@@ -1,0 +1,16 @@
+{
+  "_note": "Synth settings. Nothing is sampled.",
+  "master": 0.8,
+  "glove":  { "noise": 1400, "q": 0.8, "dur": 0.07, "gain": 0.30, "thump": 130, "thumpDur": 0.08, "thumpGain": 0.30 },
+  "block":  { "noise": 850,  "q": 0.7, "dur": 0.06, "gain": 0.20, "thump": 105, "thumpDur": 0.06, "thumpGain": 0.18 },
+  "body":   { "noise": 420,  "q": 0.7, "dur": 0.09, "gain": 0.30, "thump": 78,  "thumpDur": 0.13, "thumpGain": 0.42 },
+  "clean":  { "noise": 2100, "q": 0.6, "dur": 0.10, "gain": 0.42, "thump": 115, "thumpDur": 0.12, "thumpGain": 0.44 },
+  "payoff": { "noise": 1700, "q": 0.5, "dur": 0.20, "gain": 0.62, "thump": 52,  "thumpDur": 0.55, "thumpGain": 0.95 },
+  "whiff":  { "noise": 900,  "q": 1.6, "dur": 0.12, "gain": 0.06 },
+  "step":   { "noise": 2600, "q": 1.4, "dur": 0.05, "gain": 0.035 },
+  "breath": { "noise": 1900, "q": 1.1, "dur": 0.42, "gain": 0.05 },
+  "fall":   { "noise": 240,  "q": 0.6, "dur": 0.25, "gain": 0.55, "thump": 46,  "thumpDur": 0.4, "thumpGain": 0.9 },
+  "tick":   { "noise": 3200, "q": 4.0, "dur": 0.03, "gain": 0.08 },
+  "bell":   { "partials": [[620, 1.0], [1244, 0.62], [1867, 0.42], [2705, 0.25], [3420, 0.14]], "dur": 2.1, "gain": 0.16, "gap": 0.32 },
+  "crowd":  { "low": 420, "high": 1250, "bed": 0.030, "roar": 0.34 }
+}

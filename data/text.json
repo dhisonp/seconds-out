@@ -1,0 +1,53 @@
+{
+  "title": "Seconds Out",
+  "titleScreen": { "line": "You never throw a punch.", "sub": "Study him on tape. Call it from the corner.", "start": "Find a fighter", "quick": "Take Eddie Marsh", "sound": "Sound", "on": "on", "off": "off" },
+  "builder": {
+    "head": "Your fighter", "who": "Who he is", "make": "How he's made", "flaw": "His flaw",
+    "name": "Name", "look": "Look", "weight": "Weight",
+    "left": "to spend", "surprise": "Surprise me", "next": "Next", "back": "Back", "done": "Sign him",
+    "weights": { "light": "More punches, fewer knockouts.", "middle": "A bit of everything.", "heavy": "One punch can end it. Either way." },
+    "stats": { "hands": "Hands", "power": "Power", "feet": "Feet", "engine": "Engine", "defense": "Defense", "heart": "Heart" },
+    "statNote": { "hands": "speed", "power": "weight behind it", "feet": "getting there", "engine": "lasting", "defense": "not getting hit", "heart": "getting up" },
+    "flawNone": "No bad habits", "flawNote": "A flaw buys two more points. The other corner will look for it.", "flawBuy": "2 more points",
+    "chin": "Nobody knows about his chin until someone tests it."
+  },
+  "tape": {
+    "head": "Tape", "clip": "Clip", "cam": "GYM CAM", "mark": "Mark a habit", "again": "Saw it again",
+    "notebook": "Notebook", "camp": "Go to camp",
+    "sheet": "What did you see?", "when": "When", "what": "What he does", "write": "Write it down", "cancel": "Never mind", "remove": "Cross out",
+    "sure": ["Saw it on one tape. Might be nothing.", "Two tapes. I like it.", "Every tape. I'd bet the purse."],
+    "play": "Play", "pause": "Pause", "stepBack": "Back one frame", "stepOn": "On one frame", "scrub": "Scrub the clip",
+    "hint": "Watch him, not the punches. Pause when something looks wrong."
+  },
+  "camp": {
+    "head": "Camp", "sub": "Time for two things.", "drill": "Drill", "for": "", "combo": "Drill a combination", "go": "To the ring", "tape": "Back to the tape",
+    "conditioning": "Roadwork", "conditioningNote": "He fades later.", "defense": "Defense", "defenseNote": "He gets hit clean less.",
+    "flaw": "Fix his flaw", "flawNote": "It shows less in this fight.", "noMarks": "Nothing in the notebook, so no answers to drill.", "comboNote": "Adds it as a call."
+  },
+  "fight": {
+    "round": "Round", "towel": "Hold to throw in the towel", "towelHold": "Keep holding", "empty": "No call drilled", "ready": "Seconds out", "readyBtn": "Ring the bell",
+    "count": ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"], "down": "Down!", "sound": "Sound",
+    "intro": "Your man is on the right. Call it before it happens.",
+    "beat": "A shout takes a beat to reach him. Then he's ready for about a second."
+  },
+  "corner": {
+    "head": "One minute", "left": ["No time left for more", "Time for one thing", "Time for two things"], "out": "Seconds out",
+    "treat": "Ice the swelling", "treatCut": "Close the cut", "breathe": "Slow his breathing", "habit": "Tell him what you saw", "plan": "Change the plan", "toneHead": "How do you say it?",
+    "plans": { "pressure": "Walk him down", "box": "Box him", "body": "Work the body" }, "planNow": "now",
+    "tones": { "calm": "Calm", "honest": "Honest", "hard": "Hard" },
+    "lines": { "calm": "Deep breath. You're all right.", "honest": "You're giving this away.", "hard": "Wake up! He's right there!" },
+    "replace": "He can hold two calls. Drop which one?", "done": "Done"
+  },
+  "result": {
+    "win": "Won", "lose": "Lost", "draw": "Draw", "KO": "by knockout", "TKO": "stopped by the referee", "CUT": "stopped on cuts", "DEC": "on points", "DRAW": "on points", "TOWEL": "You threw in the towel",
+    "round": "Round", "judge": "Judge", "total": "Total", "tape": "Run the tape", "noCards": "It never went to the cards."
+  },
+  "after": {
+    "head": "What was there", "watch": "Watch", "next": "Next", "rematch": "Rematch", "study": "Back to the tape", "restart": "New fighter", "champ": "Nobody left on the list.",
+    "habitYes": "You had it written down.", "habitHalf": "You saw the move but not what set it off.", "habitNo": "You never wrote it down.",
+    "count": "Showed it {n}. You went for it {c}. Landed {l}.", "bait": "{b} were bait.", "times": ["never", "once", "twice"], "timesN": "{n} times",
+    "wrong": "Not a habit. He did it {n} all night.", "wrongNever": "Not a habit. He never did it tonight.", "yours": "Your man", "yoursCount": "Showed it {n}. They made him pay {l}.",
+    "missed": "Missed", "caught": "Caught", "baited": "Bait", "paid": "Paid for it", "replay": "Fight tape", "none": "Nothing to show."
+  },
+  "keys": { "1": "1", "towel": "hold T", "space": "Space" }
+}

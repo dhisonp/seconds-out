@@ -36,7 +36,7 @@ export class Stage {
   scale = 2;
   w = 1; h = 1;
   excite = 0;
-  hideMe = false;
+  hideMe = false; hideOpp = false;
 
   constructor(canvas: HTMLCanvasElement, keep = false) {
     this.canvas = canvas;
@@ -268,7 +268,7 @@ export class Stage {
   render(fr: Frame, shot: Shot): void {
     if (!this.fighters) return;
     this.joints = [this.fighters[0].update(fr.f[0]), this.fighters[1].update(fr.f[1])];
-    this.fighters[0].mesh.visible = !this.hideMe;
+    this.fighters[0].mesh.visible = !this.hideMe; this.fighters[1].mesh.visible = !this.hideOpp;
     this.place(fr.cam, shot);
     const p = this.camera.position;
     const cx = p.x; const cz = p.z;
@@ -279,7 +279,7 @@ export class Stage {
       const S = this.shadows;
       S[i * 3].position.set(j.pelvis[0], S[i * 3].position.y, j.pelvis[2]); S[i * 3].scale.set(0.46 - y * 0.05, 1, 0.40 - y * 0.05);
       for (let n = 0; n < 2; n++) { const f = b.feet[n].at; S[i * 3 + 1 + n].position.set(f[0], S[i * 3 + 1 + n].position.y, f[2]); S[i * 3 + 1 + n].scale.set(0.19, 1, 0.19); }
-      if (i === 0) for (let n = 0; n < 3; n++) S[n].visible = !this.hideMe;
+      for (let n = 0; n < 3; n++) S[i * 3 + n].visible = i === 0 ? !this.hideMe : !this.hideOpp;
     });
     const M = new THREE.Matrix4();
     this.seats.forEach((s, i) => {
