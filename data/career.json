@@ -35,7 +35,7 @@
   "form": { "tankPer": 34, "sharpDiv": 9, "sweatPerPound": 55, "after": { "made": 1, "sweat": 2 }, "most": 8 },
   "trust": { "start": 640, "calm": 80, "win": 60, "lose": -25, "talk": 90, "burnt": -30, "scratch": -30, "leave": 170, "called": 8 },
   "drill": { "own": [6, 10, 17, 27], "clean": 16, "cleanMin": 8, "levels": 3 },
-  "pads": { "sharp": 3, "good": 80, "bonusSharp": 6, "bonusTrust": 20, "move": 10 },
+  "pads": { "sharp": 3, "good": 80, "ok": 50, "bonusSharp": 6, "bonusTrust": 20, "move": 10 },
   "watch": { "notes": 2 },
   "injured": { "ko": 3, "tko": 2, "lost": 1, "won": 0, "cutFrom": 60, "cutWeeks": 2 },
   "kid": { "stat": [30, 46], "room": [10, 24], "young": 19, "age": [16, 27], "flaw2Pct": 45, "flawRate": [50, 68], "walkInPct": 16, "sameWeightPct": 45 },

@@ -751,7 +751,6 @@
   "answers": "Answers for {b}",
   "combos": "Combinations",
   "faults": "Put him right",
-  "go": "Work on it",
   "note": "One evening",
   "done": [
    "Again. Again. He's got the idea now.",
@@ -767,7 +766,7 @@
   "moveNote": "Hands and timing.",
   "hold": "Hold the pads",
   "walt": "Let Walt hold them",
-  "how": "Press each call as he throws it.",
+  "how": "He'll throw it three times. Press each one as it comes.",
   "ready": "Ready",
   "score": "{n}%",
   "great": "Clean. He's buzzing.",
@@ -784,7 +783,9 @@
    "p5": "5 Uppercut",
    "p6": "6 Right upper"
   },
-  "done2": "Done"
+  "done2": "Done",
+  "low": "low",
+  "clean_n": "{n} of {of}"
  },
  "spar": {
   "head": "Sparring",
@@ -948,7 +949,7 @@
    "money": "The tin. Members pay on Friday and bills go out. Press it to see every line.",
    "end": "When you've done what you can, end the week.",
    "tape": "Watch the person, not the punches. Seen something twice? Write it down. Nobody will tell you if you're right.",
-   "pads": "Pick something and work on it. Answers come out of your own notes.",
+   "pads": "Pick something to work on. Hold the pads yourself, or let me.",
    "night": "Take up to two drilled calls in. Work the corner yourself, listen on the radio, or just hear the result.",
    "calls": "Press a call as you see it coming; they need a beat to hear you. Speed and skip are at the bottom of the picture.",
    "corner": "One minute. Two things, then how you say it.",

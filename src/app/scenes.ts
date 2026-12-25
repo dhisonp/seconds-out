@@ -18,6 +18,8 @@ export class Shadow {
   private s: Fight; private a: Animator; private cur: Frame; private acc = 0; private t = 0; private n = 0; private beats = ROUTINE; private len = 660;
   /** Give him something to repeat. */
   routine(b: Beat[]): void { this.beats = b; this.len = b[b.length - 1].at + 110; this.n = 0; }
+  /** Where he is in it. */
+  get at(): number { return this.n; }
   /** Stop working and stand like this. */
   pose(s: Special): void { this.a.special = [s, s]; this.beats = []; this.len = 660; }
   constructor(builds: [Build, Build]) {

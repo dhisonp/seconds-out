@@ -16,7 +16,7 @@ const TIPS: { id: keyof typeof X.tips; screen: string; at: string; up?: true; wh
   { id: 'money', screen: 'gym', at: '#books' },
   { id: 'end', screen: 'gym', at: '#end' },
   { id: 'tape', screen: 'tape', at: '#mark', up: true },
-  { id: 'pads', screen: 'pads', at: '#work' },
+  { id: 'pads', screen: 'pads', at: '#hold', up: true },
   { id: 'night', screen: 'night', at: '.stack.foot' },
   { id: 'calls', screen: 'fight', at: '.ready', up: true },
   { id: 'corner', screen: 'corner', at: '.panel .foot', up: true },
