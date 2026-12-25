@@ -1,4 +1,4 @@
-// Does the player's eye matter? node tools/balance.ts [fights] [--opp=2] [--bot=good] [--write]
+// Does the player's eye matter? node tools/balance.ts [fights] [--opp=2] [--bot=good] [--from=50000] [--write]
 // Runs every (opponent, player) case on all cores.
 import { writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
@@ -37,12 +37,13 @@ else {
   void workerData;
   const N = Number(process.argv.slice(2).find((a) => /^\d+$/.test(a)) ?? 200);
   const arg = (k: string): string | undefined => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=')[1];
+  const START = Number(arg('from') ?? 0);          // which fights: --from=50000 gives ones nobody tuned against
   const names: Record<BotId, string> = { silent: 'Says nothing', random: 'Calls at random', late: 'Right habit, poor timing', good: 'Right habit, good timing', wrong: 'Wrong habit, good timing' };
   const jobs: Job[] = [];
   const rows = new Map<string, Row>();
   for (let o = 0; o < 3; o++) if (!arg('opp') || Number(arg('opp')) === o + 1) for (const b of Object.keys(names) as BotId[]) if (!arg('bot') || arg('bot') === b) {
     rows.set(`${o}${b}`, zero(o, b));
-    for (let f = 0; f < N; f += 50) jobs.push({ opp: o, bot: b, from: f, n: Math.min(50, N - f) });
+    for (let f = 0; f < N; f += 50) jobs.push({ opp: o, bot: b, from: START + f, n: Math.min(50, N - f) });
   }
   let left = jobs.length;
   const done = (): void => {

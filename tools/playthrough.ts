@@ -4,6 +4,7 @@ import { mkdirSync, rmSync } from 'node:fs';
 import { build } from 'esbuild';
 import { OPPONENTS } from '../src/sim/build.ts';
 import { CORNER } from '../src/sim/config.ts';
+import { replay, step } from '../src/sim/engine.ts';
 import type { Behavior, Trigger } from '../src/sim/types.ts';
 // @ts-expect-error plain JavaScript helper
 import { openGame } from './dev/game.mjs';
@@ -132,6 +133,10 @@ for (let o = 0; o < opps; o++) {
     await adv(1500); await shot('result');
     const res = await page.evaluate(() => { const l = (window as any).SO.app.session.log.end; return { ...l.result, round: l.round }; });
     won = res.winner === 0;
+    // The fight just played on screen must be the fight the engine plays from the same setup and presses.
+    const log = await page.evaluate(() => { const l = (window as any).SO.app.session.log; return JSON.parse(JSON.stringify({ setup: l.setup, inputs: l.inputs, end: l.end })); });
+    const alone = replay(log.setup, log.inputs); while (alone.tick < log.end.tick) step(alone, log.setup);      // the screen lingers a moment after the last bell
+    if (JSON.stringify(alone) !== JSON.stringify(log.end)) problems.push(`${him.name} #${attempt + 1}: the engine alone plays a different fight`);
     report.push(`${him.name} #${attempt + 1}: ${won ? 'won' : res.winner === 1 ? 'lost' : 'drew'} ${res.method} round ${res.round}; ${calls} calls, ${pays} landed`);
     await click('#runtape'); await adv(1400); await shot(won ? 'aftermath' : 'aftermath-lost');
     const w = await page.$('[data-watch]'); if (w) { await w.click(); await adv(900); }

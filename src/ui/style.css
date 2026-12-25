@@ -42,7 +42,7 @@ h2 small { display: block; font: 400 9u/10u var(--text); text-transform: none; c
 .go:active, .plain:active, .nudge:active, .tbtn:active, .opt:active, .chip:active, .line:active { --lo: var(--face); transform: translateY(1u); }
 button[disabled] { cursor: default; } .go[disabled], .nudge[disabled], .opt[disabled] { --face: #241d37; --hi: #2e2544; --lo: #1b1429; color: var(--dim); text-shadow: none; transform: none; }
 .quiet { color: var(--dust); min-height: 20u; align-self: flex-start; } .quiet::before { content: "▸ "; color: var(--red); }
-.row { display: flex; gap: 5u; align-items: stretch; } .foot { margin-top: auto; padding: 1u 0; } [data-screen="after"] .foot, [data-screen="camp"] .foot, [data-screen="builder"] .foot, [data-screen="tape"] .foot { position: sticky; bottom: 0; background: var(--hall); box-shadow: 0 8u 0 var(--hall), 0 -1u 0 var(--hall); z-index: 2; }
+.row { display: flex; gap: 5u; align-items: stretch; } .foot { margin-top: auto; padding: 1u 0; } [data-screen="after"] .foot, [data-screen="camp"] .foot, [data-screen="builder"] .foot, [data-screen="tape"] .foot { position: sticky; bottom: 0; background: var(--hall); box-shadow: 0 12u 0 var(--hall), 0 -1u 0 var(--hall); z-index: 2; }
 .headrow { display: flex; justify-content: space-between; align-items: flex-start; gap: 6u; } .stack { display: grid; gap: 6u; }
 .who { display: flex; gap: 5u; align-items: center; }
 
@@ -125,8 +125,8 @@ button[disabled] { cursor: default; } .go[disabled], .nudge[disabled], .opt[disa
 [data-screen="corner"] .panel { gap: 4u; } .said { min-height: 26u; color: var(--bone); }
 
 /* ---- result */
-.verdict { font-size: 42u; line-height: 36u; margin-bottom: 3u; text-shadow: 0 2u 0 var(--edge), 0 3u 0 var(--ink); } .won { color: var(--gold); text-shadow: 0 2u 0 var(--golddeep), 0 3u 0 var(--ink); } .lost { color: var(--redlit); text-shadow: 0 2u 0 var(--reddeep), 0 3u 0 var(--ink); }
-.cards { border-collapse: collapse; width: calc(100% - 2u); margin: 1u; color: var(--ink); background: var(--tape); box-shadow: var(--line), 0 3u 0 1u #00000055; } .cards th { text-align: left; font-weight: 400; padding: 2u 4u; } .cards thead th { background: var(--tape2); } .cards thead th + th, .cards td { text-align: center; } .cards td { padding: 2u 1u; color: #6d6076; } .cards tbody tr { box-shadow: inset 0 1u 0 var(--tape3); } .cards .w { color: var(--ink); font-weight: 700; } .cards .tot { color: var(--marker); font-weight: 700; }
+.verdict { margin-top: 3u; font-size: 42u; line-height: 36u; margin-bottom: 3u; text-shadow: 0 2u 0 var(--edge), 0 3u 0 var(--ink); } .won { color: var(--gold); text-shadow: 0 2u 0 var(--golddeep), 0 3u 0 var(--ink); } .lost { color: var(--redlit); text-shadow: 0 2u 0 var(--reddeep), 0 3u 0 var(--ink); }
+.cards { border-collapse: collapse; width: calc(100% - 2u); margin: 1u; color: var(--ink); background: var(--tape); box-shadow: var(--line), 0 3u 0 1u #00000055; } .cards th, .cards td { white-space: nowrap; } .cards th { text-align: left; font-weight: 400; padding: 2u 3u 2u 4u; } .cards thead th { background: var(--tape2); } .cards thead th + th, .cards td { text-align: center; } .cards thead th + th { padding: 2u 0; } .cards td { padding: 2u 1u; color: #6d6076; } .cards tbody tr { box-shadow: inset 0 1u 0 var(--tape3); } .cards .w { color: var(--ink); } .cards .tot { color: var(--marker); font-weight: 700; }
 
 /* ---- aftermath */
 .truths { display: grid; gap: 6u; padding: 1u 0; } .truth { color: var(--ink); background: linear-gradient(90deg, var(--tab, #7a7388) 4u, var(--ink) 4u 5u, transparent 5u), var(--tape); margin: 0 1u; box-shadow: var(--line), inset 0 -1u 0 var(--tape2); padding: 3u 5u 4u 10u; display: grid; grid-template-columns: 1fr auto; gap: 1u 5u; align-items: end; } .truth .pen { grid-column: 1 / -1; } .truth .verd { line-height: 10u; }

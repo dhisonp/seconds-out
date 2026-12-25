@@ -2,6 +2,7 @@
 import type { App, Shown } from '../app/app.ts';
 import { Clip } from '../app/clip.ts';
 import { OPPONENTS } from '../sim/build.ts';
+import { E as ENGINE } from '../sim/config.ts';
 import type { Behavior, Trigger } from '../sim/types.ts';
 import T from '../../data/text.json' with { type: 'json' };
 import { fill, fmt, h } from './dom.ts';
@@ -31,7 +32,8 @@ export function afterScreen(app: App): void {
   const label = (x: Shown): string => x.f === 0 ? X.paid : x.fake && x.went ? X.baited : x.landed ? X.caught : X.missed;
   // Watching cycles through the moments worth seeing: the ones he got away with first, then the ones you caught.
   const queue = (list: Shown[]): Shown[] => {
-    const late = [...list].reverse();
+    const cut = (x: Shown): number => (x.clock > ENGINE.roundTicks - 100 ? 1 : 0);     // the bell went before you could see it
+    const late = [...list].reverse().sort((a, b) => cut(a) - cut(b));
     const miss = late.filter((x) => !x.landed && !x.fake); const hit = late.filter((x) => x.landed); const bait = late.filter((x) => x.fake && x.went);
     const out: Shown[] = [];
     for (let i = 0; i < Math.max(miss.length, hit.length); i++) { if (miss[i]) out.push(miss[i]); if (hit[i]) out.push(hit[i]); if (bait[i]) out.push(bait[i]); }
@@ -78,7 +80,7 @@ export function afterScreen(app: App): void {
 
   app.screen('after', [h('div', { class: 'hud vhs' }, when), cap], h('div', { class: 'headrow' }, h('h2', {}, X.head, won && lastOne ? h('small', {}, X.champ) : null)), h('div', { class: 'truths' }, rows), foot);
   if (firstQ) show(firstQ[0]);
-  else show({ t: Math.max(120, log.end.tick - 200), f: 1, trigger: 'jab', behavior: 'dropRight', fake: false, went: false, landed: false, called: false });
+  else show({ t: Math.max(120, log.end.tick - 200), f: 1, trigger: 'jab', behavior: 'dropRight', fake: false, went: false, landed: false, called: false, clock: 0 });
   // Replays pause at the end for a moment, then run again.
   let wait = 0;
   app.scene = {

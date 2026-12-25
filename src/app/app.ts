@@ -15,7 +15,7 @@ import { titleScreen } from '../ui/title.ts';
 
 export interface Mark { trigger: Trigger; behavior: Behavior; clips: number[] }
 /** What the opponent (and your man) showed, tick by tick, for the aftermath. */
-export interface Shown { t: number; f: number; trigger: Trigger; behavior: Behavior; fake: boolean; went: boolean; landed: boolean; called: boolean }
+export interface Shown { t: number; f: number; trigger: Trigger; behavior: Behavior; fake: boolean; went: boolean; landed: boolean; called: boolean; clock: number }
 export interface FightLog { setup: FightSetup; inputs: Input[]; end: Fight; shown: Shown[]; triggers: Partial<Record<Trigger, number>> }
 
 export interface Session {
@@ -153,7 +153,7 @@ export class Recorder {
     for (const e of ev) {
       if (e.k === 'trigger') {
         if (e.f === 1) this.triggers[e.trigger] = (this.triggers[e.trigger] ?? 0) + 1;
-        if (e.behavior) this.shown.push({ t: s.tick, f: e.f, trigger: e.trigger, behavior: e.behavior, fake: e.fake, went: false, landed: false, called: false });
+        if (e.behavior) this.shown.push({ t: s.tick, f: e.f, trigger: e.trigger, behavior: e.behavior, fake: e.fake, went: false, landed: false, called: false, clock: s.clock });
       }
       if (e.k === 'answer') {
         const x = [...this.shown].reverse().find((q) => q.f !== e.f && q.behavior === e.behavior);
