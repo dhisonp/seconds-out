@@ -61,15 +61,15 @@ export function gymScreen(app: App, report = false): void {
   const scene = new GymScene(c, false, () => app.root.dataset.mode === 'full'); const cards = h('div', { class: 'men' }); const pips = h('span', { class: 'pips', role: 'img' }); const money = h('b', { class: 'cash' }); const bubble = h('p', { class: 'win walt' });
   const menu = (id: string, text: string, key: string, open: () => void, count = 0): HTMLElement => h('button', { class: 'plain tool', id, onclick: open }, text, count ? h('i', { class: 'dot' }, String(count)) : null, h('kbd', {}, key));
   const bar = h('div', { class: 'bar' });
-  const wins: Record<string, () => void> = { p: () => phoneWindow(app, draw), t: () => tapesWindow(app, draw), l: () => ladderWindow(app, draw), s: () => shopWindow(app, draw) };
+  const wins: Record<string, () => void> = { p: () => phoneWindow(app, () => draw()), t: () => tapesWindow(app, () => draw()), l: () => ladderWindow(app, () => draw()), s: () => shopWindow(app, () => draw()) };
   const end = (): void => { app.do({ k: 'end' }); app.sound.play('bell'); gymScreen(app, true); };
 
   // Point at something, or change it, and Walt says what it does.
   let tip = ''; const speak = (): void => fill(bubble, h('b', {}, `${X.assistant} `), tip || walt(c));
-  const point = (e: Event): void => { if (e.target === cards) return; const t = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]')?.dataset.tip ?? ''; if (t !== tip) { tip = t; speak(); } };
+  const point = (e: Event): void => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]')?.dataset.tip; if (t && t !== tip) { tip = t; speak(); } };
   cards.addEventListener('pointerover', point); cards.addEventListener('focusin', point); cards.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { tip = ''; speak(); } });
-  const draw = (): void => {
-    scene.sync();
+  const draw = (keep = ''): void => {
+    tip = keep; scene.sync();
     pips.setAttribute('aria-label', `${X.evenings}: ${c.evenings}`); fill(pips, Array.from({ length: Math.max(C.start.evenings, c.evenings) }, (_, i) => moon(i < c.evenings)));
     money.textContent = `$${c.money}`; money.classList.toggle('low', c.money < weekBill(c));
     fill(bar, h('h2', { class: 'wk' }, fmt(X.week, { n: c.week })), menu('phone', X.phone, 'P', wins.p, c.offers.length), menu('tapes', X.tapes, 'T', wins.t), menu('ladder', X.ladder, 'L', wins.l), menu('shop', X.shop, 'S', wins.s),
@@ -81,9 +81,9 @@ export function gymScreen(app: App, report = false): void {
   const card = (m: Boxer): HTMLElement => {
     const r = m.bout ? c.rivals[m.bout.rival] : null; const eve = c.evenings > 0 && m.out === 0; const at = place(c, m.id, m.weight);
     const lim = C.limits[m.weight]; const over = poundsOver(m); const note = workNote(m);
-    const move = (d: number): void => { app.do({ k: 'work', man: m.id, work: WORKS[(WORKS.indexOf(m.work) + d + WORKS.length) % WORKS.length] }); tip = workNote(m); draw(); };
+    const move = (d: number): void => { app.do({ k: 'work', man: m.id, work: WORKS[(WORKS.indexOf(m.work) + d + WORKS.length) % WORKS.length] }); draw(workNote(m)); };
     return h('section', { class: 'card', style: own(m.look.trunks), 'data-man': m.id, 'aria-label': m.name },
-      h('button', { class: 'id', 'data-file': m.id, onclick: () => fileWindow(app, m.id, draw) }, chip(face(m.look)), h('span', {}, h('b', {}, m.name), h('small', {}, `${record(m.rec)}  ${rank(at)}`)), lim && over && !m.out ? h('em', {}, fmt(X.overBy, { n: over })) : null),
+      h('button', { class: 'id', 'data-file': m.id, onclick: () => fileWindow(app, m.id, () => draw()) }, chip(face(m.look)), h('span', {}, h('b', {}, m.name), h('small', {}, `${record(m.rec)}  ${rank(at)}`)), lim && over && !m.out ? h('em', {}, fmt(X.overBy, { n: over })) : null),
       h('p', { class: `date${m.bout?.weeks === 1 ? ' hot' : ''}` }, m.out ? (m.out === 1 ? X.out1 : fmt(X.out, { n: m.out })) : r ? `${fmt(m.bout!.weeks === 1 ? X.thisWeek : X.inWeeks, { name: last(r.name), n: m.bout!.weeks })}${m.bout!.title ? ` ${X.title}` : ''}` : X.noFight),
       h('p', { class: 'state' }, m.out ? '' : looks(m).map((k) => (X.looks as Record<string, string>)[k]).join(' ')),
       m.out ? null : h('div', { class: 'pager', 'data-tip': note }, h('button', { class: 'nudge', 'data-work': 'prev', 'aria-label': `${X.work} -`, onclick: () => move(-1) }, '‹'), h('b', {}, X.works[m.work]), h('button', { class: 'nudge', 'data-work': 'next', 'aria-label': `${X.work} +`, onclick: () => move(1) }, '›')),
@@ -97,7 +97,7 @@ export function gymScreen(app: App, report = false): void {
   app.screen('gym', [], bar, bubble, cards); app.scene = scene; draw();
   app.onKey = (k, down) => {
     if (!down) return; const w = app.panel.querySelector('.modal'); if (w) { if (k === 'Escape' || (k === 'Enter' && !(document.activeElement instanceof HTMLButtonElement))) w.querySelector<HTMLElement>('.shut')?.click(); return; }
-    if (wins[k.toLowerCase()]) wins[k.toLowerCase()](); if (k === 'e' || k === 'E') end(); if (k >= '1' && k <= '3' && c.men[Number(k) - 1]) fileWindow(app, c.men[Number(k) - 1].id, draw);
+    if (wins[k.toLowerCase()]) wins[k.toLowerCase()](); if (k === 'e' || k === 'E') end(); if (k >= '1' && k <= '3' && c.men[Number(k) - 1]) fileWindow(app, c.men[Number(k) - 1].id, () => draw());
   };
 
   // Whoever is waiting: last week's news first, then the door.
