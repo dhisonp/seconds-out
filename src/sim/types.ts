@@ -20,7 +20,7 @@ export interface FighterSetup {
 
 export type CallSpec =
   | { id: string; kind: 'general' }
-  | { id: string; kind: 'answer'; trigger: Trigger; behavior: Behavior; drilled: boolean }
+  | { id: string; kind: 'answer'; trigger: Trigger; behavior: Behavior; drilled: boolean; level?: number }   // level: how well he knows it, 0 to 3; without one, 'drilled' decides
   | { id: string; kind: 'combo'; combo: string };
 
 export interface FightSetup {
@@ -29,6 +29,13 @@ export interface FightSetup {
   calls: CallSpec[];                       // camp calls; general calls are always available
   conditioning: boolean; defense: boolean;
   tape: boolean;                           // tape footage: no coach, no knockdowns, no bell
+  /** How your man arrives on the night, and what the gym has taught him. Left out, he's fresh and knows nothing extra. */
+  form?: Form;
+}
+export interface Form {
+  tank: number; trust: number; swellL: number; swellR: number; cut: number;
+  own: Partial<Record<Behavior, number>>;  // percent chance he answers a habit without being told
+  treatPct: number;                        // how well the corner deals with swelling and cuts
 }
 
 /** A player input. `t` is the engine tick at which it is applied. */

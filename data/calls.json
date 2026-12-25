@@ -10,7 +10,7 @@
     { "id": "go",    "text": "Go now!",    "ticks": 130, "key": "4" }
   ],
   "campKeys": ["5", "6"],
-  "quality": { "drilled": 88, "told": 66, "wrongTrigger": 70 },
+  "quality": { "drilled": 88, "told": 66, "wrongTrigger": 70, "level": [62, 74, 86, 94] },
   "reach": 48,
   "reachCaught": 52,
   "heat": { "perCall": 330, "decay": 1, "slowFrom": 480, "extraMax": 26, "muddleDiv": 22, "muddleMax": 18, "trustLoss": 26 },

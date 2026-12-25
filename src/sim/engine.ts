@@ -34,6 +34,7 @@ export function create(setup: FightSetup): Fight {
     pts: [0, 0], roundKd: [0, 0], cards: [[], [], []], result: null,
   };
   if (setup.conditioning) s.f[0].tank += CAMP.conditioning.tank;
+  if (setup.form) { const m = s.f[0]; const q = setup.form; m.tank = clamp(q.tank, E.stamina.tankMin, E.stamina.max); m.stam = m.tank; m.swellL = q.swellL; m.swellR = q.swellR; m.cut = q.cut; s.coach.trust = q.trust; }
   for (const f of s.f) f.think = E.think.firstWait + rnd(s, E.think.spread);
   for (const h of setup.opp.habits) s.rate[h.behavior] = h.rate;
   return s;
@@ -140,7 +141,7 @@ function offer(s: Fight, setup: FightSetup, i: number, ev: Ev[]): void {
       s.coach.primed = null;
       s.coach.verdict = null;
       answer(s, setup, 0, f.flaw, pr.quality, true, f.fake, ev);
-    } else if (!pr && !f.fake && free(o) && !striking(o) && o.guardUp === 0 && pct(s, E.selfAnswer)) {
+    } else if (!pr && !f.fake && free(o) && !striking(o) && o.guardUp === 0 && pct(s, setup.form?.own[f.flaw] ?? E.selfAnswer)) {
       f.flawUsed = true;
       answer(s, setup, 0, f.flaw, 60, false, false, ev);
     }
@@ -672,7 +673,7 @@ function register(s: Fight, setup: FightSetup, id: string, ev: Ev[]): void {
   const real = HABITS.table.some((h) => h.trigger === spec.trigger && h.behavior === spec.behavior);
   c.primed = {
     id, trigger: spec.trigger, behavior: spec.behavior,
-    quality: !real ? CALLS.quality.wrongTrigger : spec.drilled ? CALLS.quality.drilled : CALLS.quality.told,
+    quality: !real ? CALLS.quality.wrongTrigger : spec.level !== undefined ? CALLS.quality.level[clamp(spec.level, 0, 3)] : spec.drilled ? CALLS.quality.drilled : CALLS.quality.told,
     until: s.tick + CALLS.primed, from: s.tick, drawAt: s.tick + 3,
   };
   if (me.act === 'set') { me.q = []; me.stepIn = 0; me.combo = 0; setAct(me, 'guard', 0); me.think = 30; }
@@ -734,7 +735,8 @@ function cornerTick(s: Fight, setup: FightSetup, inputs: Input[], ev: Ev[]): voi
     if (inp.k === 'corner' && c.left > 0) {
       c.left--;
       if (inp.act === 'treat') {
-        me.swellL = Math.max(0, me.swellL - CORNER.treat.swell); me.swellR = Math.max(0, me.swellR - CORNER.treat.swell); me.cut = Math.max(0, me.cut - CORNER.treat.cut);
+        const k = setup.form?.treatPct ?? 100; const sw = idiv(CORNER.treat.swell * k, 100);
+        me.swellL = Math.max(0, me.swellL - sw); me.swellR = Math.max(0, me.swellR - sw); me.cut = Math.max(0, me.cut - idiv(CORNER.treat.cut * k, 100));
       } else if (inp.act === 'breathe') { me.tank = Math.min(E.stamina.max, me.tank + CORNER.breathe.tank); me.stam = Math.min(me.tank, me.stam + CORNER.breathe.stam); }
       else if (inp.act === 'plan') s.plan = inp.plan;
       else {

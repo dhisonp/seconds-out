@@ -1,0 +1,47 @@
+{
+  "_note": "The manager's side of the game. Money in dollars, weights in pounds, everything a whole number. Stats inside a man are kept times ten, so slow gains add up.",
+  "start": { "money": 600, "evenings": 3, "stable": 3, "kids": 3 },
+  "rent": 70, "keep": 20, "share": 3,
+  "limits": { "light": 135, "middle": 160, "heavy": 0 },
+  "ladder": {
+    "ranked": 8, "men": 13,
+    "level": { "base": 40, "per": 2, "spread": 5, "champ": 1 },
+    "chin": { "base": 44, "per": 1 },
+    "exploit": { "base": 6, "per": 1 },
+    "noise": [1, 1, 1, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4],
+    "adapt": [ { "upTo": 4, "after": 3, "toRate": 42, "fakeRate": 0 }, { "upTo": 9, "after": 3, "toRate": 28, "fakeRate": 14 }, { "upTo": 99, "after": 1, "toRate": 60, "fakeRate": 13 } ],
+    "real": 70, "false": 15, "drift": 45,
+    "named": [ { "id": "costa", "at": 9 }, { "id": "okafor", "at": 5 }, { "id": "sorel", "at": 0 } ]
+  },
+  "purse": [3600, 1750, 1500, 1300, 1100, 930, 800, 690, 600, 480, 430, 390, 360],
+  "purseSpread": 12,
+  "offers": { "each": 2, "up": 3, "down": 3, "titleFrom": 3, "titlePct": 65, "weeks": [3, 5], "more": { "yes": 50, "no": 30, "pct": 25 }, "time": { "yes": 60, "weeks": 2 }, "rematchWeeks": 3, "rematchPct": 80 },
+  "tapeCost": 20, "mealCost": 15, "reels": 3,
+  "sparCost": 25,
+  "work": {
+    "road":  { "main": "engine",  "side": "feet",    "fresh": -9,  "sharp": -4,  "over": -2, "nick": 0 },
+    "bags":  { "main": "power",   "side": "hands",   "fresh": -15, "sharp": 3,   "over": -1, "nick": 0 },
+    "spar":  { "main": "hands",   "side": "defense", "fresh": -17, "sharp": 24,  "over": -1, "nick": 14 },
+    "slips": { "main": "defense", "side": "feet",    "fresh": -9,  "sharp": 7,   "over": -1, "nick": 0 },
+    "rest":  { "main": "",        "side": "",        "fresh": 34,  "sharp": -13, "over": 1,  "nick": 0 }
+  },
+  "gain": { "main": 14, "side": 7, "over": 24, "tiredFrom": 35, "tiredPct": 40, "fight": 6, "oldFrom": 28, "oldPct": 65 },
+  "strain": { "from": 28, "pct": 14, "weeks": [1, 3] },
+  "heal": { "swell": 22, "cut": 16, "restBonus": 14 },
+  "form": { "tankPer": 34, "sharpDiv": 9, "sweatPerPound": 55, "forfeitPct": 20 },
+  "trust": { "start": 640, "win": 60, "lose": -25, "talk": 90, "burnt": -30, "leave": 170, "called": 8 },
+  "drill": { "own": [10, 16, 27, 42], "clean": 16, "cleanMin": 8, "levels": 3 },
+  "watch": { "notes": 2 },
+  "injured": { "ko": 4, "tko": 3, "lost": 1, "won": 0, "cutFrom": 60, "cutWeeks": 2 },
+  "kid": { "stat": [30, 46], "room": [10, 24], "young": 21, "age": [17, 29], "flaw2Pct": 45, "flawRate": [50, 68], "walkInPct": 16, "sameWeightPct": 45 },
+  "event": { "pct": 34 },
+  "grace": 2,
+  "gear": {
+    "bags":  { "cost": 250, "gainPct": 150 },
+    "hats":  { "cost": 180 },
+    "scale": { "cost": 350, "sweatPct": 40 },
+    "cuts":  { "cost": 450, "treatPct": 170 },
+    "tapes": { "cost": 300 },
+    "sign":  { "cost": 150, "walkInPct": 34 }
+  }
+}

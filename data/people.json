@@ -1,0 +1,34 @@
+{
+  "_note": "Invented people. No name here is meant to be a real boxer's. 'can' lists the triggers a style produces often enough to be seen on tape.",
+  "names": ["Vic Darrow", "Emil Kask", "Hector Beltrane", "Lonnie Pruett", "Dez Whitcombe", "Paulie Marchand", "Rashad Colby", "Owen Tiernan", "Nico Ferrand", "Cyrus Belling", "Marcel Toussard", "Jae Hollis", "Gil Santoro", "Abel Nkemba", "Wes Tolliver", "Dimi Petrakos", "Curtis Yarrow", "Leon Batiste", "Frankie Dell", "Oscar Lindqvist", "Tariq Osei", "Manny Quiles", "Bo Hathaway", "Stefan Rusk", "Ellis Crane", "Diego Marrow", "Pat Conroy", "Yusuf Demir", "Hal Brubeck", "Tino Vassallo", "Clyde Emerson", "Ivo Marek", "Sonny Laird", "Kwame Addo", "Ned Fallon", "Rico Estrela", "Amos Pell", "Jonah Reyes", "Theo Vance", "Lou Castellan"],
+  "nicks": ["the Ferryman", "Two Coats", "the Deacon", "Slow Train", "the Locksmith", "Sunday", "the Barber", "Half Past", "the Mule", "Copper", "the Tailor", "Nails", "the Postman", "Lights", "the Accountant", "Brick", "the Fiddler", "Doorstep", "the Milkman", "Rain", "the Undertaker", "Cold Tea", "the Roofer", "Pockets", "the Usher", "Longshore", "the Grocer", "Ditch", "the Bellboy", "Tenpenny", "the Preacher", "Short Fuse", "the Lodger", "Hatbox", "the Janitor", "Overcoat"],
+  "kids": ["Benny Oakes", "Marcus Tillery", "Joey Lisbon", "Dell Rivers", "Anton Weiss", "Caleb Stroud", "Rafa Moreno", "Tomas Birk", "Jesse Amory", "Omar Haddix", "Finn Garrity", "Micah Dunn", "Sol Abrams", "Eli Navarro", "Cass Porter", "Denny Vogel"],
+  "styles": {
+    "walker":  { "tag": ["Comes straight at you.", "Walks you down all night."], "can": ["jab", "flurry", "reset", "cross"],
+      "range": 1430, "tempo": 104, "cue": 40, "slip": 14, "counter": 20, "press": 34, "body": 16, "combos": [ {"w":30,"c":"1"}, {"w":24,"c":"1 1"}, {"w":18,"c":"1 2"}, {"w":6,"c":"2"}, {"w":14,"c":"1 2 3 2"}, {"w":12,"c":"1 1 2 3 2"} ] },
+    "tidy":    { "tag": ["Tidy. Lets you think you're winning.", "Neat and tidy. Never in a hurry."], "can": ["jab", "pressure", "cross", "reset"],
+      "range": 1490, "tempo": 100, "cue": 36, "slip": 24, "counter": 30, "press": 22, "body": 20, "combos": [ {"w":34,"c":"1"}, {"w":22,"c":"1 1"}, {"w":22,"c":"1 2"}, {"w":7,"c":"2"}, {"w":8,"c":"1 2 3b"}, {"w":7,"c":"1 2 3 2"} ] },
+    "cagey":   { "tag": ["Seen everything twice.", "Waits for you to be stupid."], "can": ["slip", "reset", "cross", "flurry"],
+      "range": 1500, "tempo": 98, "cue": 30, "slip": 46, "counter": 34, "press": 22, "body": 24, "combos": [ {"w":26,"c":"1"}, {"w":14,"c":"1 1"}, {"w":26,"c":"1 2"}, {"w":14,"c":"2"}, {"w":10,"c":"1 2 3"}, {"w":12,"c":"2 3 2 3b"} ] },
+    "puncher": { "tag": ["One good right hand and he knows it.", "Hits like he's owed money."], "can": ["cross", "jab", "reset", "flurry"],
+      "range": 1450, "tempo": 92, "cue": 36, "slip": 18, "counter": 26, "press": 30, "body": 22, "combos": [ {"w":26,"c":"1"}, {"w":30,"c":"1 2"}, {"w":18,"c":"2"}, {"w":6,"c":"2 3"}, {"w":22,"c":"1 2 3 2"} ] }
+  },
+  "trunks": ["red", "blue", "gold", "black", "teal", "green", "white", "grey"],
+  "trims": ["white", "gold", "black", "cream", "red", "teal"],
+  "gloveCols": ["red", "blue", "black", "gold", "teal", "white", "green", "brown"],
+  "skins": ["s1", "s2", "s3", "s4"],
+  "hairs": ["short", "curly", "flat", "bald"],
+  "hairColors": ["black", "black", "brown", "ginger", "grey"],
+  "builds": ["medium", "stocky", "tall", "lean"],
+  "from": {
+    "young": ["Just out of school. Runs here from across town.", "Two amateur bouts and a lot of talk.", "His uncle boxed. He says that counts.", "Hasn't missed a morning in a month."],
+    "older": ["Six years on the docks. Never had a trainer.", "Twenty amateur bouts, then he stopped. Now he's back.", "Moves furniture all day and still turns up.", "Won some, lost some, all for nothing. Wants a proper corner."]
+  },
+  "places": [
+    ["The Harbor Arena, New York"],
+    ["The Lyric Theatre, Philadelphia", "Union Hall, Boston"],
+    ["The Armory, Newark", "The Ice House, Bridgeport", "The Armory, Trenton"],
+    ["St. Anne's Hall, Paterson", "The Elks Lodge, Camden", "The Bus Depot, Yonkers"]
+  ],
+  "walt": "Walt"
+}
