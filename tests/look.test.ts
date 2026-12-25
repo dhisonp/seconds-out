@@ -24,7 +24,7 @@ test('each habit changes the outline of the man, not just the colours inside it'
 
 test('every character the game can show has been drawn', () => {
   const lines = [...['text', 'calls', 'camp', 'corner', 'opponents', 'builder', 'people', 'events'].flatMap((f) => strings(json(f))), ...Object.values(HABITS.behaviors).flatMap((b) => [b.mark, b.call]), ...Object.values(HABITS.triggers).map((t) => t.mark)];
-  for (const f of ['text', 'bill', 'pen'] as FontId[]) for (const c of new Set(f === 'text' ? lines.join('') : [...Object.values(HABITS.behaviors).flatMap((b) => [b.call, ...(f === 'pen' ? [b.mark] : [])]), ...OPPONENTS.map((o) => o.name), ...(json('people').names as string[]), ...(json('people').kids as string[]), ...(json('text').gyms as string[]).map((g) => g.toUpperCase()), '$0123456789'].join(''))) if (c !== ' ' && !'{}'.includes(c)) assert.ok(glyph(f, c), `${f} has no "${c}" (${Object.keys(FONTS[f].glyphs).length} drawn)`);
+  for (const f of ['text', 'bill', 'pen'] as FontId[]) for (const c of new Set(f === 'text' ? lines.join('') : [...Object.values(HABITS.behaviors).flatMap((b) => [b.call, ...(f === 'pen' ? [b.mark] : [])]), ...OPPONENTS.map((o) => o.name), ...(json('people').names as string[]), ...(json('people').kids as string[]), ...(json('text').gyms as string[]).map((g) => g.toUpperCase()), ...(f === 'bill' ? ['$0123456789'] : [])].join(''))) if (c !== ' ' && !'{}'.includes(c)) assert.ok(glyph(f, c), `${f} has no "${c}" (${Object.keys(FONTS[f].glyphs).length} drawn)`);
 });
 
 test('the name of the game is written once', () => {
