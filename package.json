@@ -7,12 +7,14 @@
     "check": "tsc --noEmit",
     "test": "node --test tests/*.test.ts",
     "balance": "node tools/balance.ts",
+    "fighters": "node tools/fighters.ts",
     "clips": "node tools/findclips.ts",
     "golden": "node tools/golden.ts",
-    "shots": "node tools/shots.ts",
+    "shots": "node tools/playthrough.ts phone --shots && node tools/playthrough.ts laptop --shots",
     "play": "node tools/playthrough.ts",
     "sprites": "node tools/sprites.ts",
-    "video": "node tools/capture.ts"
+    "habits": "node tools/habitsheet.ts",
+    "video": "node tools/capture.ts gameplay && node tools/capture.ts tour"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

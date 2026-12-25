@@ -47,7 +47,7 @@ export function afterScreen(app: App): void {
 
   const rows: HTMLElement[] = []; let firstQ: Shown[] | null = null;
   const row = (t: Trigger, b: Behavior, verdict: string, stat: string, list: Shown[], cls: string): void => {
-    const q = queue(list); let i = 0;
+    const q = queue(list); let i = q.length > 1 && !firstQ ? 1 : 0;      // the first one is already playing
     if (q.length && !firstQ) firstQ = q;
     rows.push(h('div', { class: `truth ${cls}` }, h('p', { class: 'pen' }, sentence(t, b)), h('div', {}, h('p', { class: 'verd' }, verdict), stat ? h('p', { class: 'aside' }, stat) : null),
       q.length ? h('button', { class: 'plain small', 'data-watch': b, onclick: () => { show(q[i % q.length]); i++; } }, X.watch) : null));

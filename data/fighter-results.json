@@ -1,0 +1,326 @@
+[
+ {
+  "opp": 0,
+  "weight": "light",
+  "flaw": false,
+  "bot": "silent",
+  "n": 500,
+  "w": 308,
+  "stopped": 12
+ },
+ {
+  "opp": 0,
+  "weight": "light",
+  "flaw": false,
+  "bot": "good",
+  "n": 500,
+  "w": 479,
+  "stopped": 13
+ },
+ {
+  "opp": 0,
+  "weight": "light",
+  "flaw": true,
+  "bot": "silent",
+  "n": 500,
+  "w": 309,
+  "stopped": 13
+ },
+ {
+  "opp": 0,
+  "weight": "light",
+  "flaw": true,
+  "bot": "good",
+  "n": 500,
+  "w": 488,
+  "stopped": 9
+ },
+ {
+  "opp": 0,
+  "weight": "middle",
+  "flaw": false,
+  "bot": "silent",
+  "n": 500,
+  "w": 285,
+  "stopped": 24
+ },
+ {
+  "opp": 0,
+  "weight": "middle",
+  "flaw": false,
+  "bot": "good",
+  "n": 500,
+  "w": 473,
+  "stopped": 24
+ },
+ {
+  "opp": 0,
+  "weight": "middle",
+  "flaw": true,
+  "bot": "silent",
+  "n": 500,
+  "w": 288,
+  "stopped": 22
+ },
+ {
+  "opp": 0,
+  "weight": "middle",
+  "flaw": true,
+  "bot": "good",
+  "n": 500,
+  "w": 466,
+  "stopped": 30
+ },
+ {
+  "opp": 0,
+  "weight": "heavy",
+  "flaw": false,
+  "bot": "silent",
+  "n": 500,
+  "w": 243,
+  "stopped": 49
+ },
+ {
+  "opp": 0,
+  "weight": "heavy",
+  "flaw": false,
+  "bot": "good",
+  "n": 500,
+  "w": 453,
+  "stopped": 42
+ },
+ {
+  "opp": 0,
+  "weight": "heavy",
+  "flaw": true,
+  "bot": "silent",
+  "n": 500,
+  "w": 264,
+  "stopped": 43
+ },
+ {
+  "opp": 0,
+  "weight": "heavy",
+  "flaw": true,
+  "bot": "good",
+  "n": 500,
+  "w": 451,
+  "stopped": 42
+ },
+ {
+  "opp": 1,
+  "weight": "light",
+  "flaw": false,
+  "bot": "silent",
+  "n": 500,
+  "w": 225,
+  "stopped": 12
+ },
+ {
+  "opp": 1,
+  "weight": "light",
+  "flaw": false,
+  "bot": "good",
+  "n": 500,
+  "w": 364,
+  "stopped": 15
+ },
+ {
+  "opp": 1,
+  "weight": "light",
+  "flaw": true,
+  "bot": "silent",
+  "n": 500,
+  "w": 220,
+  "stopped": 6
+ },
+ {
+  "opp": 1,
+  "weight": "light",
+  "flaw": true,
+  "bot": "good",
+  "n": 500,
+  "w": 365,
+  "stopped": 11
+ },
+ {
+  "opp": 1,
+  "weight": "middle",
+  "flaw": false,
+  "bot": "silent",
+  "n": 500,
+  "w": 195,
+  "stopped": 12
+ },
+ {
+  "opp": 1,
+  "weight": "middle",
+  "flaw": false,
+  "bot": "good",
+  "n": 500,
+  "w": 351,
+  "stopped": 56
+ },
+ {
+  "opp": 1,
+  "weight": "middle",
+  "flaw": true,
+  "bot": "silent",
+  "n": 500,
+  "w": 212,
+  "stopped": 16
+ },
+ {
+  "opp": 1,
+  "weight": "middle",
+  "flaw": true,
+  "bot": "good",
+  "n": 500,
+  "w": 338,
+  "stopped": 60
+ },
+ {
+  "opp": 1,
+  "weight": "heavy",
+  "flaw": false,
+  "bot": "silent",
+  "n": 500,
+  "w": 197,
+  "stopped": 30
+ },
+ {
+  "opp": 1,
+  "weight": "heavy",
+  "flaw": false,
+  "bot": "good",
+  "n": 500,
+  "w": 317,
+  "stopped": 118
+ },
+ {
+  "opp": 1,
+  "weight": "heavy",
+  "flaw": true,
+  "bot": "silent",
+  "n": 500,
+  "w": 202,
+  "stopped": 42
+ },
+ {
+  "opp": 1,
+  "weight": "heavy",
+  "flaw": true,
+  "bot": "good",
+  "n": 500,
+  "w": 330,
+  "stopped": 98
+ },
+ {
+  "opp": 2,
+  "weight": "light",
+  "flaw": false,
+  "bot": "silent",
+  "n": 500,
+  "w": 189,
+  "stopped": 6
+ },
+ {
+  "opp": 2,
+  "weight": "light",
+  "flaw": false,
+  "bot": "good",
+  "n": 500,
+  "w": 249,
+  "stopped": 11
+ },
+ {
+  "opp": 2,
+  "weight": "light",
+  "flaw": true,
+  "bot": "silent",
+  "n": 500,
+  "w": 179,
+  "stopped": 14
+ },
+ {
+  "opp": 2,
+  "weight": "light",
+  "flaw": true,
+  "bot": "good",
+  "n": 500,
+  "w": 266,
+  "stopped": 13
+ },
+ {
+  "opp": 2,
+  "weight": "middle",
+  "flaw": false,
+  "bot": "silent",
+  "n": 500,
+  "w": 169,
+  "stopped": 22
+ },
+ {
+  "opp": 2,
+  "weight": "middle",
+  "flaw": false,
+  "bot": "good",
+  "n": 500,
+  "w": 258,
+  "stopped": 59
+ },
+ {
+  "opp": 2,
+  "weight": "middle",
+  "flaw": true,
+  "bot": "silent",
+  "n": 500,
+  "w": 159,
+  "stopped": 32
+ },
+ {
+  "opp": 2,
+  "weight": "middle",
+  "flaw": true,
+  "bot": "good",
+  "n": 500,
+  "w": 283,
+  "stopped": 55
+ },
+ {
+  "opp": 2,
+  "weight": "heavy",
+  "flaw": false,
+  "bot": "silent",
+  "n": 500,
+  "w": 145,
+  "stopped": 48
+ },
+ {
+  "opp": 2,
+  "weight": "heavy",
+  "flaw": false,
+  "bot": "good",
+  "n": 500,
+  "w": 310,
+  "stopped": 103
+ },
+ {
+  "opp": 2,
+  "weight": "heavy",
+  "flaw": true,
+  "bot": "silent",
+  "n": 500,
+  "w": 151,
+  "stopped": 63
+ },
+ {
+  "opp": 2,
+  "weight": "heavy",
+  "flaw": true,
+  "bot": "good",
+  "n": 500,
+  "w": 318,
+  "stopped": 111
+ }
+]
