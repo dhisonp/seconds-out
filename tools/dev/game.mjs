@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)(execSync('npm root -g').toSt
 export async function openGame({ w = 390, h = 844, dpr = 1, seed = 11, manual = true, reduced = false, mobile = false } = {}) {
   const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, reducedMotion: reduced ? 'reduce' : 'no-preference', hasTouch: mobile });
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(); page.setDefaultTimeout(4000);
   const errors = []; const requests = [];
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   page.on('pageerror', (e) => errors.push('PAGEERROR ' + e.message + ' ' + String(e.stack).split('\n').slice(1, 5).join(' < ')));

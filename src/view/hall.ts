@@ -5,10 +5,10 @@ import { INK, ramp } from './man.ts';
 
 const K = look.stage; const W = K.layer[0]; const H = K.layer[1]; const G = K.ground; const MID = W / 2;
 const C = look.place as Record<string, string>;
-const c = (n: string): Col => hex(C[n]);
+export const c = (n: string): Col => hex(C[n]);
 
 /** Small repeatable random numbers, so the hall is the same every time. */
-const dice = (seed: number): ((n: number) => number) => { let h = seed | 0; return (n) => { h = (Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) + 0x9e3779b9) | 0; return ((h ^ (h >>> 13)) >>> 0) % n; }; };
+export const dice = (seed: number): ((n: number) => number) => { let h = seed | 0; return (n) => { h = (Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) + 0x9e3779b9) | 0; return ((h ^ (h >>> 13)) >>> 0) % n; }; };
 
 /** Vertical fade, one colour to a line, the way a handheld changes its backdrop as the screen is drawn. */
 function fade(p: Px, y0: number, y1: number, cols: Col[], x0 = 0, x1 = p.w): void {
@@ -18,7 +18,7 @@ function fade(p: Px, y0: number, y1: number, cols: Col[], x0 = 0, x1 = p.w): voi
   }
 }
 /** Light you can see through, 0 to 16. */
-const mist = (p: Px, x: number, y: number, k: number, col: Col): void => { const c0 = p.get(x, y); if (c0 && k >= 0.5) p.set(x, y, blend(c0, col, k)); };
+export const mist = (p: Px, x: number, y: number, k: number, col: Col): void => { const c0 = p.get(x, y); if (c0 && k >= 0.5) p.set(x, y, blend(c0, col, k)); };
 
 export interface Place { back: Px; mid: Px[]; ring: Px }
 
@@ -85,7 +85,7 @@ function crowd(mood: 0 | 1 | 2): Px {
 
 // ------------------------------------------------------------------- the gym
 
-const POSTER = ['3333333333333', '3000000000003', '3011111111103', '3222222222223', '3222002200223', '3220022002223', '3222000022223', '3220222202223', '3200222200223', '3222222222223', '3011111111103', '3000000000003', '3333333333333'];
+export const POSTER = ['3333333333333', '3000000000003', '3011111111103', '3222222222223', '3222002200223', '3220022002223', '3222000022223', '3220222202223', '3200222200223', '3222222222223', '3011111111103', '3000000000003', '3333333333333'];
 
 function gymBack(): Px {
   const p = new Px(W, H); const d = dice(21); const floor = G - K.farEdge - 2;

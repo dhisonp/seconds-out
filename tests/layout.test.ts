@@ -9,13 +9,15 @@ const WINDOWS: [string, number, number, number][] = [
   ['iPad 11', 834, 1210, 2], ['iPad 11 on its side', 1210, 834, 2], ['iPad 13', 1032, 1376, 2], ['iPad 13 on its side', 1376, 1032, 2], ['iPad half', 590, 820, 2], ['iPad third', 375, 1180, 2],
   ['small Mac window', 800, 560, 2], ['Mac', 1440, 900, 2], ['big Mac', 1728, 1117, 2], ['tall Mac window', 700, 1000, 2], ['Mac on a big display', 2560, 1300, 1],
 ];
-const PAGES = ['title', 'builder', 'builder2', 'tape', 'camp', 'fight', 'corner', 'result', 'after'];
+const PAGES = ['title', 'builder', 'builder2', 'gym', 'tape', 'spar', 'kids', 'pads', 'night', 'fight', 'corner', 'radio', 'result', 'after', 'end'];
 
 test('every window gets a ring both men fit in and a bench wide enough to read', () => {
   for (const [name, w, h, dots] of WINDOWS) for (const page of PAGES) {
     const f = layout(w, h, dots, page); const say = `${name}, ${page}: ${JSON.stringify(f)}`;
     assert.equal(f.u * dots, Math.round(f.u * dots), `whole dots. ${say}`);
     assert.ok(f.ring[0] >= 180 && f.ring[1] >= 100, `ring. ${say}`); assert.ok(f.bench[0] >= 185, `bench. ${say}`);
-    assert.equal(f.side ? f.ring[0] + f.bench[0] : f.ring[1] + f.bench[1], f.side ? Math.ceil(w / f.u) : Math.ceil(h / f.u), `nothing left over. ${say}`);
+    const [pw, ph] = [Math.ceil(w / f.u), Math.ceil(h / f.u)];
+    if (f.mode === 'full') assert.deepEqual(f.ring, [pw, ph], `the picture fills it. ${say}`); else assert.equal(f.mode === 'side' ? f.ring[0] + f.bench[0] : f.ring[1] + f.bench[1], f.mode === 'side' ? pw : ph, `nothing left over. ${say}`);
+    if (page === 'gym' && f.mode === 'full') assert.ok(pw >= 400 && ph >= 240, `room for the gym and three cards. ${say}`);
   }
 });

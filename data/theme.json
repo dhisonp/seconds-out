@@ -56,20 +56,62 @@
   "cursor": "#c4cce4",
   "cursoroff": "#8c94b4",
   "stamp": "#f4f1de",
-  "stampback": "#0c0d0acc"
+  "stampback": "#0c0d0acc",
+  "dimmed": "#0c1040c0"
  },
  "backdrop": {
-  "base": { "t1": "#3454ac", "t2": "#3c60bc", "bar": "#20307c", "barlit": "#84b4fc"
+  "base": {
+   "t1": "#3454ac",
+   "t2": "#3c60bc",
+   "bar": "#20307c",
+   "barlit": "#84b4fc"
   },
-  "builder": { "t1": "#1c7464", "t2": "#208070", "bar": "#0c4048", "barlit": "#78e4bc"
+  "builder": {
+   "t1": "#1c7464",
+   "t2": "#208070",
+   "bar": "#0c4048",
+   "barlit": "#78e4bc"
   },
-  "tape": { "t1": "#5444a4", "t2": "#5c4cb0", "bar": "#2c2068", "barlit": "#bca8fc"
+  "tape": {
+   "t1": "#5444a4",
+   "t2": "#5c4cb0",
+   "bar": "#2c2068",
+   "barlit": "#bca8fc"
   },
-  "after": { "t1": "#5444a4", "t2": "#5c4cb0", "bar": "#2c2068", "barlit": "#bca8fc"
+  "after": {
+   "t1": "#5444a4",
+   "t2": "#5c4cb0",
+   "bar": "#2c2068",
+   "barlit": "#bca8fc"
   },
-  "camp": { "t1": "#944438", "t2": "#a04c3c", "bar": "#581c30", "barlit": "#fcb878"
+  "corner": {
+   "t1": "#2c4c9c",
+   "t2": "#3454a8",
+   "bar": "#1c2468"
   },
-  "corner": { "t1": "#2c4c9c", "t2": "#3454a8", "bar": "#1c2468"
+  "pads": {
+   "t1": "#944438",
+   "t2": "#a04c3c",
+   "bar": "#581c30",
+   "barlit": "#fcb878"
+  },
+  "spar": {
+   "t1": "#944438",
+   "t2": "#a04c3c",
+   "bar": "#581c30",
+   "barlit": "#fcb878"
+  },
+  "kids": {
+   "t1": "#1c7464",
+   "t2": "#208070",
+   "bar": "#0c4048",
+   "barlit": "#78e4bc"
+  },
+  "night": {
+   "t1": "#2c4c9c",
+   "t2": "#3454a8",
+   "bar": "#1c2468",
+   "barlit": "#84b4fc"
   }
  }
 }

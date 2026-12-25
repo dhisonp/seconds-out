@@ -88,7 +88,7 @@ export function career(name: string, seed: number, weeks: number, log?: (a: Acti
 }
 
 if (isMainThread && import.meta.main) {
-  const N = Number(process.argv[2] ?? 200); const W = Number(process.argv[3] ?? 60); const names = process.argv[4]?.split(',') ?? Object.keys(PROFILES); const out: Record<string, unknown> = {};
+  const args = process.argv.slice(2).filter((a) => !a.startsWith('--')); const N = Number(args[0] ?? 200); const W = Number(args[1] ?? 60); const names = args[2]?.split(',') ?? Object.keys(PROFILES); const out: Record<string, unknown> = {};
   const cores = Math.max(1, availableParallelism() - 1); const jobs = names.flatMap((n) => Array.from({ length: cores }, (_, k) => ({ n, k }))); const got: Record<string, Outcome[]> = {};
   await Promise.all(Array.from({ length: cores }, async () => { for (;;) { const j = jobs.shift(); if (!j) return; const l = await new Promise<Outcome[]>((ok, no) => { const w = new Worker(new URL(import.meta.url), { workerData: { ...j, N, W, cores } }); w.on('message', ok); w.on('error', no); }); (got[j.n] ??= []).push(...l); } }));
   for (const n of names) {

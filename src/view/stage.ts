@@ -9,8 +9,8 @@ import { drawCorner } from './portrait.ts';
 import { blend, hex, Px, rgb, sprite, type Col } from './px.ts';
 import type { Build } from './rig.ts';
 
-/** burst: seconds since a big moment (negative for none). shake in pixels. solo: the lone man at work in the gym. */
-export interface Shot { time: number; tape?: boolean; gym?: boolean; burst?: number; burstOn?: 0 | 1; calm?: boolean; shake?: number; dark?: number; solo?: boolean; stool?: boolean }
+/** burst: seconds since a big moment (negative for none). shake in pixels. shift: slide everything this far right, to leave room for a menu. solo: the lone man at work in the gym. paint: a scene that draws itself. */
+export interface Shot { time: number; tape?: boolean; gym?: boolean; burst?: number; burstOn?: 0 | 1; calm?: boolean; shake?: number; dark?: number; solo?: boolean; stool?: boolean; shift?: number; paint?: (p: Px) => void }
 
 const K = look.stage; const S = look.man.scale; const FX = art.fx;
 const F = look.fx;
@@ -64,14 +64,14 @@ export class Stage {
     let d = this.memo.get(b); if (!d) { d = drawMan(b, this.looks![who], this.builds[who], i); this.memo.set(b, d); } return d;
   }
 
-  render(fr: Frame, shot: Shot): void {
+  render(fr: Frame | null, shot: Shot): void {
     this.draw(fr, shot);
     if (this.g && this.img) { new Uint32Array(this.img.data.buffer).set(this.px.d); this.g.putImageData(this.img, 0, 0); }
   }
 
   /** The picture itself, with no browser involved. */
-  draw(fr: Frame, shot: Shot): void {
-    this.paint(fr, shot);
+  draw(fr: Frame | null, shot: Shot): void {
+    if (shot.paint) shot.paint(this.px); else if (fr) this.paint(fr, shot);
     const n = F.mosaic[Math.floor(this.since / F.mosaicStep)]; if (!n) return;
     const { w, h, d } = this.px; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d[y * w + x] = d[(y - y % n) * w + x - x % n];
   }
@@ -83,7 +83,7 @@ export class Stage {
     // Where the men's feet go on the picture, and how far the ring has slid.
     const ground = h - Math.max(13, Math.min(32, Math.round((h - 118) * 0.36)));
     const lim = Math.max(0, K.half * S + 58 - w / 2);
-    const view = shot.solo ? 0 : Math.round(Math.max(-lim, Math.min(lim, fr.cam.v * S)));
+    const view = shot.solo ? 0 : Math.round(Math.max(-lim, Math.min(lim, fr.cam.v * S)) - Math.min(shot.shift ?? 0, Math.max(0, (LW - w) / 2 - 8)));
     const jx = shot.shake ? Math.round(Math.sin(shot.time * 71) * shot.shake) : 0; const jy = shot.shake ? Math.round(Math.cos(shot.time * 57) * shot.shake) : 0;
     const top = ground - K.ground + jy; const left = Math.round(w / 2 - LW / 2) + jx;
     const burst = shot.burst ?? -1; const white = burst >= 0 && burst < F.white && !shot.calm; const rays = burst >= F.white && burst < F.rays && !shot.calm;
@@ -102,7 +102,7 @@ export class Stage {
       const d = this.man(fr.f[1], 1, 0); const x = Math.round(w / 2 - 8) + jx; const y = h - Math.max(8, h - ground - 8); this.shadow(x + (d.feet[0][0] + d.feet[1][0]) / 2 - d.ox, y, 1); this.smear(fr, 1, x, y, 0); p.blit(d.s, x - d.ox, y - d.oy);
       this.finish(shot); return;
     }
-    const [ax, ay] = apart(fr.cam.g); const lift = Math.sin(fr.cam.d) * fr.cam.g / 2 * S * K.turnLift; const cx = w / 2 + fr.cam.x * S - view + jx; const cd = Math.cos(fr.cam.d);
+    const [ax, ay] = apart(fr.cam.g); const lift = Math.sin(fr.cam.d) * fr.cam.g / 2 * S * K.turnLift; const cx = w / 2 + fr.cam.x * S - view + jx + Math.max(0, (shot.shift ?? 0) - Math.max(0, (LW - w) / 2 - 8)); const cd = Math.cos(fr.cam.d);
     const at: [number, number][] = [[Math.round(cx + ax / 2 * cd), Math.round(ground + ay / 2 + lift + jy)], [Math.round(cx - ax / 2 * cd), Math.round(ground - ay / 2 - lift + jy)]];
     const show = [!this.hideMe, !this.hideOpp]; const d = [this.man(fr.f[0], 0), this.man(fr.f[1], 1)];
     // Whoever is lower on the picture is nearer, unless a glove has to pass in front of a face.

@@ -1,0 +1,76 @@
+{
+ "careers": 90,
+ "weeks": 60,
+ "results": {
+  "sleepwalker": {
+   "careers": 90,
+   "belt": 0,
+   "broke": 4.4,
+   "beltWeek": null,
+   "won": 16.4,
+   "firstThree": 33.7,
+   "fights": 32.3,
+   "money": 2786,
+   "least": 14.4,
+   "week12": 463,
+   "best": 5,
+   "stats": 51
+  },
+  "ringside": {
+   "careers": 90,
+   "belt": 1.1,
+   "broke": 7.8,
+   "beltWeek": 56,
+   "won": 33.6,
+   "firstThree": 51.5,
+   "fights": 27.9,
+   "money": 1676,
+   "least": 24.4,
+   "week12": 566,
+   "best": 4,
+   "stats": 46
+  },
+  "trainer": {
+   "careers": 90,
+   "belt": 5.6,
+   "broke": 18.9,
+   "beltWeek": 60,
+   "won": 37.8,
+   "firstThree": 76.3,
+   "fights": 30.1,
+   "money": 2674,
+   "least": 47.8,
+   "week12": 234,
+   "best": 4,
+   "stats": 59
+  },
+  "manager": {
+   "careers": 90,
+   "belt": 61.1,
+   "broke": 0,
+   "beltWeek": 43,
+   "won": 48.8,
+   "firstThree": 75.6,
+   "fights": 29.4,
+   "money": 6390,
+   "least": 5.6,
+   "week12": 566,
+   "best": 0,
+   "stats": 59
+  },
+  "complete": {
+   "careers": 90,
+   "belt": 74.4,
+   "broke": 4.4,
+   "beltWeek": 40,
+   "won": 57.4,
+   "firstThree": 78.5,
+   "fights": 25,
+   "money": 5813,
+   "least": 10,
+   "week12": 563,
+   "best": 0,
+   "stats": 58
+  }
+ }
+}

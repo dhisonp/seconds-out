@@ -1,9 +1,12 @@
 // Connects the engine, the view and the screens.
 import T from '../../data/text.json' with { type: 'json' };
 import look from '../../data/look.json' with { type: 'json' };
-import clips from '../../data/clips.json' with { type: 'json' };
-import { fightSetup, isRealHabit, OPPONENTS, PARTNER, preset, tapeSetup, type Camp, type MyFighter } from '../sim/build.ts';
-import type { Behavior, CallSpec, Ev, Fight, FightSetup, Input, Trigger } from '../sim/types.ts';
+import { act, type Action } from '../career/act.ts';
+import { reelSetup, sparSetup } from '../career/night.ts';
+import { findReels, type Reel } from '../career/reels.ts';
+import type { Boxer, Career, Note, Rival } from '../career/types.ts';
+import { PARTNER, type Look } from '../sim/build.ts';
+import type { Behavior, CallSpec, Ev, Fight, FightSetup, Input, Pattern, Trigger, WeightId } from '../sim/types.ts';
 import { fill, h } from '../ui/dom.ts';
 import { buildFor } from '../view/builds.ts';
 import type { Frame } from '../view/animator.ts';
@@ -14,19 +17,22 @@ import { Stage, type Shot } from '../view/stage.ts';
 import { Clip } from './clip.ts';
 import { titleScreen } from '../ui/title.ts';
 
-export interface Mark { trigger: Trigger; behavior: Behavior; clips: number[] }
 /** What the opponent (and your man) showed, tick by tick, for the aftermath. */
 export interface Shown { t: number; f: number; trigger: Trigger; behavior: Behavior; fake: boolean; went: boolean; landed: boolean; called: boolean; clock: number }
 export interface FightLog { setup: FightSetup; inputs: Input[]; end: Fight; shown: Shown[]; triggers: Partial<Record<Trigger, number>> }
 
+/** The fight at hand: who, with what, and what you had written down about him. */
 export interface Session {
-  me: MyFighter; opp: number; marks: Mark[]; camp: Camp; picks: string[]; attempt: number; seed: number; log: FightLog | null; wins: number;
+  me: { name: string; look: Look; weight: WeightId }; foe: { id: string; name: string; nick: string; look: Look; habits: Pattern[]; weight: WeightId };
+  marks: Note[]; flaws: Pattern[]; setup: FightSetup; log: FightLog | null;
+  /** The last bell has gone. Settles up and shows what follows. */
+  over: (log: FightLog) => void;
 }
 
 /** Whatever is on in the ring area right now. */
-export interface Scene { update(dt: number): void; frame(): Frame; shot(): Shot }
+export interface Scene { update(dt: number): void; frame(): Frame | null; shot(): Shot }
 
-export const emptyCamp = (): Camp => ({ calls: [], conditioning: false, defense: false, flaw: false });
+const SLOT = 'seconds-out';
 
 export class App {
   readonly root: HTMLElement;
@@ -39,7 +45,8 @@ export class App {
   scene: Scene | null = null;
   onFrame: (dt: number) => void = () => {};
   onKey: (key: string, down: boolean, e: KeyboardEvent) => void = () => {};
-  session: Session;
+  session!: Session;
+  career: Career | null = null;
   /** Set by tests and the video tool: seconds-by-hand instead of the browser's clock. */
   manual = false;
   time = 0;
@@ -51,7 +58,6 @@ export class App {
     this.ring.append(canvas, this.over);
     root.append(this.ring, this.panel);
     this.stage = new Stage(canvas);
-    this.session = this.fresh(preset());
     addEventListener('resize', () => this.fit());
     const unlock = (): void => this.sound.unlock();
     addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
@@ -60,9 +66,12 @@ export class App {
     this.sound.clock = () => this.time;
   }
 
-  fresh(me: MyFighter): Session {
-    return { me, opp: 0, marks: [], camp: emptyCamp(), picks: [], attempt: 0, seed: this.newSeed(), log: null, wins: 0 };
-  }
+  /** Do something in the career, and put it in the book straight away. */
+  do(a: Action): unknown { const v = act(this.career!, a); this.save(); return v; }
+  save(): void { try { localStorage.setItem(SLOT, JSON.stringify(this.career)); } catch { /* a private window: play on without */ } }
+  saved(): Career | null { try { const c = JSON.parse(localStorage.getItem(SLOT) ?? 'null') as Career | null; return c && c.v === 1 && c.end !== 'broke' ? c : null; } catch { return null; } }
+  forget(): void { try { localStorage.removeItem(SLOT); } catch { /* nothing kept */ } }
+
   newSeed(): number {
     const u = new URLSearchParams(location.search).get('seed');
     return u ? Number(u) : crypto.getRandomValues(new Uint32Array(1))[0] >>> 1;
@@ -93,10 +102,10 @@ export class App {
   /** Fit the screen to the window. Runs on every resize, so a window can change shape in the middle of a round. */
   fit(): void {
     const page = this.root.dataset.screen ?? ''; const f = layout(innerWidth, innerHeight, devicePixelRatio, page === 'builder' && this.root.dataset.step === '2' ? 'builder2' : page);
-    this.root.dataset.side = f.side ? '1' : ''; this.root.dataset.roomy = f.roomy ? '1' : ''; document.documentElement.style.setProperty('--u', `${f.u}px`);
-    this.root.style.gridTemplate = f.side ? `100% / ${f.ring[0] * f.u}px minmax(0, 1fr)` : `${f.ring[1] * f.u}px minmax(0, 1fr) / 100%`;
+    this.root.dataset.mode = f.mode; this.root.dataset.side = f.mode === 'side' ? '1' : ''; this.root.dataset.roomy = f.roomy ? '1' : ''; document.documentElement.style.setProperty('--u', `${f.u}px`);
+    this.root.style.gridTemplate = f.mode === 'full' ? '100% / 100%' : f.mode === 'side' ? `100% / ${f.ring[0] * f.u}px minmax(0, 1fr)` : `${f.ring[1] * f.u}px minmax(0, 1fr) / 100%`;
     this.stage.resize(f.ring[0], f.ring[1], f.u);
-    if (this.scene && this.stage.fighters) this.stage.render(this.scene.frame(), this.scene.shot());
+    if (this.scene) this.stage.render(this.scene.frame(), this.scene.shot());
   }
 
   private typing: ((dt: number) => void) | null = null;
@@ -119,23 +128,24 @@ export class App {
     if (first) { first.tabIndex = -1; first.focus({ preventScroll: true }); }
   }
 
-  dress(tape = false): [Build, Build] {
-    const S = this.session; const o = OPPONENTS[S.opp];
-    const looks = [tape ? PARTNER.look : S.me.look, o.look] as const;
-    this.builds = [buildFor(looks[0], tape ? 'middle' : S.me.weight), buildFor(looks[1], tape ? 'middle' : S.me.weight)];
-    this.stage.setFighters([looks[0], looks[1]], this.builds);
+  /** Who's in the picture: the man on the right, then the man on the left. */
+  dress(right: { look: Look; weight: WeightId }, left: { look: Look; weight: WeightId }): [Build, Build] {
+    this.builds = [buildFor(right.look, right.weight), buildFor(left.look, left.weight)];
+    this.stage.setFighters([right.look, left.look], this.builds);
     return this.builds;
   }
 
-  tapeClip(n: number): Clip {
-    const S = this.session; const c = (clips as Record<string, { seed: number; from: number; len: number }[]>)[OPPONENTS[S.opp].id][n];
-    return new Clip(tapeSetup(c.seed, S.opp), [], c.from, c.len, this.builds);
+  private film = new Map<string, Reel[]>();
+  private cut(key: string, make: () => Reel[]): Reel[] { let v = this.film.get(key); if (!v) { v = make(); this.film.set(key, v); } return v; }
+  /** Reel n of a rival. The same three every time you ask. */
+  reel(r: Rival, n: number): Clip {
+    const seed = this.career!.seed ^ (r.level * 7717 + r.name.length * 131 + WEIGHT[r.weight]); const l = this.cut(`${this.career!.seed}${r.id}`, () => findReels((q) => reelSetup(r, q), r.habits, r.noise, seed >>> 0, 3, 30, look.tape.reels));
+    return new Clip(reelSetup(r, l[n].seed), [], l[n].from, l[n].len, this.builds);
   }
-
-  buildFight(): FightSetup {
-    const S = this.session;
-    S.attempt++;
-    return fightSetup((S.seed + S.attempt * 7919) >>> 0, S.me, S.opp, S.camp);
+  /** A round of sparring with one of your own. A different one each evening. */
+  round(m: Boxer, n: number): Clip {
+    const [x] = this.cut(`${this.career!.seed}${m.id}/${n}`, () => findReels((q) => sparSetup(m, q), m.flaws, [], (m.spar + n * 9973) >>> 0, 1, 20, look.tape.spars));
+    return new Clip(sparSetup(m, x.seed), [], x.from, x.len, this.builds);
   }
 
   /** Did the player write this one down? 2 = exactly, 1 = the move but not the trigger. */
@@ -144,8 +154,10 @@ export class App {
     for (const m of this.session.marks) if (m.behavior === b) v = Math.max(v, m.trigger === t ? 2 : 1);
     return v;
   }
-  isReal(m: { trigger: Trigger; behavior: Behavior }): boolean { return isRealHabit(this.session.opp, m.trigger, m.behavior); }
+  isReal(m: { trigger: Trigger; behavior: Behavior }): boolean { return this.session.foe.habits.some((h) => h.trigger === m.trigger && h.behavior === m.behavior); }
 }
+export const PARTNERED = { look: PARTNER.look, weight: 'middle' as WeightId };
+const WEIGHT: Record<WeightId, number> = { light: 1, middle: 2, heavy: 3 };
 
 export class Recorder {
   readonly shown: Shown[] = [];

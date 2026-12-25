@@ -1,15 +1,12 @@
 // The truth, after the fact: what he really does, and what you did about it.
 import type { App, Shown } from '../app/app.ts';
 import { Clip } from '../app/clip.ts';
-import { OPPONENTS } from '../sim/build.ts';
 import { E as ENGINE } from '../sim/config.ts';
 import type { Behavior, Trigger } from '../sim/types.ts';
 import T from '../../data/text.json' with { type: 'json' };
 import { fill, fmt, h } from './dom.ts';
 import { sentence } from './sheet.ts';
-import { campScreen } from './camp.ts';
-import { tapeScreen } from './tape.ts';
-import { titleScreen } from './title.ts';
+import { gymScreen } from './gym.ts';
 import { clock } from './fight.ts';
 
 const X = T.after;
@@ -22,9 +19,9 @@ const tally = (list: Shown[]): string => {
 };
 
 export function afterScreen(app: App): void {
-  const S = app.session; const log = S.log!; const o = OPPONENTS[S.opp];
+  const S = app.session; const log = S.log!; const o = S.foe;
   app.stage.excite = 0;
-  app.dress();
+  app.dress(S.me, S.foe);
   const won = log.end.result!.winner === 0;
   let clip: Clip | null = null;
   const cap = h('span', { class: 'cap' }); const when = h('span', { class: 'stamp' });
@@ -64,21 +61,16 @@ export function afterScreen(app: App): void {
     const list = his.filter((x) => x.trigger === m.trigger && x.behavior === m.behavior);
     row(m.trigger, m.behavior, list.length ? fmt(X.wrong, { n: times(list.length) }) : X.wrongNever, '', list, 'wrong');
   }
-  if (S.me.flaw) {
-    const list = log.shown.filter((x) => x.f === 0 && x.behavior === S.me.flaw!.behavior);
-    const paid = list.filter((x) => x.landed).length;
-    row(S.me.flaw.trigger, S.me.flaw.behavior, X.yours, list.length ? `${fmt(X.yoursShowed, { n: times(list.length) })} ${paid ? fmt(X.yoursPaid, { l: times(paid) }) : X.yoursSafe}` : X.yoursNone, list.filter((x) => x.landed), 'mine');
+  for (const w of S.flaws) {
+    const list = log.shown.filter((x) => x.f === 0 && x.behavior === w.behavior); const paid = list.filter((x) => x.landed).length; if (!paid) continue;      // only what it cost him; the rest is for you to spot
+    row(w.trigger, w.behavior, X.yours, `${fmt(X.yoursShowed, { n: times(list.length) })} ${fmt(X.yoursPaid, { l: times(paid) })}`, list.filter((x) => x.landed), 'mine');
   }
 
-  const again = (screen: (a: App) => void) => (): void => screen(app);
-  const next = (): void => { S.opp++; S.marks = []; S.attempt = 0; S.log = null; tapeScreen(app); };
-  const lastOne = S.opp >= OPPONENTS.length - 1;
+  const c = app.career!; const m = c.men.find((x) => x.name === S.me.name); const free = !!m && !m.bout && !c.men.some((x) => x.bout?.rival === o.id) && !c.end;
   const foot = h('div', { class: 'row foot' });
-  if (won && !lastOne) fill(foot, h('button', { class: 'go', id: 'nextopp', onclick: next }, `${X.next}: ${OPPONENTS[S.opp + 1].name}`));
-  else if (won) fill(foot, h('button', { class: 'go', id: 'restart', onclick: () => titleScreen(app) }, X.restart));
-  else fill(foot, h('button', { class: 'plain', onclick: again(tapeScreen) }, X.study), h('button', { class: 'go', id: 'rematch', onclick: again(campScreen) }, X.rematch));
+  fill(foot, !won && free ? h('button', { class: 'plain', id: 'rematch', onclick: () => { app.do({ k: 'rematch', man: m!.id, rival: o.id }); gymScreen(app); } }, X.rematch) : null, h('button', { class: 'go', id: 'togym', onclick: () => gymScreen(app) }, X.gym));
 
-  app.screen('after', [h('div', { class: 'hud vhs' }, when), cap], h('div', { class: 'headrow' }, h('h2', {}, X.head, won && lastOne ? h('small', {}, X.champ) : null)), h('div', { class: 'truths' }, rows), foot);
+  app.screen('after', [h('div', { class: 'hud vhs' }, when), cap], h('div', { class: 'headrow' }, h('h2', {}, X.head)), h('div', { class: 'truths' }, rows), foot);
   if (firstQ) show(firstQ[0]);
   else show({ t: Math.max(120, log.end.tick - 200), f: 1, trigger: 'jab', behavior: 'dropRight', fake: false, went: false, landed: false, called: false, clock: 0 });
   // Replays pause at the end for a moment, then run again.

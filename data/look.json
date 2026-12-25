@@ -1,6 +1,6 @@
 {
   "_note": "Everything about how it looks. Ramps run shadow, mid, light, highlight.",
-  "pixel": { "wide": 190, "tall": 380, "sideWide": 390, "sideTall": 262, "min": 2, "max": 6, "turn": 1.1, "sideMin": 640, "roomy": 250, "squat": 330 },
+  "pixel": { "wide": 190, "tall": 380, "bold": [390, 250], "fine": [440, 266], "min": 2, "max": 6, "turn": 1.1, "sideMin": 640, "roomy": 250, "squat": 330 },
   "skeleton": { "hip": 0.93, "spineLow": 0.20, "spineHigh": 0.32, "head": 0.185, "shoulder": 0.195, "shoulderDrop": 0.045, "upperArm": 0.29, "foreArm": 0.25, "gloveOut": 0.10, "hipWidth": 0.10, "thigh": 0.45, "shin": 0.42, "ankle": 0.075 },
   "builds": {
     "medium": { "h": 1.0,  "w": 1.0,  "arm": 1.0,  "leg": 1.0,  "muscle": 1.0,  "belly": 1.0 },
@@ -39,7 +39,7 @@
   },
   "fx": { "white": 0.06, "rays": 0.24, "hush": 1.2, "freeze": 230, "shake": 4, "star": 0.34, "whiteCol": "#fff7ea", "hitCol": "#f44034", "rayA": "#f44034", "rayB": "#fcd444", "sweat": "#d4f4ff", "shadow": "#202058", "shade": 8, "mosaic": [14, 10, 7, 5, 3, 2], "mosaicStep": 0.05, "letters": 45 },
   "corner": { "sitting": 116, "neck": 24, "fps": 10, "breathSlow": 2.1, "breathFast": 6.2, "light": [-0.42, -0.6, 0.68], "cuts": [0.1, 0.5, 0.9], "faceCuts": [0.12, 0.5, 0.9], "crease": 3.2 },
-  "tape": { "keep": 0.36, "line": 0.86, "ramp": ["#12140f", "#23271c", "#3a4030", "#565d45", "#747a5c", "#959973", "#b5b68c", "#d2d1a8", "#ecead0"] },
+  "tape": { "reels": [660, 840, 1000], "spars": [900, 1100], "keep": 0.36, "line": 0.86, "ramp": ["#12140f", "#23271c", "#3a4030", "#565d45", "#747a5c", "#959973", "#b5b68c", "#d2d1a8", "#ecead0"] },
   "crowd": [
     { "coat": ["#2c2468", "#34286c", "#282c70"], "face": ["#5c4884", "#54407c"], "hair": ["#1c1850"], "line": "#181448", "rim": "#443888", "shirt": "#443888" },
     { "coat": ["#443484", "#5c347c", "#2c4890"], "face": ["#a46884", "#84507c", "#b47c88"], "hair": ["#241c50", "#4c2850"], "line": "#1c184c", "rim": "#6c5cac", "shirt": "#9c94cc" },
@@ -57,7 +57,10 @@
   },
   "outline": "#181430",
   "sign": ["cream", "red"],
-  "layout": { "title": 0.56, "builder": 0.42, "builder2": 0.33, "tape": 0.43, "camp": 0.3, "fight": 0.53, "corner": 0.44, "result": 0.48, "after": 0.43, "side": [205, 0.48, 216], "name": 44 },
+  "layout": { "title": 0.56, "builder": 0.42, "builder2": 0.33, "tape": 0.43, "camp": 0.3, "fight": 0.53, "corner": 0.44, "result": 0.48, "after": 0.43, "gym": 0.36, "night": 0.4, "radio": 0.36, "end": 0.45, "pads": 0.42, "spar": 0.43, "kids": 0.43, "side": [205, 0.5, 242], "deck": { "across": 440, "one": 64, "two": 86, "most": 236, "bold": 180 }, "name": 44,
+    "wide": { "title": "full", "gym": "full", "radio": "full", "end": "full", "fight": "deck" } },
+  "title": { "shift": 96 },
+  "room": { "head": 28, "foot": 104, "front": 12, "wall": 34, "desk": 92, "ring": [0.35, 138, 214], "ringUp": 26, "gap": 1.25, "pan": { "least": 400, "speed": 22, "stop": 4 }, "night": "#0c1040", "nightDeep": 9 },
   "stage": { "half": 2.45, "settle": 0.045, "maxTurn": 26, "slide": 0.09, "pan": 0.07, "downLook": 0.55, "pairLook": -0.3, "downPan": 0.06, "cleanForce": 15, "turnLift": 0.6, "hold": 3, "holdSlow": 2, "layer": [660, 320], "ground": 276, "farEdge": 36, "ropes": [17, 32, 47, 62], "edge": 178, "crowdSlide": 0.6, "backSlide": 0.32 },
   "man": {
     "scale": 57, "view": 22, "ground": 0.27, "sheet": [190, 150], "floor": 14, "headStep": 0.2, "headDrop": 7, "chin": 0.24,

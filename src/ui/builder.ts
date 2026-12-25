@@ -8,7 +8,8 @@ import look from '../../data/look.json' with { type: 'json' };
 import { chip, face } from '../view/badge.ts';
 import { web } from '../view/px.ts';
 import { fill, h } from './dom.ts';
-import { tapeScreen } from './tape.ts';
+import { newCareer } from '../career/week.ts';
+import { gymScreen } from './gym.ts';
 import { titleScreen } from './title.ts';
 
 const B = T.builder;
@@ -18,7 +19,7 @@ export function builderScreen(app: App): void {
   const stats = BUILDER.stats as Stat[];
   const looks = BUILDER.looks as Look[];
   const flawPick = [0, 1, 2, 3, 4, 5, 6, 7];
-  let step = 0; let nameAt = 0; let lookAt = 0; let flaw = -1;
+  let step = 0; let gymAt = app.roll(T.gyms.length); let nameAt = 0; let lookAt = 0; let flaw = -1;
   const pts = Object.fromEntries(stats.map((s) => [s, 2])) as Record<Stat, number>;
   let weight: WeightId = 'middle';
   const budget = (): number => BUILDER.points + (flaw >= 0 ? BUILDER.flawPoints : 0);
@@ -29,7 +30,7 @@ export function builderScreen(app: App): void {
   const foot = h('div', { class: 'row foot' });
   const head = h('div', { class: 'headrow' });
 
-  const dress = (): void => { app.session.me = me(); app.session.opp = 0; app.scene = new Shadow(app.dress()); app.stage.hideOpp = true; };
+  const dress = (): void => { const m = me(); app.scene = new Shadow(app.dress(m, m)); app.stage.hideOpp = true; };
 
   const pager = (label: string, value: string, by: (d: number) => void): HTMLElement => h('div', { class: 'pager' },
     h('span', { class: 'lab' }, label), h('button', { class: 'nudge', 'aria-label': `${label} -`, onclick: () => by(-1) }, '‹'), h('b', {}, value), h('button', { class: 'nudge', 'aria-label': `${label} +`, onclick: () => by(1) }, '›'));
@@ -39,6 +40,7 @@ export function builderScreen(app: App): void {
     fill(head, h('h2', {}, [B.who, B.make, B.flaw][step]), h('button', { class: 'plain small', id: 'surprise', onclick: surprise }, B.surprise));
     if (step === 0) {
       fill(body,
+        pager(B.gym, T.gyms[gymAt], (d) => { gymAt = (gymAt + d + T.gyms.length) % T.gyms.length; draw(); }),
         pager(B.name, BUILDER.names[nameAt], (d) => { nameAt = (nameAt + d + BUILDER.names.length) % BUILDER.names.length; draw(); }),
         h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': B.look }, looks.map((l, i) => h('button', { class: 'swatch', role: 'radio', 'aria-checked': String(i === lookAt), 'aria-label': `${B.look} ${i + 1}`, onclick: () => { lookAt = i; dress(); draw(); } },
           chip(face(l)), h('i', { style: `background:${web(ramps[l.trunks][2])};border-color:${web(ramps[l.trim][2])}` })))),
@@ -68,7 +70,7 @@ export function builderScreen(app: App): void {
     while (left() > 0) { const s = stats[rnd(6)]; if (pts[s] < 4) pts[s]++; }
     step = 2; dress(); draw();
   };
-  const sign = (): void => { app.session = app.fresh(me()); tapeScreen(app); };
+  const sign = (): void => { app.career = newCareer(app.newSeed(), T.gyms[gymAt], me(), true); app.save(); gymScreen(app); };
   app.screen('builder', [], head, body, foot);
   dress(); draw();
 }

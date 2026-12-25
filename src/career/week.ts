@@ -21,7 +21,7 @@ export function newCareer(seed: number, gym: string, me: MyFighter, made: boolea
     const r: Rival = who ? namedRival(c, who.id, w, level) : makeRival(c, w, level, taken);
     c.rivals[r.id] = r; c.ladder[w].push(r.id);
   }
-  c.men.push(firstMan(c, me, made));
+  c.men.push(firstMan(c, me, made)); c.men[0].work = 'bags';
   for (let i = 0; i < C.start.kids; i++) c.kids.push(makeKid(c, WEIGHTS[(WEIGHTS.indexOf(me.weight) + i) % 3], me.look.trunks));
   phone(c);
   return c;
@@ -92,7 +92,7 @@ export function phone(c: Career): void {
     const lad = c.ladder[m.weight]; const O = C.offers; const mine = Math.min(place(c, m.id, m.weight), C.ladder.ranked + 1);
     const ok = (i: number): boolean => i >= 0 && i < lad.length && !!c.rivals[lad[i]] && !booked(c, lad[i]) && !c.offers.some((o) => o.rival === lad[i]);
     const up: number[] = []; const down: number[] = [];
-    for (let i = Math.max(mine === 0 || mine <= O.titleFrom ? 0 : 1, mine - O.up); i < mine; i++) if (ok(i)) up.push(i);
+    for (let i = Math.max(mine === 0 || (mine <= O.titleFrom && m.rec.w >= O.titleWins) ? 0 : 1, mine - O.up); i < mine; i++) if (ok(i)) up.push(i);
     for (let i = mine; i <= mine + O.down; i++) if (ok(i)) down.push(i);
     const take = (l: number[]): void => { if (l.length) c.offers.push(offerFor(c, m, lad[l.splice(roll(c, l.length), 1)[0]])); };
     // One step up and one at his own level. The champion rings when he feels like it.
@@ -183,7 +183,7 @@ export function openWeek(c: Career): void {
     if (!c.men.length) for (const w of WEIGHTS) if (c.kids[0].weight !== w) c.kids.push(makeKid(c, w));
   } else if (roll(c, 100) < C.event.pct) knock(c);
 }
-export function takeKid(c: Career, n: number): void { const k = c.kids[n]; if (k && c.men.length < C.start.stable) { c.men.push(k); c.kids = []; const mine = c.offers; phone(c); c.offers = mine.concat(c.offers.filter((o) => o.man === k.id && !mine.some((x) => x.rival === o.rival))); } }
+export function takeKid(c: Career, n: number): void { const k = c.kids[n]; if (k && c.men.length < C.start.stable) { k.work = (['bags', 'road', 'slips'] as const).find((w) => !c.men.some((m) => m.work === w)) ?? 'road'; c.men.push(k); c.kids = []; const mine = c.offers; phone(c); c.offers = mine.concat(c.offers.filter((o) => o.man === k.id && !mine.some((x) => x.rival === o.rival))); } }
 export function letGo(c: Career, id: string): void { c.men = c.men.filter((m) => m.id !== id); c.offers = c.offers.filter((o) => o.man !== id); for (const w of WEIGHTS) c.ladder[w] = c.ladder[w].filter((x) => x !== id); }
 
 // ---------------------------------------------------------------- things that happen

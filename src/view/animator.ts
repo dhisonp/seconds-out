@@ -28,7 +28,7 @@ export interface Mark { f: 0 | 1; k: 0 | 1 | 2; body: boolean; age: number }
 export interface Frame { f: [Body, Body]; cam: Cam; marks: Mark[]; key: boolean; last?: [Body, Body] }
 interface Anim { pose: PoseVec; at: Placement; feet: [FootState, FootState]; aim: [V | null, V | null]; phase: number; breath: number; joints: Joints | null }
 
-export type Special = 'sit' | 'stand' | 'win' | null;
+export type Special = 'sit' | 'stand' | 'win' | 'skip' | null;
 
 const env = (t: number, dur: number, i: number, o: number): number => smooth(Math.min(t / i, (dur - t) / o));
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
@@ -119,7 +119,7 @@ export class Animator {
     // Bounce, weight shift and breathing. Nobody stands still.
     const B = poses.bounce;
     const live = f.act === 'guard' || f.act === 'slip' ? 1 : f.act === 'set' || f.act === 'punch' ? 0.45 : f.act === 'down' || f.act === 'out' ? 0 : 0.2;
-    const k = special === 'sit' ? 0 : special ? 0.15 : live;
+    const k = special === 'sit' ? 0 : special === 'skip' ? 2.6 : special ? 0.15 : live;
     an.phase += 1 / (B.ticks * (1 + tired * 0.5));
     an.breath += 1 / lerp(B.breatheTicks, B.tiredBreatheTicks, tired);
     const ph = an.phase * Math.PI * 2;

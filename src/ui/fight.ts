@@ -1,17 +1,15 @@
 import { Recorder, type App } from '../app/app.ts';
 import { Live } from '../app/live.ts';
 import { Stool } from '../app/scenes.ts';
-import { OPPONENTS } from '../sim/build.ts';
 import { CALLS, CAMP, CORNER, E, HABITS } from '../sim/config.ts';
 import type { CallSpec, Ev, Fight, PlanId, ToneId } from '../sim/types.ts';
 import T from '../../data/text.json' with { type: 'json' };
 import look from '../../data/look.json' with { type: 'json' };
 import { measure } from '../view/letters.ts';
-import { web } from '../view/px.ts';
 import { chip, glove } from '../view/badge.ts';
 import { fill, h } from './dom.ts';
 import { habitSheet } from './sheet.ts';
-import { resultScreen } from './result.ts';
+import { last, own } from './gym.ts';
 
 const X = T.fight;
 const callText = (c: CallSpec): string => c.kind === 'answer' ? HABITS.behaviors[c.behavior].call : c.kind === 'combo' ? CAMP.combos.find((k) => k.id === c.combo)!.text : '';
@@ -19,22 +17,19 @@ export const clock = (ticks: number): string => {
   const left = Math.max(0, Math.ceil((E.roundTicks - ticks) * E.clockSeconds / E.roundTicks));
   return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
 };
-const last = (n: string): string => n.split(' ').pop()!;
 /** A long name needs the room more than the glove does. */
 const mitt = (name: string, gloves: string, cls = ''): Node | null => (measure('bill', last(name).toUpperCase()) > look.layout.name ? null : chip(glove(gloves), cls));
-/** Each man's name sits on the colour of his trunks. */
-const own = (trunks: string): string => `--own:${web((look.ramps as Record<string, string[]>)[trunks][2])}`;
 
 export function fightScreen(app: App): void {
   const S = app.session;
-  const live = new Live(app.buildFight(), app.dress(), app.sound, app.calm);
+  const live = new Live(S.setup, app.dress(S.me, S.foe), app.sound, app.calm);
   const rec = new Recorder();
   live.running = false;
   (app as unknown as { live: Live }).live = live;
   const time = h('b', {}); const rnd = h('span', {});
   const shout = h('div', { class: 'shout', 'aria-live': 'assertive' });
   const big = h('div', { class: 'count', 'aria-live': 'assertive' });
-  const hud = h('div', { class: 'hud bout' }, h('span', { class: 'nm', style: own(OPPONENTS[S.opp].look.trunks) }, mitt(OPPONENTS[S.opp].name, OPPONENTS[S.opp].look.gloves), last(OPPONENTS[S.opp].name)), h('span', { class: 'ck' }, rnd, time), h('span', { class: 'nm r', style: own(S.me.look.trunks) }, last(S.me.name), mitt(S.me.name, S.me.look.gloves, 'flip')));
+  const hud = h('div', { class: 'hud bout' }, h('span', { class: 'nm', style: own(S.foe.look.trunks) }, mitt(S.foe.name, S.foe.look.gloves), last(S.foe.name)), h('span', { class: 'ck' }, rnd, time), h('span', { class: 'nm r', style: own(S.me.look.trunks) }, last(S.me.name), mitt(S.me.name, S.me.look.gloves, 'flip')));
   const keys: Record<string, () => void> = {};
   const loud = (t: string): void => { big.textContent = t; big.dataset.long = t.length > 7 ? '1' : ''; };
   let shoutT = 0; let towel = 0; let ending = -1; let stool: Stool | null = null; let lastSync = '';
@@ -64,8 +59,7 @@ export function fightScreen(app: App): void {
   let held = 0;
 
   const finish = (): void => {
-    S.log = { setup: live.setup, inputs: live.inputs, end: structuredClone(live.s), shown: rec.shown, triggers: rec.triggers };
-    resultScreen(app, live);
+    S.over({ setup: live.setup, inputs: live.inputs, end: structuredClone(live.s), shown: rec.shown, triggers: rec.triggers });
   };
 
   const onEvents = (ev: Ev[], s: Fight): void => {
@@ -139,7 +133,8 @@ export function fightScreen(app: App): void {
             const send = (replace: number): void => {
               used++; done.add('habit');
               live.send({ k: 'corner', act: 'habit', trigger: t, behavior: b, replace });
-              if (!S.marks.some((m) => m.trigger === t && m.behavior === b)) S.marks.push({ trigger: t, behavior: b, clips: [] });
+              if (!S.marks.some((q) => q.trigger === t && q.behavior === b)) S.marks.push({ trigger: t, behavior: b, seen: [] });
+              if (app.career) app.do({ k: 'write', of: 'rival', id: S.foe.id, trigger: t, behavior: b, at: -1 });
               draw();
             };
             if (live.s.calls.length < 2) return send(0);

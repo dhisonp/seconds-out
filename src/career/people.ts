@@ -22,6 +22,10 @@ function lookOf(c: Career, not?: string): Look {
   let trim = pick(c, PEOPLE.trims); if (trim === trunks) trim = trunks === 'white' ? 'red' : 'white';
   return { trunks, trim, gloves: pick(c, PEOPLE.gloveCols), skin: pick(c, PEOPLE.skins), hair: pick(c, PEOPLE.hairs), hairColor: pick(c, PEOPLE.hairColors), build: pick(c, PEOPLE.builds), beard: roll(c, 100) < 35, socks: roll(c, 100) < 60 };
 }
+/** Nobody at the door looks like anyone already in the gym. */
+function freshLook(c: Career, not?: string): Look {
+  let l = lookOf(c, not); for (let i = 0; i < 6 && [...c.men, ...c.kids].some((m) => m.look.skin === l.skin && (m.look.hair === l.hair || m.look.beard === l.beard)); i++) l = lookOf(c, not); return l;
+}
 /** Stats around a middle, some up, some down, adding up to the same man overall. */
 function around(c: Career, mid: number, spread: number): Stats {
   const s = {} as Stats; let sum = 0;
@@ -74,7 +78,7 @@ export function makeKid(c: Career, weight: WeightId, not?: string): Boxer {
   const flaws = [flawFor(c)]; if (roll(c, 100) < K.flaw2Pct) flaws.push(flawFor(c, [flaws[0].behavior], [flaws[0].trigger]));
   const used = new Set(c.men.map((m) => m.name).concat(c.kids.map((m) => m.name))); const free = PEOPLE.kids.filter((n) => !used.has(n));
   const w = roll(c, 3); const l = roll(c, 2);
-  return { ...blank(c), name: pick(c, free.length ? free : PEOPLE.kids), age, weight, look: lookOf(c, not), from: pick(c, young ? PEOPLE.from.young : PEOPLE.from.older), stats, top, chin: 34 + roll(c, 34), flaws, rec: { w: young ? 0 : w, l: young ? 0 : l, d: 0, ko: young ? 0 : roll(c, w + 1) } };
+  return { ...blank(c), name: pick(c, free.length ? free : PEOPLE.kids), age, weight, look: freshLook(c, not), from: pick(c, young ? PEOPLE.from.young : PEOPLE.from.older), stats, top, chin: 34 + roll(c, 34), flaws, rec: { w: young ? 0 : w, l: young ? 0 : l, d: 0, ko: young ? 0 : roll(c, w + 1) } };
 }
 /** The man you made yourself. You know his flaw, because you gave it to him; a man off the shelf has one you'll have to find. */
 export function firstMan(c: Career, m: MyFighter, made: boolean): Boxer {

@@ -1,81 +1,32 @@
-import type { App, Mark } from '../app/app.ts';
-import type { Clip } from '../app/clip.ts';
-import { OPPONENTS } from '../sim/build.ts';
+// An evening in front of the television.
+import type { App } from '../app/app.ts';
+import { PARTNERED } from '../app/app.ts';
+import { C } from '../career/data.ts';
+import { file, reelCost } from '../career/week.ts';
 import T from '../../data/text.json' with { type: 'json' };
 import { chip, face } from '../view/badge.ts';
-import { fill, h } from './dom.ts';
-import { habitSheet, sentence } from './sheet.ts';
-import { campScreen } from './camp.ts';
+import { fmt, h } from './dom.ts';
+import { gymScreen } from './gym.ts';
+import { padsScreen } from './pads.ts';
+import { viewer } from './viewer.ts';
 
 const X = T.tape;
-const SPEEDS = [1, 0.5, 0.25];
-const stamp = (f: number): string => `00:${String(Math.floor(f / 60)).padStart(2, '0')}.${String(Math.floor((f % 60) / 6))}`;
 
-export function tapeScreen(app: App): void {
-  const S = app.session; const o = OPPONENTS[S.opp];
-  app.dress(true);
-  const cache: (Clip | null)[] = [null, null, null];
-  let n = 0;
-  const clip = (): Clip => (cache[n] ??= app.tapeClip(n));
-  const time = h('span', { class: 'stamp' });
-  const label = h('span', { class: 'stamp' });
-  const scrub = h('input', { type: 'range', min: '0', step: '1', class: 'scrub', 'aria-label': X.scrub, oninput: () => { clip().playing = false; clip().seek(Number(scrub.value)); sync(); } });
-  const play = h('button', { class: 'tbtn wide', id: 'play', onclick: () => toggle() });
-  const speed = h('button', { class: 'tbtn', id: 'speed', onclick: () => { const c = clip(); c.speed = SPEEDS[(SPEEDS.indexOf(c.speed) + 1) % 3]; sync(); } });
-  const tabs = h('div', { class: 'tabs', role: 'tablist' });
-  const book = h('div', { class: 'book' });
-  const toggle = (): void => { const c = clip(); if (!c.playing && c.at >= c.length - 1) c.seek(0); c.playing = !c.playing; sync(); };
-  const nudge = (d: number): void => { const c = clip(); c.playing = false; c.nudge(d); sync(); };
-
-  const sync = (): void => {
-    const c = clip();
-    scrub.max = String(c.length - 1); if (document.activeElement !== scrub || c.playing) scrub.value = String(Math.round(c.at));
-    play.textContent = c.playing ? '❚❚' : '▶'; play.setAttribute('aria-label', c.playing ? X.pause : X.play);
-    speed.textContent = c.speed === 1 ? '1×' : c.speed === 0.5 ? '½×' : '¼×';
-    time.textContent = stamp(c.at); label.textContent = `${X.cam}  ${X.clip.toUpperCase()} ${n + 1}`;
-  };
-  const go = (i: number): void => { const sp = clip().speed; clip().playing = false; n = i; clip().speed = sp; clip().seek(0); clip().playing = true; drawTabs(); drawBook(); sync(); };
-  const drawTabs = (): void => fill(tabs, [0, 1, 2].map((i) => h('button', { class: 'tab', role: 'tab', 'aria-selected': String(i === n), onclick: () => go(i), 'aria-label': `${X.clip} ${i + 1}` }, String(i + 1))));
-
-  const open = (): void => {
-    clip().playing = false; sync();
-    habitSheet(app.panel, (t, b) => {
-      const old = S.marks.find((m) => m.trigger === t && m.behavior === b);
-      if (old) { if (!old.clips.includes(n)) old.clips.push(n); } else if (S.marks.length < 2) S.marks.push({ trigger: t, behavior: b, clips: [n] });
-      drawBook();
-    }, () => {});
-  };
-  const row = (m: Mark): HTMLElement => h('div', { class: 'mark' },
-    h('p', { class: 'pen' }, sentence(m.trigger, m.behavior)),
-    h('button', { class: 'cross', 'aria-label': `${X.remove}: ${sentence(m.trigger, m.behavior)}`, onclick: () => { S.marks.splice(S.marks.indexOf(m), 1); drawBook(); } }, '✕'),
-    h('p', { class: 'aside' }, X.sure[Math.min(3, Math.max(1, m.clips.length)) - 1]),
-    m.clips.includes(n) ? null : h('button', { class: 'ink', onclick: () => { m.clips.push(n); drawBook(); } }, X.again));
-  const drawBook = (): void => {
-    fill(book, S.marks.map(row), S.marks.length < 2 ? h('button', { class: 'markit', id: 'mark', onclick: open }, `+ ${X.mark}`) : null);
-    hint.hidden = S.marks.length > 1;
-  };
-  const hint = h('p', { class: 'win' }, S.marks.length || S.attempt || S.opp ? o.tag : X.hint);
-
-  app.screen('tape', [h('div', { class: 'hud vhs' }, label, time)],
-    h('div', { class: 'headrow' }, h('div', { class: 'who' }, chip(face(o.look)), h('h2', {}, o.name, h('small', {}, o.nick))), tabs),
-    hint,
-    h('div', { class: 'transport' }, scrub,
-      h('div', { class: 'tr' }, h('button', { class: 'tbtn', id: 'back', 'aria-label': X.stepBack, onclick: () => nudge(-1) }, '◂❘'), play, h('button', { class: 'tbtn', id: 'on', 'aria-label': X.stepOn, onclick: () => nudge(1) }, '❘▸'), speed)),
-    book,
-    h('div', { class: 'row foot' }, h('button', { class: 'go', id: 'camp', onclick: () => campScreen(app) }, X.camp)));
-  app.scene = {
-    update: (dt) => clip().update(dt), frame: () => clip().frame(),
-    shot: () => ({ tape: true, time: app.time }),
-  };
-  app.onFrame = () => sync();
-  app.onKey = (k, down, e) => {
-    if (!down || app.panel.querySelector('.sheet')) return;
-    if (k === ' ') { e.preventDefault(); (document.activeElement as HTMLElement)?.blur(); toggle(); }
-    if (k === 'ArrowLeft' || k === ',') nudge(-1);
-    if (k === 'ArrowRight' || k === '.') nudge(1);
-    if (k === '1' || k === '2' || k === '3') go(Number(k) - 1);
-    if (k === 's') speed.click();
-    if (k === 'm') book.querySelector<HTMLElement>('#mark')?.click();
-  };
-  drawTabs(); drawBook(); sync();
+/** Sit down with a rival's reels. `n` is the one to start on. */
+export function tapeScreen(app: App, id: string, n = 0): void {
+  const c = app.career!; const r = c.rivals[id]; const f = file(c, id); app.dress({ ...PARTNERED, weight: r.weight }, r);
+  const his = c.men.find((m) => m.bout?.rival === id);
+  const next = (): void => { const got = app.do({ k: 'reel', rival: id }) as number; if (got >= 0) tapeScreen(app, id, got); };
+  viewer(app, {
+    page: 'tape', vhs: true, count: f.reels.length, start: Math.min(n, f.reels.length - 1), load: (i) => app.reel(r, i), cam: (i) => `${X.cam}  ${X.clip.toUpperCase()} ${i + 1}`,
+    head: h('div', { class: 'who' }, chip(face(r.look)), h('h2', {}, r.name, h('small', {}, r.nick))),
+    tabs: (at, go) => f.reels.map((_, i) => h('button', { class: 'tab', role: 'tab', 'aria-selected': String(i === at), onclick: () => go(i), 'aria-label': `${X.clip} ${i + 1}` }, String(i + 1))),
+    under: () => {
+      const left = f.reels.length < C.reels; const cost = reelCost(c, id); const can = c.evenings > 0 && c.money >= cost;
+      return [f.notes.length || f.reels.length > 1 || Object.keys(c.files).length > 1 ? h('p', { class: 'win' }, r.tag) : h('p', { class: 'win' }, X.hint),
+        left ? h('button', { class: 'opt', id: 'nextreel', disabled: !can, onclick: next }, h('b', {}, fmt(X.next, { n: f.reels.length + 1 })), h('span', {}, c.evenings > 0 ? (cost ? fmt(X.nextCost, { n: cost }) : X.nextNote) : X.noEvening)) : null];
+    },
+    book: { list: f.notes, at: (i) => i, write: (t, b, at) => { app.do({ k: 'write', of: 'rival', id, trigger: t, behavior: b, at }); }, cross: (i) => { app.do({ k: 'cross', of: 'rival', id, n: i }); } },
+    foot: [his && his.out === 0 ? h('button', { class: 'plain', id: 'topads', onclick: () => padsScreen(app, his.id) }, T.gym.pads) : null, h('button', { class: 'go', id: 'togym', onclick: () => gymScreen(app) }, X.gym)].filter((x) => x !== null),
+  });
 }
