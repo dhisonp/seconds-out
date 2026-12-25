@@ -21,3 +21,7 @@ test('every window gets a ring both men fit in and a bench wide enough to read',
     if (page === 'gym' && f.mode === 'full') assert.ok(pw >= 400 && ph >= 240, `room for the gym and three cards. ${say}`);
   }
 });
+
+test('the gym in a small window asks for the tighter bar', () => {
+  assert.equal(layout(800, 560, 2, 'gym').roomy, false); assert.equal(layout(1024, 768, 2, 'gym').roomy, true); assert.equal(layout(1440, 900, 2, 'gym').roomy, true);
+});

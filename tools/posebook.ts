@@ -48,7 +48,7 @@ export function posebook(l: Look, side: 0 | 1): Pose[] {
   add('hit-head', act('hit', 20, { hitForce: 26 }), 5); add('hit-turned', act('hit', 20, { hitForce: 26, hitDir: 1 }), 5); add('hit-body', act('hit', 22, { hitForce: 26, hitBody: true }), 6); add('stunned', act('stun', 50), 20);
   add('fall-1', act('down', 99), 8); add('fall-2', act('down', 99), 16); add('down', act('down', 99), 60); add('up-1', act('up', 46), 14); add('up-2', act('up', 46), 26);
   add('tired', (f) => { f.stam = 120; f.tank = 300; }, 40); add('marked', (f) => { f.stam = 120; f.tank = 300; f.swellL = 90; f.swellR = 80; f.cut = 80; }, 40);
-  add('win', () => {}, 20, 'win'); add('stand', () => {}, 20, 'stand'); add('sit', () => {}, 20, 'sit');
+  add('win', () => {}, 20, 'win'); for (let i = 0; i < 4; i++) add(`skip-${i + 1}`, () => {}, 24 + i * 6, 'skip'); add('stand', () => {}, 20, 'stand'); add('sit', () => {}, 20, 'sit');
   for (const b of HABIT_ORDER) out.push({ name: `habit-${b}`, body: habit(b, true, B, side).body });
   return out;
 }
