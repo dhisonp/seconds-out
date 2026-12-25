@@ -201,3 +201,11 @@ button[disabled] { cursor: default; } .go[disabled], .nudge[disabled], .opt[disa
 [data-screen="night"] .list { gap: 3u; } [data-screen="night"] .list .opt { min-height: 0; padding-block: 2u 3u; } [data-screen="night"] .opt b { display: flex; justify-content: space-between; gap: 4u; } [data-screen="night"] .opt em { font-style: normal; font-weight: 400; color: var(--soft); } [data-screen="night"] .opt[aria-pressed="true"] em { color: var(--goldnote); } [data-screen="night"] .twice .opt { min-height: 0; padding-block: 2u 3u; }
 [data-screen="builder"] .field .seg { grid-auto-columns: auto; } [data-screen="builder"] .field .seg button { padding-inline: 2u; }
 .pace { position: absolute; right: 4u; bottom: 4u; display: flex; gap: 4u; align-items: stretch; pointer-events: auto; z-index: 3; } .pace .seg button { min-height: 16u; min-width: 18u; } .pace .plain { min-height: 16u; padding: 1u 5u 3u; }
+.coach { position: fixed; z-index: 9; width: 168u; max-width: calc(100vw - 16px); margin: 0; display: grid; gap: 4u; } .coach .row { justify-content: space-between; align-items: center; } .coach .go { flex: none; min-width: 52u; min-height: 19u; padding-block: 1u 3u; } .coach .go::before { display: none; }
+.point { position: fixed; z-index: 8; pointer-events: none; box-shadow: 0 0 0 1u var(--ink), 0 0 0 3u var(--gold), 0 0 0 4u var(--ink); animation: pointing .9s steps(1) infinite; } @keyframes pointing { 50% { box-shadow: 0 0 0 2u var(--ink), 0 0 0 4u var(--goldlit), 0 0 0 5u var(--ink); } }
+.walt { pointer-events: auto; } [data-mode="stack"] .walt { position: relative; } .walt #help { position: absolute; right: 2u; top: 2u; min-height: 13u; width: 15u; padding: 0 0 2u; margin: 0; } .walt > p:first-of-type { padding-right: 16u; }
+.help { display: grid; grid-template-columns: 1fr 1fr; gap: 6u 10u; align-items: start; } [data-mode="stack"] .help { grid-template-columns: 1fr; }
+.help .info:last-child { grid-column: 1 / -1; }
+.below { flex: none; text-align: center; font-weight: 700; color: var(--soft); text-shadow: none; box-shadow: 0 -1u 0 var(--paper2); padding-top: 1u; }
+.sheetwin:has(.help) { max-width: 392u; } .help { grid-template-columns: 1fr 1fr 1fr; } [data-mode="stack"] .help { grid-template-columns: 1fr; }
+[data-screen="title"] .quiet { text-shadow: 1u 1u 0 var(--ink), -1u 0 0 var(--ink), 0 -1u 0 var(--ink); }

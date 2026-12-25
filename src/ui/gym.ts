@@ -14,6 +14,7 @@ import { sprite, web } from '../view/px.ts';
 import { fill, fmt, h } from './dom.ts';
 import { booksWindow, fileWindow, jobsWindow, ladderWindow, phoneWindow, tapesWindow, modal } from './windows.ts';
 import { padsScreen } from './pads.ts';
+import { helpWindow } from './coach.ts';
 import { kidsScreen, sparScreen } from './spar.ts';
 import { tapeScreen } from './tape.ts';
 import { nightScreen } from './night.ts';
@@ -69,7 +70,7 @@ export function gymScreen(app: App, report = false): void {
   const scene = new GymScene(c, false, () => app.root.dataset.mode === 'full'); const cards = h('div', { class: 'men' }); const pips = h('span', { class: 'pips', role: 'img' }); const bubble = h('div', { class: 'win walt' });
   const menu = (id: string, text: string, key: string, open: () => void, count = 0): HTMLElement => h('button', { class: 'plain tool', id, onclick: open }, text, count ? h('i', { class: 'dot' }, String(count)) : null, h('kbd', {}, key));
   const bar = h('div', { class: 'bar' });
-  const wins: Record<string, () => void> = { p: () => phoneWindow(app, () => draw()), t: () => tapesWindow(app, () => draw()), l: () => ladderWindow(app, () => draw()), g: () => jobsWindow(app, () => draw()), b: () => booksWindow(app) };
+  const wins: Record<string, () => void> = { p: () => phoneWindow(app, () => draw()), t: () => tapesWindow(app, () => draw()), l: () => ladderWindow(app, () => draw()), c: () => jobsWindow(app, () => draw()), b: () => booksWindow(app), h: () => helpWindow(app) };
   const reallyEnd = (): void => { app.do({ k: 'end' }); app.sound.play('bell'); gymScreen(app, true); };
   // Ask first, if there's something he'd be sorry to leave behind.
   const end = (): void => {
@@ -82,7 +83,7 @@ export function gymScreen(app: App, report = false): void {
   };
 
   // Point at something, or change it, and Walt says what it does.
-  let tip = ''; const speak = (): void => { const g = nextGoal(c); fill(bubble, h('p', {}, h('b', {}, `${X.assistant} `), tip || walt(c)), g ? h('p', { class: 'goal' }, h('b', {}, `${X.goal}: `), (X.goals as Record<string, string>)[g]) : null); };
+  let tip = ''; const speak = (): void => { const g = nextGoal(c); fill(bubble, h('button', { class: 'plain small', id: 'help', 'aria-label': T.coach.help.button, onclick: wins.h }, '?'), h('p', {}, h('b', {}, `${X.assistant} `), tip || walt(c)), g ? h('p', { class: 'goal' }, h('b', {}, `${X.goal}: `), (X.goals as Record<string, string>)[g]) : null); };
   const point = (e: Event): void => { const t = (e.target as HTMLElement).closest<HTMLElement>('[data-tip]')?.dataset.tip; if (t && t !== tip) { tip = t; speak(); } };
   cards.addEventListener('pointerover', point); cards.addEventListener('focusin', point); cards.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { tip = ''; speak(); } });
   const draw = (keep = ''): void => {
@@ -90,7 +91,7 @@ export function gymScreen(app: App, report = false): void {
     pips.setAttribute('aria-label', `${X.evenings}: ${c.evenings}`); fill(pips, Array.from({ length: Math.max(C.start.evenings, c.evenings) }, (_, i) => moon(i < c.evenings)));
     const net = weekNet(c); const money = h('button', { class: `plain tool till${c.money + net < 0 ? ' low' : ''}`, id: 'books', 'aria-label': `${X.books}: $${c.money}, ${signed(net)}`, onclick: wins.b }, h('b', { class: 'cash' }, `$${c.money}`), h('small', { class: net < 0 ? 'down' : '' }, signed(net)));
     const open = (showReady(c) ? 1 : 0) + c.men.filter((m) => canEnter(c, m)).length;
-    fill(bar, h('h2', { class: 'wk' }, fmt(X.week, { n: c.week })), menu('phone', X.phone, 'P', wins.p, c.offers.length), menu('tapes', X.tapes, 'T', wins.t), menu('ladder', X.ladder, 'L', wins.l), menu('jobs', X.jobs, 'G', wins.g, open),
+    fill(bar, h('h2', { class: 'wk' }, fmt(X.week, { n: c.week })), menu('phone', X.phone, 'P', wins.p, c.offers.length), menu('tapes', X.tapes, 'T', wins.t), menu('ladder', X.ladder, 'L', wins.l), menu('jobs', X.jobs, 'C', wins.c, open),
       h('span', { class: 'eves' }, h('span', { class: 'lab' }, X.evenings), pips), money, h('button', { class: 'go', id: 'end', onclick: end }, X.end));
     speak();
     fill(cards, c.men.map((m) => card(m)), Array.from({ length: C.start.stable - c.men.length }, () => h('div', { class: 'card none' }, X.empty)));

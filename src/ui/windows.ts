@@ -20,7 +20,12 @@ export function modal(app: App, title: string, body: Kid[], then: (() => void) |
   const shut = (): void => { box.remove(); then?.(); };
   const box = h('div', { class: 'modal', role: 'dialog', 'aria-label': title, onclick: (e: Event) => { if (e.target === box && close) shut(); } },
     h('div', { class: 'sheetwin' }, title ? h('div', { class: 'headrow' }, h('h2', { tabindex: '-1' }, title), close && !label ? h('button', { class: 'plain shut small', onclick: shut }, T.gym.close) : null) : null, h('div', { class: 'inner' }, body), close && (label || !title) ? h('div', { class: 'row' }, h('button', { class: 'go shut', onclick: shut }, label || T.gym.ok)) : null));
-  app.panel.append(box); (box.querySelector<HTMLElement>('h2') ?? box.querySelector<HTMLElement>('.shut'))?.focus({ preventScroll: true }); return box;
+  app.panel.append(box); (box.querySelector<HTMLElement>('h2') ?? box.querySelector<HTMLElement>('.shut'))?.focus({ preventScroll: true });
+  // No scroll bar in this world, so say when there's more underneath.
+  const inner = box.querySelector<HTMLElement>('.inner')!; const under = h('p', { class: 'below', 'aria-hidden': 'true' }, T.gym.below); inner.after(under);
+  const look = (): void => { under.hidden = inner.scrollTop + inner.clientHeight >= inner.scrollHeight - 2; };
+  inner.addEventListener('scroll', look); inner.addEventListener('click', () => queueMicrotask(look)); queueMicrotask(look);
+  return box;
 }
 const reelBtn = (app: App, id: string, cls = 'plain'): HTMLElement | null => {
   const c = app.career!; const f = c.files[id]; const cost = reelCost(c, id); if (f?.reels.length) return h('button', { class: cls, 'data-reel': id, onclick: () => tapeScreen(app, id) }, T.reels.again);

@@ -16,6 +16,7 @@ import { layout } from '../view/layout.ts';
 import { Stage, type Shot } from '../view/stage.ts';
 import { Clip } from './clip.ts';
 import { titleScreen } from '../ui/title.ts';
+import { Coach } from '../ui/coach.ts';
 
 /** What the opponent (and your man) showed, tick by tick, for the aftermath. */
 export interface Shown { t: number; f: number; trigger: Trigger; behavior: Behavior; fake: boolean; went: boolean; landed: boolean; called: boolean; clock: number }
@@ -41,6 +42,7 @@ export class App {
   readonly panel = h('div', { class: 'panel' });
   readonly stage: Stage;
   readonly sound = new Sound();
+  coach!: Coach;
   readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   scene: Scene | null = null;
   onFrame: (dt: number) => void = () => {};
@@ -60,6 +62,7 @@ export class App {
     this.ring.append(canvas, this.over);
     root.append(this.ring, this.panel);
     this.stage = new Stage(canvas);
+    this.coach = new Coach(this);
     addEventListener('resize', () => this.fit());
     const unlock = (): void => this.sound.unlock();
     addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
@@ -98,6 +101,7 @@ export class App {
     this.time += dt / 1000; this.stage.since += dt / 1000; this.typing?.(dt);
     this.scene?.update(dt);
     this.onFrame(dt);
+    this.coach.tick(dt);
     if (this.scene && draw) this.stage.render(this.scene.frame(), this.scene.shot());
   }
 
@@ -120,6 +124,7 @@ export class App {
 
   /** Swap screens. `name` drives layout in the stylesheet. */
   screen(name: string, over: Node[], ...panel: (Node | null)[]): void {
+    this.coach?.hide();
     this.root.dataset.screen = name;
     this.onFrame = () => {}; this.onKey = () => {}; this.typing = null; if (!this.calm) this.stage.since = 0;
     this.stage.hideMe = false; this.stage.hideOpp = false;

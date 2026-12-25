@@ -547,7 +547,7 @@
    "cupOut": "{name} is out of the {b}."
   },
   "books": "Books",
-  "jobs": "Gym",
+  "jobs": "Club",
   "eveningUse": "One evening each",
   "goal": "Next",
   "cupBtn": "Enter the {cup}",
@@ -587,7 +587,8 @@
     "He talked about old fights until they stacked the chairs.",
     "He'd do this for nothing. He does do it for nothing."
    ]
-  }
+  },
+  "below": "Scroll for more"
  },
  "phone": {
   "head": "Phone",
@@ -904,7 +905,7 @@
   "rule": "Three Fridays running with an empty tin and the doors shut."
  },
  "jobs": {
-  "head": "Around the gym",
+  "head": "Around the club",
   "evening": "One evening",
   "class": "Run a class",
   "classNote": "Anyone who pays. ${a} to ${b}.",
@@ -932,5 +933,53 @@
   "none": "No evenings left this week.",
   "left": "{n} evenings left.",
   "left1": "One evening left."
+ },
+ "coach": {
+  "ok": "Got it",
+  "off": "No more tips",
+  "again": "Show the tips again",
+  "tips": {
+   "build": "Make your first boxer. Every tab is yours to change. Or press Surprise me.",
+   "hello": "That's your boxer. We go a week at a time. You get three evenings, then comes Friday.",
+   "phone": "First get them a bout. The phone's ringing.",
+   "offer": "Take one. More notice means more evenings to get ready. Tape lets you study the other one.",
+   "work": "Pick their days: road, bag, sparring, slips or rest. Each builds something. Rest before a bout.",
+   "evenings": "Each costs an evening. Tape: study the opponent. Pads: teach an answer. Watch: see yours spar. Talk: take them to dinner.",
+   "money": "The tin. Members pay on Friday and bills go out. Press it to see every line.",
+   "end": "When you've done what you can, end the week.",
+   "tape": "Watch the person, not the punches. Seen something twice? Write it down. Nobody will tell you if you're right.",
+   "pads": "Pick something and work on it. Answers come out of your own notes.",
+   "night": "Take up to two drilled calls in. Work the corner yourself, listen on the radio, or just hear the result.",
+   "calls": "Press a call as you see it coming; they need a beat to hear you. Speed and skip are at the bottom of the picture.",
+   "corner": "One minute. Two things, then how you say it.",
+   "result": "Run the tape. It shows what was really there, and what you missed.",
+   "goals": "The next goal is under my advice. The ? beside it explains how things work."
+  },
+  "help": {
+   "head": "How it works",
+   "button": "Help",
+   "parts": [
+    [
+     "Your week",
+     "Pick each boxer's work. Spend three evenings: tape, pads, sparring, dinner, or club jobs. Then end the week."
+    ],
+    [
+     "Fight night",
+     "Call what you drilled when you see it coming. Between rounds you get two things to do. 1×, 2×, 4× and skips are on the picture."
+    ],
+    [
+     "Money",
+     "Members pay dues every Friday. Rent and kit go out. Classes, flyers, club nights and winning bring more. Three Fridays with an empty tin and the doors shut."
+    ],
+    [
+     "The city",
+     "Amateur boxing: three rounds, no purses. Climb the ladder and win the city title. Tournaments are a short cut."
+    ],
+    [
+     "Keys",
+     "In the gym: P phone, T tapes, L ladder, C club, B books, E end week, H help. In a fight: 1 to 6 call, F speed, B to the bell, hold T for the towel."
+    ]
+   ]
+  }
  }
 }
