@@ -24,6 +24,12 @@ Open **`dist/seconds-out.html`** in a browser, in a wide window on a Mac or an i
 
 To change things you need Node 22.18 or newer: `npm install`, then `npm run build`. Every number and every line of text is in `data/`. The game's name is `title` in `data/text.json`.
 
+## Put it online
+
+Push to a GitHub repository, then set **Settings → Pages → Source → GitHub Actions**. Every push to `main` is checked, built and published (`.github/workflows/pages.yml`). The page is public to anyone with the address. Saves stay in each player's browser and survive updates as long as the address doesn't change.
+
+Any other host: build with `npm run build` and serve the `site` folder.
+
 ## Your ten points
 
 | You said | What changed |

@@ -50,5 +50,8 @@ if (import.meta.main) {
   mkdirSync('dist', { recursive: true });
   const html = await bundle();
   writeFileSync('dist/seconds-out.html', html);
+  // The same page under the name web hosts look for. Not tracked: a host builds it for itself.
+  mkdirSync('site', { recursive: true });
+  writeFileSync('site/index.html', html);
   console.log('dist/seconds-out.html', (html.length / 1024).toFixed(0), 'KB');
 }
