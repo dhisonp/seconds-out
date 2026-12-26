@@ -68,12 +68,9 @@ Any other host: build with `npm run build` and serve the `site` folder.
 
 The stand-ins already know which habit to look for. People don't.
 
-## Videos
+## Videos and screenshots
 
-- `media/gameplay.mp4`: one full round, bell to bell, then the stool.
-- `media/tour.mp4`: the demo mode, filmed from start to finish.
-
-Screenshots are in `media/screens/`. Both videos were made one frame at a time so they play at true speed. **They say nothing about how smoothly it runs on your machine.** I haven't tried it on a real iPad or Mac.
+They're large and generated, so they aren't in the repository. `npm run video` films the demo and one round into `media/`, and `node tools/playthrough.ts mac --shots` saves every screen. Both need Playwright (installed globally) and ffmpeg. The videos are made one frame at a time, so **they say nothing about how smoothly it runs on your machine.** I haven't tried it on a real iPad or Mac.
 
 ## Known problems
 
