@@ -8,65 +8,82 @@ I can't answer that. No person has played it yet. Everything below says the game
 
 Open **`dist/seconds-out.html`** in a browser, in a wide window on a Mac or an iPad held sideways. It's one file and needs no internet. It saves itself after everything you do. Turn the sound on.
 
-"Take over with Eddie Marsh" on the title screen skips making your first man.
+- **New here?** Press **Watch a demo** on the title screen. The game plays itself; stop or take over whenever you like.
+- **New game** starts with building your boxer. **Quick start with Eddie Marsh** skips that.
+- A save from the earlier version won't load.
 
 | Key | Does |
 |---|---|
-| P, T, L, S | Phone, tapes, ladder, shop |
+| P, T, L, C | Phone, tapes, ladder, the club |
 | E | End the week |
-| 1–3 | Open a fighter's file |
-| 1–6 | In a fight, the six calls |
+| H | Help |
+| 1–3 | Open a boxer's file |
+| 1–6 | In a fight, the six calls (on the pads, the punches) |
+| F, B | In a fight: faster, skip to the bell |
 | T, held | In a fight, throw in the towel |
 
 To change things you need Node 22.18 or newer: `npm install`, then `npm run build`. Every number and every line of text is in `data/`. The game's name is `title` in `data/text.json`.
 
+## Your ten points
+
+| You said | What changed |
+|---|---|
+| Not enough to do | Holding the pads is a timing game; classes, flyers, club nights, gear, tournaments; goals to chase |
+| Budget unclear, negative at once | Start with $400, this week's change under it, tap it for the books |
+| Fights too long | Three 2-minute rounds, 2× and 4×, skip to the bell or the result |
+| Amateur only | No purses or pro belts |
+| Not clear what to do | Walt's tips, a "Next" line in the gym, "?" for help |
+| UX polish | Every screen revisited; a "scroll for more" note where a window runs over |
+| Animations | Punches jolt what they hit, feet and hands stay busy, a short freeze on a clean one |
+| Builder | Seven pages: name, face, body, kit, style, training, card |
+| Others don't arrive after three wins | Nobody comes before three bouts won; three turn up right after the third |
+| Demo | **Watch a demo** |
+
 ## How it goes
 
-1. **The gym is where you live.** Up to three men, and you see them doing the work you set: bags, sparring, defense, roadwork, rest.
-2. **Three evenings a week**, and more to do than that: an opponent's tape, the pads, watching your own man spar, a meal with him.
-3. **The phone** brings fights. Take it, push for more money, or leave it. Rent and wages go out every Friday.
-4. **Things go wrong.** Bad hands, visitors at the door, men coming in overweight.
-5. **Fight night.** Work the corner yourself, or send Walt and listen on the radio. Then the purse, and the tape of what was really there.
-6. **It ends** with a belt (you can carry on) or the locks changed. In computer-run careers a belt took about 40 weeks.
+1. **Build your boxer.** For a while they're the only one you have.
+2. **Three evenings a week**, and more to do than that: an opponent's tape, the pads, sparring, a meal, the club.
+3. **The phone** brings bouts. Members' dues pay the rent every Friday.
+4. **Three wins** and three kids turn up. You can run up to three boxers.
+5. **Fight night.** Work the corner, send Walt and listen on the radio, or just take the result.
+6. **It ends** with the city title (you can carry on) or the locks changed.
 
 ## What I checked
 
 | Check | Result |
 |---|---|
-| Five to eight weeks played through the real buttons, at each of: Mac 1440×900, laptop 1280×800, big display 2560×1300, smallest window 800×560, and iPads held sideways (mini, older, 11 and 13 inch) | Finishes in all of them. No console errors, no network requests, nothing cut off |
+| 6 to 14 weeks through the real buttons: Mac 1440×900, laptop, big display 2560×1300, smallest window 800×560, iPads sideways (mini, older, 11 and 13 inch) | Finishes in all. No console errors, no requests beyond the page itself |
 | Same on a phone and an upright iPad | Finishes. Several screens scroll |
-| Both endings, belt and locks changed, through the real screens | Reached. Each run started from a late save made by a computer stand-in |
-| Close the page and reopen it | The career comes back exactly |
-| Fight on screen is the same as the engine's own | Identical in every fight checked |
-| Does good management win? 450 computer-run careers | Ignoring the gym wins a belt 1% of the time however well you call. Running it well wins one 61% of the time from home, 74% if you work the corner too. See `BALANCE.md` |
-| 24 tests, including recorded fights and careers with checksums | Pass |
+| Both endings, city title and locks changed | Reached, each from a prepared late save |
+| Close and reopen | The career comes back exactly (see the first known problem) |
+| Fight on screen against the engine alone | Identical in every fight checked |
+| 450 computer-run careers | See `BALANCE.md` |
+| 30 tests, including recorded fights and careers | Pass |
 
 The stand-ins already know which habit to look for. People don't.
 
 ## Videos
 
-- `media/gameplay.mp4`: one full round, bell to bell, then the stool. Three calls land, the last one for a knockdown.
-- `media/tour.mp4`: a gym's first five weeks and first fight, with captions.
+- `media/gameplay.mp4`: one full round, bell to bell, then the stool.
+- `media/tour.mp4`: the demo mode, filmed from start to finish.
 
-Screenshots of every screen are in `media/screens/`.
-
-Both were made one frame at a time so they play at true speed. **They say nothing about how smoothly it runs on your machine.** I haven't tried it on a real iPad or Mac.
+Screenshots are in `media/screens/`. Both videos were made one frame at a time so they play at true speed. **They say nothing about how smoothly it runs on your machine.** I haven't tried it on a real iPad or Mac.
 
 ## Known problems
 
-- **Money piles up late.** By week 60 a good gym has about $6,000 and little to spend it on.
-- **Tall windows are second best.** Phones and upright iPads work, but the gym becomes one long column you scroll.
-- The list after a fight scrolls when there are three or more entries. A few pages scroll in the smallest Mac window.
-- **Sound was never heard by a person.** I checked levels and timing, not whether it sounds good.
+- **Saves in one test browser.** In automated runs, reloading the page opened straight from disk sometimes came back with no save (served over http it never did). I couldn't tell whether real Safari or Chrome can do this. Please close and reopen it once and see that your gym is still there.
+- **Money piles up late.** A well run gym has little to spend it on.
+- **Against the champion, good calls don't help a lightweight** in the short bouts. See `BALANCE.md`.
+- **Tall windows are second best.** Phones and upright iPads work, but the gym becomes one long column you scroll. A few pages also scroll in the smallest Mac window.
+- **Sound was never heard by a person.**
 - **Research is second-hand.** The network here blocked the boxing sites, so I worked from search summaries and watched no footage. `RESEARCH.md` says so throughout.
-- Every fight is four rounds, title fights included.
 - Both fighters are always orthodox, there's no referee figure, and nobody clinches.
 
 ## Boxing guesses to check
 
-1. The gym keeps a third of the purse.
-2. You take a man's place on the ladder by beating him. A title shot needs a top-three place and five wins.
-3. Sweating off weight on the night costs him his legs. Coming in heavy costs a fifth of the purse.
+1. Amateur money: dues, class fees and club nights against rent.
+2. You take a man's place on the ladder by beating him. A title shot needs a top-three place and four wins.
+3. Sweating off weight on the night costs them their legs. Miss the weight and there's no bout.
 4. Slipping **inside** the jab before the hook, not outside.
 5. A jab lands in about 0.17 s, slower than life so you can read it.
 6. Circling to his own left walks him into your right hand. Sources disagree on this one.

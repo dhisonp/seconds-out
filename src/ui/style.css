@@ -59,7 +59,7 @@ button[disabled] { cursor: default; } .go[disabled], .nudge[disabled], .opt[disa
 .swatches, .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4u; }
 .seg { gap: 0; box-shadow: var(--line); margin: 1u; background: linear-gradient(var(--shine) 50%, var(--plate) 50%); color: var(--word); text-shadow: 1u 1u 0 var(--under); } .seg button { min-height: 20u; font-weight: 700; padding-bottom: 1u; box-shadow: inset 0 1u 0 var(--shine), inset 0 -2u 0 var(--foot); } .seg button + button { border-left: 1u solid var(--ink); }
 .seg [aria-checked="true"] { background: linear-gradient(var(--goldtop) 50%, var(--gold) 50%); color: var(--ink); text-shadow: 1u 1u 0 var(--goldunder); box-shadow: inset 0 1u 0 var(--goldlit), inset 0 -2u 0 var(--golddeep); } .seg button[disabled]:not([aria-checked="true"]) { color: var(--dim); }
-.steps button { min-width: 0; padding-inline: 1u; } .steps[hidden] { display: none; }
+.steps { grid-auto-columns: auto; } .steps button { min-width: 0; padding-inline: 1u; } .steps[hidden] { display: none; }
 .field { display: grid; grid-template-columns: 40u minmax(0, 1fr); align-items: center; gap: 3u; flex: none; } .field > .lab { line-height: 9u; }
 .turns { display: grid; grid-template-columns: 18u minmax(0, 1fr) 18u; align-items: center; gap: 2u; } .turns b { text-align: center; font-weight: 700; line-height: 9u; }
 .turns .nudge, .with .nudge { min-height: 17u; }
@@ -224,3 +224,10 @@ button[disabled] { cursor: default; } .go[disabled], .nudge[disabled], .opt[disa
 .demo { position: fixed; z-index: 11; width: min(150u, calc(100vw - 12px)); margin: 0; display: grid; gap: 3u; } .demo[data-at$="l"] { left: max(5u, env(safe-area-inset-left)); } .demo[data-at$="r"] { right: max(5u, env(safe-area-inset-right)); } .demo[data-at^="b"] { bottom: max(5u, env(safe-area-inset-bottom)); } .demo[data-at^="t"] { top: max(30u, env(safe-area-inset-top)); } .demo p { margin: 0; } .demo .row { justify-content: flex-end; } .demo .row button { flex: none; } .demo .lab { color: var(--marker); }
 .toast { z-index: 9; text-align: center; left: 50%; bottom: max(6u, env(safe-area-inset-bottom)); transform: translateX(-50%); }
 .hand { position: fixed; left: 0; top: 0; z-index: 12; pointer-events: none; filter: drop-shadow(1u 1u 0 rgba(16,16,48,.5)); } .hand.tap { animation: tap .2s steps(2) 1; } @keyframes tap { 50% { scale: .8; } }
+/* A long list gives way before the buttons under it: it scrolls, the rest of the bench stays where it is. */
+[data-screen="pads"] .panel > .list, [data-screen="night"] .panel > .list, [data-screen="kids"] .panel > .list { flex: 0 1 auto; min-height: 48u; overflow-y: auto; grid-auto-rows: max-content; align-content: start; scrollbar-width: none; padding-block: 1u 2u; }
+[data-side="1"][data-screen="tape"] .panel > .book { flex: 0 1 auto; min-height: 44u; overflow-y: auto; scrollbar-width: none; } [data-screen="tape"] .book::before { top: 0; }
+/* Fingers need more than a pointer does. */
+@media (hover: none) { .walt #help { min-height: 17u; width: 17u; } .walt > p:first-of-type { padding-right: 18u; } .colours button { height: 17u; } [data-screen="night"] .list .opt { min-height: 17u; } }
+/* Choices that don't fit one line take two. */
+[data-screen="builder"] .field .seg { display: flex; flex-wrap: wrap; } [data-screen="builder"] .field .seg button { flex: 1 1 auto; }

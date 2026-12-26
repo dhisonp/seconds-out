@@ -7,13 +7,11 @@ import { cpus, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from 'esbuild';
 import type { Career } from '../src/career/types.ts';
-import { measure, write } from '../src/view/letters.ts';
-import { hex, Px } from '../src/view/px.ts';
-import { savePng } from './png.ts';
+import T from '../data/text.json' with { type: 'json' };
 // @ts-expect-error plain JavaScript helper
 import { openGame } from './dev/game.mjs';
 
-const FPS = 30; const W = 960; const H = 600; const BAND = 24;      // caption band, in picture pixels
+const FPS = 30; const W = 960; const H = 600;
 interface Cap { f: number; text: string }
 interface Seen { k: string; tick: number; round: number; note: string }
 interface Range { from: number; to: number; file: string }
@@ -94,9 +92,9 @@ class Camera {
   }
 }
 
-/** Whatever is waiting on a Monday, answered without fuss. */
-async function monday(c: Camera, sec: number): Promise<void> {
-  for (let i = 0; i < 6; i++) { if (await c.has('.modal [data-door]')) await c.tap('[data-door="a"]', sec + 1.4, 0.2); else if (await c.has('.modal .shut')) await c.tap('.modal .shut', sec, 0.2); else if ((await c.at()).screen === 'kids') { await c.cut(0.2); await c.click('#nokid'); } else return; }
+/** Close whatever opened by itself. */
+async function shut(c: Camera): Promise<void> {
+  for (let i = 0; i < 6; i++) { if (await c.has('.modal [data-door]')) await c.click('[data-door="a"]'); else if (await c.has('.modal .shut')) await c.click('.modal .shut'); else if ((await c.at()).screen === 'kids') await c.click('#nokid'); else return; }
 }
 const card = (id: string): string => `.card[data-man="${id}"]`;
 /** Sign him for the easiest fight going. */
@@ -104,53 +102,33 @@ const easiest = (g: Career, man: string): string => g.offers.filter((o) => o.man
 
 /** One whole round, bell to bell, then a look at him on the stool. */
 async function gameplay(c: Camera, seed: number): Promise<void> {
-  await c.open(seed); const p = c.page; await c.click('#quick'); await c.click('.modal .shut'); await c.click('#nokid'); let g = await c.career(); const me = g.men[0].id;
+  await c.open(seed); const p = c.page; await c.click('#quick'); await shut(c); let g = await c.career(); const me = g.men[0].id;
   await c.click('#phone'); await c.click(`[data-offer="${easiest(g, me)}"] [data-act="accept"]`); await c.click('.modal .shut'); g = await c.career(); const him = g.rivals[g.men[0].bout!.rival];
   for (let i = 0; i < 2; i++) { await c.click(i ? '#nextreel' : `${card(me)} [data-do="reel"]`); await c.click('#mark'); await c.click(`[data-t="${him.habits[i].trigger}"]`); await c.click(`[data-b="${him.habits[i].behavior}"]`); await c.click('#write'); }
-  await c.click('#togym'); while ((await c.at()).screen === 'gym') { await c.click('#end'); for (let i = 0; i < 6; i++) { if (await c.has('.modal [data-door]')) await c.click('[data-door="a"]'); else if (await c.has('.modal .shut')) await c.click('.modal .shut'); else if ((await c.at()).screen === 'kids') await c.click('#nokid'); } g = await c.career(); if ((await c.at()).screen === 'gym' && !g.men[0].out) { while ((await c.career()).men[0].work !== 'rest') await c.click(`${card(me)} [data-work="next"]`); if (g.evenings && !g.men[0].knows[him.habits[0].behavior]) { await c.click(`${card(me)} [data-do="pads"]`); await c.click('[data-id="n0"]'); await c.click('#work'); await c.click('[data-id="n1"]'); await c.click('#work'); await c.click('#togym'); } } }
+  await c.click('#togym');
+  while ((await c.at()).screen === 'gym') {
+    await c.click('#end'); if (await c.has('#endyes')) await c.click('#endyes'); await shut(c); g = await c.career();
+    if ((await c.at()).screen === 'gym' && !g.men[0].out) {
+      for (let i = 0; i < 6 && (await c.career()).men[0].work !== 'rest'; i++) await c.click(`${card(me)} [data-work="next"]`);
+      if (g.evenings && !g.men[0].knows[him.habits[0].behavior]) { await c.click(`${card(me)} [data-do="pads"]`); await c.click('[data-id="n0"]'); await c.click('#work'); await c.click('[data-id="n1"]'); await c.click('#work'); await c.click('#togym'); }
+    }
+  }
   if (await c.has('[data-how="sweat"]')) await c.click('[data-how="sweat"]'); await c.click('#corner'); await c.player(seed); await p.evaluate(() => { const w = window as any; w.film.length = 0; });
   await c.roll(1.2); await c.tap('#bell', 0.5, 0); await c.hide();
   while ((await c.at()).screen === 'fight') await c.frame();
   await c.roll(3.5);
 }
 
-/** A gym's first weeks. */
-async function tour(c: Camera, seed: number, seen: Seen[]): Promise<void> {
-  await c.open(seed); c.say('You run a boxing gym. You never throw a punch.'); await c.roll(3.2);
-  await c.tap('#start', 0.6, 0.4); c.say('Your first boxer: name him, build him, dress him, teach him.'); await c.tap('#surprise', 0.9, 0.8); await c.tap('#next', 0.5, 0.8); await c.tap('[data-field="hair"] [data-v="afro"]', 0.6, 0.8); await c.tap('[data-field="beard"] [data-v="goatee"]', 0.5, 0.9); await c.tap('#next', 0.4, 0.5); await c.tap('#next', 0.4, 0.5); await c.tap('[data-field="trunks"] [data-v="red"]', 0.5, 0.9); await c.tap('#next', 0.4, 0.5); await c.tap('[data-field="combo"] [data-v="c652"]', 0.5, 2.0); await c.tap('#next', 0.4, 0.9); await c.tap('#next', 0.5, 1.6); await c.tap('#sign', 0.6, 0.6);
-  c.say('Three kids at the door. Watch them go a round. Sign one.'); await c.tap('.modal .shut', 2.6, 3); await c.tap('.kid[data-kid="1"]', 0.5, 2.8); await c.tap('#takekid', 0.5, 0.6);
-  let g = await c.career(); const [a, b] = g.men.map((m) => m.id);
-  c.say('This is your week. Set each man his work and watch him do it.'); await c.roll(2.6); for (let i = 0; i < 5 && (await c.career()).men[0].work !== 'spar'; i++) await c.tap(`${card(a)} [data-work="next"]`, 0.5, 0.5); for (let i = 0; i < 5 && (await c.career()).men[1].work !== 'bags'; i++) await c.tap(`${card(b)} [data-work="next"]`, 0.4, 0.4); await c.roll(3);
-  await c.tap('#phone', 0.4, 0.5); c.say('The phone: who, when, and for how much. Push your luck.'); const o = `[data-offer="${easiest(g, a)}"]`; await c.tap(`${o} [data-act="more"]`, 2.4, 1.5); g = await c.career(); await c.tap(`[data-offer="${easiest(g, a)}"] [data-act="accept"]`, 0.5, 1.4); await c.tap('.modal .shut', 0.4, 0.5);
-  g = await c.career(); const him = g.rivals[g.men[0].bout!.rival]; const spot = async (i: number, slow: number): Promise<void> => { await c.tap('#mark', 0.5, 0.3); await c.tap(`[data-t="${him.habits[i].trigger}"]`, 0.5 * slow, 0.2); await c.tap(`[data-b="${him.habits[i].behavior}"]`, 0.5 * slow, 0.4 * slow); await c.tap('#write', 0.4, 0.4); };
-  c.say('Three evenings a week. Spend one on his tape.'); await c.tap(`${card(a)} [data-do="reel"]`, 1.2, 5.5); c.say('What does he do, and when? Write down what you think you saw.'); await spot(0, 1.8);
-  c.say('Nobody tells you if you are right.'); await c.roll(1.4); await c.tap('#nextreel', 0.4, 3); await spot(1, 0.8); await c.tap('#togym', 0.5, 0.4);
-  c.say('An evening on the pads teaches him the answer.'); await c.tap(`${card(a)} [data-do="pads"]`, 0.6, 0.8); await c.tap('[data-id="n0"]', 0.4, 2.8); await c.tap('#work', 0.3, 1.8); await c.tap('#togym', 0.3, 0.4);
-  c.say('Friday: rent is due, and the week happens.'); await c.tap('#end', 0.9, 0.4); await monday(c, 2.8);
-  c.say('Everyone else is climbing too.'); await c.tap('#ladder', 0.5, 2.6); await c.tap('.modal .shut', 0.3, 0.3);
-  // The weeks up to the fight, quickly.
-  c.say('Get him sharp, get him rested, get him down to the weight.'); let watched = false;
-  for (let i = 0; i < 9 && (await c.at()).screen === 'gym'; i++) {
-    g = await c.career(); const m = g.men[0]; const want = m.bout!.weeks === 1 ? (m.over > 1 ? 'road' : 'rest') : m.fresh < 45 ? 'rest' : 'road'; for (let k = 0; k < 5 && !m.out && (await c.career()).men[0].work !== want; k++) await c.tap(`${card(a)} [data-work="next"]`, 0.25, 0.15);
-    if (!watched && !m.out) { watched = true; c.say('Watch your own man too. He has habits of his own.'); await c.tap(`${card(a)} [data-do="spar"]`, 0.5, 4.5); await c.tap('#togym', 0.3, 0.3); c.say('Get him sharp, get him rested, get him down to the weight.'); }
-    if ((await c.career()).evenings && !m.out && (m.knows[him.habits[1].behavior] ?? 0) < 1) { await c.click(`${card(a)} [data-do="pads"]`); await c.click('[data-id="n1"]'); await c.click('#work'); await c.click('#togym'); }
-    await c.roll(1); await c.tap('#end', 0.4, 0.3); await monday(c, 1.3);
-  }
-  c.say('Fight night. He steps on the scale. You choose what he takes in.'); if (await c.has('[data-how="sweat"]')) await c.tap('[data-how="sweat"]', 1.6, 0.6); await c.roll(2.6); c.say('Work the corner yourself, or send Walt and put the radio on.'); await c.tap('#corner', 2.6, 0.4); await c.player(seed); await c.tap('#bell', 1.4, 0); await c.hide();
-  // Which stretches of the fight to show comes from the run without a camera.
-  const r1 = seen.filter((e) => e.round === 1 && e.tick > 60); const pay = (r1.find((e) => e.k === 'payoff' && e.tick > 760) ?? r1.find((e) => e.k === 'payoff'))?.tick ?? 600;
-  await c.fight([{ from: 0, to: 330, text: 'Your man is on the right.' }, { from: Math.max(331, pay - 260), to: pay + 190, text: 'Shout it before it happens, and he is ready for it.' }], ['corner', 'result']);
-  if ((await c.at()).screen === 'corner') { c.say('One minute. No health bars: read it off his face.'); await c.tap('[data-act="breathe"]', 2.4, 0.5); await c.tap('[data-act="treat"]', 0.4, 0.6); await c.tap('[data-tone="calm"]', 0.5, 2); await c.tap('#out', 0.3, 0); await c.hide(); }
-  // The first run knows nothing yet: it goes straight to the end and reports what happened when.
-  const end = seen.find((e) => e.k === 'end')?.tick ?? 1e9; const down = seen.filter((e) => e.k === 'kd' && e.round > 1).at(-1)?.tick; const late = down && end - down < 900 ? [{ from: down - 200, to: 2e9, text: 'Then it happens.' }] : [...(down ? [{ from: down - 200, to: down + 400, text: 'Then it happens.' }] : []), { from: end - 200, to: 2e9, text: 'The last bell.' }];
-  for (;;) { await c.fight(late, ['corner', 'result']); if ((await c.at()).screen !== 'corner') break; await c.page.evaluate(() => document.querySelector<HTMLElement>('#out')!.click()); await c.cut(0.1); }
-  c.say('The cards, the purse, and where it leaves him.'); await c.roll(4.6); await c.tap('#runtape', 0.4, 0.3); c.say('Then the truth: what was there, and what you did about it.'); await c.roll(5);
-  await c.tap('#togym', 0.5, 0.4); c.say('And it is Monday again.'); await monday(c, 2.6); await c.roll(2.4);
+/** The tour is the game's own demo mode, filmed from the title until it has said its piece. */
+async function tour(c: Camera): Promise<void> {
+  await c.open(11); await c.roll(2.5); await c.click('#demo');
+  while (!(await c.page.evaluate((t: string) => document.querySelector('.demo p:last-of-type')?.textContent === t, T.demo.say.done))) { await c.frame(); if (c.frames > FPS * 600) throw new Error('the demo never finished'); }
+  await c.roll(4);
 }
 
 // --scout only reports what happens with a seed, to choose one.
 const what = process.argv[2] === 'tour' ? 'tour' : 'gameplay'; const arg = (k: string): string | undefined => process.argv.find((a) => a.startsWith(`--${k}=`))?.split('=').slice(1).join('=');
-const film = async (range: Range | null, seed: number, seen: Seen[]): Promise<Out> => { const c = new Camera(range); try { if (what === 'tour') await tour(c, seed, seen); else await gameplay(c, seed); } catch (e) { if (!(e instanceof Cut)) throw e; } return c.close(); };
+const film = async (range: Range | null, seed: number, seen: Seen[]): Promise<Out> => { const c = new Camera(range); try { if (what === 'tour') await tour(c); else await gameplay(c, seed); } catch (e) { if (!(e instanceof Cut)) throw e; } return c.close(); };
 
 if (arg('job')) { const j = JSON.parse(readFileSync(arg('job')!, 'utf8')); const o = await film(j.range, j.seed, j.seen); if (o.frames < j.range.to) console.log(`short: ${o.frames} of ${j.range.to}`); process.exit(o.errors.length || o.requests.length ? 1 : 0); }
 
@@ -159,12 +137,7 @@ let seed = Number(arg('seed') ?? 0); let plan: Out | null = null; let seen: Seen
 if (what === 'gameplay') {
   // A round worth watching: calls that land, calls that don't, and both men still there at the bell.
   for (let s = seed || 1; !plan; s++) { const o = await film(null, s, []); const n = (k: string, note?: string): number => o.seen.filter((e) => e.round === 1 && e.k === k && (note === undefined || e.note === note)).length; const ok = n('payoff') >= 3 && n('primeEnd', 'false') + n('answerFail') >= 2 && !n('kd') && !n('end'); console.log(`seed ${s}: landed ${n('payoff')}, nothing there ${n('primeEnd', 'false')}, missed ${n('answerFail')}, down ${n('kd')}`); if (process.argv.includes('--scout')) process.exit(0); if (ok || seed) { plan = o; seed = s; } }
-} else {
-  // A fight worth showing: a call that lands and one that doesn't in the first round, a knockdown later, and a win.
-  for (let s = seed || 1; !seen.length; s++) { const o = await film(null, s, []); const n = (k: string, note?: string): number => o.seen.filter((e) => (k === 'kd' ? e.round > 1 : e.round === 1) && e.k === k && (note === undefined || e.note === note)).length; console.log(`seed ${s}: landed ${n('payoff')}, nothing there ${n('primeEnd', 'false')}, down later ${n('kd', '1')}, ended ${o.seen.at(-1)?.note}, errors ${o.errors.length}`); if (seed || (n('payoff') && n('primeEnd', 'false') && n('kd', '1') && !n('kd', '0'))) { seen = o.seen; seed = s; } if (process.argv.includes('--scout')) process.exit(0); }
-  plan = await film(null, seed, seen);
-  if (JSON.stringify(plan.seen) !== JSON.stringify(seen)) { console.log('the two runs of the fight differ'); process.exit(1); }
-}
+} else { seed = 0; plan = await film(null, seed, []); }
 if (plan.errors.length || plan.requests.length) { console.log('errors', plan.errors, 'requests', plan.requests); process.exit(1); }
 console.log(`${what}: seed ${seed}, ${plan.frames} frames, ${(plan.frames / FPS).toFixed(1)} s, ${plan.cues.length} sounds`);
 
@@ -173,13 +146,6 @@ await Promise.all(Array.from({ length: N }, async (_, i) => { const range = { fr
 
 writeFileSync(`${dir}/list.txt`, parts.map((p) => `file '${p}'`).join('\n')); writeFileSync(`${dir}/s.raw`, Buffer.from(plan.pcm, 'base64'));
 const args = ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', `${dir}/list.txt`, '-f', 's16le', '-ar', '44100', '-ac', '1', '-i', `${dir}/s.raw`]; let chain = `[0:v]scale=iw*2:ih*2:flags=neighbor`; let tag = 'v';
-if (what === 'tour') {
-  chain += `,pad=iw:ih+${BAND * 4}:0:0:color=0x14101f`;
-  plan.caps.forEach((c, i) => {
-    if (!c.text) return; const p = new Px(W / 2, BAND).clear(hex('#14101f')); p.rect(0, 0, W / 2, 2, hex('#f0b63a')); const lines: string[] = ['']; for (const w of c.text.split(' ')) { const t = `${lines.at(-1)} ${w}`.trim(); if (measure('text', t) > W / 2 - 16) lines.push(w); else lines[lines.length - 1] = t; }
-    lines.forEach((l, k) => write(p, 'text', l, 8, (lines.length > 1 ? 2 : 8) + k * 12, hex('#efe6d2'))); savePng(p, `${dir}/c${i}.png`, 4); args.push('-i', `${dir}/c${i}.png`); const n = args.filter((a) => a === '-i').length - 1; const to = plan!.caps[i + 1]?.f ?? plan!.frames; chain += `[${tag}${i}];[${tag}${i}][${n}:v]overlay=0:H-h:enable='between(n,${c.f},${to - 1})'`;
-  });
-}
 args.push('-filter_complex', `${chain},format=yuv420p[out]`, '-map', '[out]', '-map', '1:a', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-tune', 'animation', '-c:a', 'aac', '-b:a', '128k', '-shortest', '-movflags', '+faststart', `media/${what}.mp4`);
 const code = await new Promise((r) => spawn('ffmpeg', args, { stdio: 'inherit' }).on('close', r)); rmSync(dir, { recursive: true, force: true });
 writeFileSync(`media/${what}.json`, JSON.stringify({ seed, seconds: +(plan.frames / FPS).toFixed(1), captions: plan.caps.map((c) => ({ at: +(c.f / FPS).toFixed(1), text: c.text })), events: plan.seen }, null, 1)); console.log(code ? 'ffmpeg failed' : `media/${what}.mp4`); process.exit(Number(code));

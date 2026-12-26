@@ -28,7 +28,7 @@ const shots = args.includes('--shots');
 if (shots) rmSync(dir, { recursive: true, force: true });
 if (shots) mkdirSync(dir, { recursive: true });
 
-const g = await openGame({ dpr: shots ? 2 : 1, ...Z, seed });
+const g = await openGame({ dpr: shots ? 2 : 1, ...Z, seed, served: true });
 const { page, adv, click } = g;
 const player = await build({ entryPoints: ['tools/player.ts'], bundle: true, write: false, format: 'iife', globalName: 'Stand', target: 'es2022' });
 await page.evaluate(`${player.outputFiles[0].text}; window.Stand = Stand;`);
@@ -54,6 +54,8 @@ const inspect = async (name: string): Promise<void> => {
 };
 const shot = async (name: string): Promise<void> => {
   if (seen.has(name)) return; seen.add(name); n++;
+  // The little pop-and-slam entrances run on the clock on the wall, not the game's: jump them to where they end.
+  await page.evaluate(() => { for (const a of document.getAnimations()) if (a.effect?.getTiming().iterations !== Infinity) a.finish(); });
   await inspect(name);
   if (shots) await page.screenshot({ path: `${dir}/${String(n).padStart(2, '0')}-${name}.png` });
 };
@@ -99,7 +101,10 @@ const turnOver = async (): Promise<void> => {
 const from = opt('from', '');
 const edge = (): string => {
   for (let sd = 1000; sd < 1200; sd++) { let was = ''; let last = ''; const o = runCareer(from === 'belt' ? 'manager' : 'sleepwalker', sd, 60, (a, c) => { if (a.k !== 'night' && a.k !== 'monday' && !c.end) last = JSON.stringify(c); if (a.k === 'night' && c.end === 'champ') was = last; if (a.k === 'end' && c.end === 'broke') was = last; }); if ((from === 'belt' ? o.champ : o.broke) && was) return was; }
-  return '';
+  if (from !== 'broke') return '';
+  // Nobody running the gym sensibly goes under any more, so make the bad Friday by hand: no members to speak of, nothing in the tin, out of grace.
+  let last = ''; runCareer('sleepwalker', 1000, 10, (a, c) => { if (a.k !== 'night' && a.k !== 'monday' && !c.end) last = JSON.stringify(c); });
+  return JSON.stringify({ ...JSON.parse(last), members: C.members.min, money: -500, low: C.grace });
 };
 
 const report: string[] = []; const count: Record<string, number> = {}; const tick = (k: string): void => { count[k] = (count[k] ?? 0) + 1; };
@@ -221,7 +226,7 @@ for (let guard = 0; guard < weeks * 4; guard++) {
   if (s === 'gym') {
     if (c.week > weeks) break;
     if (c.week === 4 && !reloaded && !from) { // close the window and come back: the gym must be exactly as it was
-      reloaded = true; const was = JSON.stringify(c); await page.reload(); await page.evaluate(() => document.fonts.ready); await page.evaluate(() => { (window as any).SO.app.manual = true; }); await page.evaluate(`${player.outputFiles[0].text}; window.Stand = Stand;`); await adv(1500); await shot('title-saved'); await click('#carryon'); if (JSON.stringify(await career()) !== was) problems.push('the saved gym came back different');
+      reloaded = true; const was = JSON.stringify(c); const kept = await page.evaluate(() => localStorage.getItem('seconds-out')); await page.reload(); await page.evaluate(() => document.fonts.ready); const after = await page.evaluate(() => localStorage.getItem('seconds-out')); if (after !== kept) problems.push(`reload: save was ${kept?.length ?? 'missing'} characters, is ${after?.length ?? 'missing'}`); await page.evaluate(() => { (window as any).SO.app.manual = true; }); await page.evaluate(`${player.outputFiles[0].text}; window.Stand = Stand;`); await adv(1500); await shot('title-saved'); await click('#carryon'); if (JSON.stringify(await career()) !== was) problems.push('the saved gym came back different');
     }
     if (from === 'broke') { await click('#end'); if (await has('#endyes')) await click('#endyes'); } else await week();
   } else if (s === 'night') {

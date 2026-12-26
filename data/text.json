@@ -542,7 +542,7 @@
    "scratch": "{name} missed the weight and you pulled him out against {b}. He took it badly.",
    "goal": "Done: {what}. ${n} from the neighbourhood.",
    "goalFree": "Done: {what}.",
-   "cup": "The {name} is in {n} weeks. Enter from the Gym menu.",
+   "cup": "The {name} is in {n} weeks. Enter it from the Club menu.",
    "word": "Word's got round about {name}. There are kids on the stairs.",
    "cupWon": "{name} won the {b}!",
    "cupOut": "{name} is out of the {b}."
