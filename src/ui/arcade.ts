@@ -124,13 +124,16 @@ export function arcadeScreen(app:App,training=false,exhibition?:number):void {
     power.setAttribute('aria-label',d.stars+' stars');
     enemy.classList.toggle('rage',d.furious);
     write(caption,guide());
-    message.hidden=!scene.running || d.over;
+    const special=d.feedback==='Smash!'||d.feedback==='Counter!';
+    // Only the impact lettering calls a clean counter. Keep the central slot
+    // free for the very next defensive cue, including in a fast combination.
+    message.hidden=!scene.running || d.over ||
+      (!app.calm && special && d.showFor>0 && !d.incoming && !d.counter && !d.covered);
     countdown.style.transform='scaleX('+d.progress+')';
     const prompt=d.covered?'Ready':d.incoming==='duck'?'Duck!':d.incoming==='block'?'Block!':d.counter?'Counter!':
       training && d.lesson===5?'Smash!':d.showFor?d.feedback:d.target==='body'?'Body':d.target==='jab'?'Jab':'Open!';
     if(!app.calm && d.me.landed!==landed) {
       landed=d.me.landed;
-      const special=d.feedback==='Smash!'||d.feedback==='Counter!';
       if(special || d.streak>=3) {
         impact.textContent=special ? d.feedback : '×'+d.streak;
         impact.classList.remove('pop-hit');

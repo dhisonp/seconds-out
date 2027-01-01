@@ -32,6 +32,6 @@ export function radioScreen(app: App, log: FightLog, where: string): void {
   const lines = broadcast(log, where, last(S.me.name), last(S.foe.name), about); const list = h('div', { class: 'lines', 'aria-live': 'polite' }); let n = 0; let wait = 300;
   const done = h('button', { class: 'go', id: 'off', onclick: () => S.over(log) }, X.next); const skip = h('button', { class: 'plain', id: 'skip', onclick: () => { while (n < lines.length) add(true); [...list.children].forEach((p, i) => { p.textContent = lines[i]; }); } }, X.skip);
   const add = (all = false): void => { const p = h('p', {}); list.append(p); if (all) p.textContent = lines[n]; else app.type(p, lines[n]); wait = 1300 + lines[n].length * 1000 / look.fx.letters; n++; list.scrollTop = 1e6; if (n === lines.length) { skip.replaceWith(done); app.sound.play('bell'); } };
-  app.screen('radio', [], h('div', { class: 'sheetwin onair' }, h('div', { class: 'headrow' }, h('h2', {}, X.head)), list, h('div', { class: 'row' }, skip))); app.scene = new GymScene(app.career!, true, () => false);
+  app.screen('radio', [], h('div', { class: 'sheetwin onair' }, h('div', { class: 'headrow' }, h('h2', {}, X.head)), list, h('div', { class: 'row' }, skip))); app.scene = new GymScene(app.career!, true);
   app.onFrame = (dt) => { if (n < lines.length && (wait -= dt) <= 0) add(); }; app.onKey = (k, down) => { if (down && k === 'Enter') (n < lines.length ? skip : done).click(); };
 }

@@ -5,7 +5,7 @@ import { C } from '../career/data.ts';
 import { file, man, type Lesson } from '../career/week.ts';
 import { CAMP, HABITS } from '../sim/config.ts';
 import T from '../../data/text.json' with { type: 'json' };
-import { chip, face } from '../view/badge.ts';
+import { avatar } from '../view/heads.ts';
 import { fill, fmt, h } from './dom.ts';
 import { gymScreen } from './gym.ts';
 import { sentence } from './sheet.ts';
@@ -68,7 +68,7 @@ export function padsScreen(app: App, id: string): void {
       app.onKey = (k, down) => { if (!down) return; const i = '123456'.indexOf(k); if (i >= 0) press(KEYS[i + 2]); else if (k === 'ArrowLeft' || k === 'q' || k === 'Q') press('slipL'); else if (k === 'ArrowRight' || k === 'e' || k === 'E') press('slipR'); };
     } }, X.ready);
     scene.routine([{ at: 1 << 20, p: 0, slip: 0, body: false }]); said.textContent = '';
-    app.screen('pads', [], h('div', { class: 'headrow' }, h('div', { class: 'who' }, chip(face(m.look)), h('h2', {}, m.name, h('small', {}, X.hold)))), h('p', { class: 'win' }, X.how), chips, tally, pad, said, h('div', { class: 'row foot' }, ready));
+    app.screen('pads', [], h('div', { class: 'headrow' }, h('div', { class: 'who' }, avatar(m.look), h('h2', {}, m.name, h('small', {}, X.hold)))), h('p', { class: 'win' }, X.how), chips, tally, pad, said, h('div', { class: 'row foot' }, ready));
     app.scene = scene; app.stage.hideOpp = true;
   };
   const draw = (): void => {
@@ -77,6 +77,6 @@ export function padsScreen(app: App, id: string): void {
     fill(list, r && file(c, r.id).notes.length ? null : h('p', { class: 'note' }, X.none), all.map((x) => h('button', { class: `opt${x.lesson.k === 'answer' ? '' : ' one'}`, 'data-id': x.id, 'aria-pressed': String(pick === x.id), disabled: x.done || c.evenings <= 0, onclick: () => { pick = x.id; scene.routine(x.beats); draw(); } }, h('b', {}, x.name), h('span', {}, x.done ? (x.lesson.k === 'combo' ? X.known : x.note) : x.note))));
     go.toggleAttribute('disabled', !pick || c.evenings <= 0); walt.toggleAttribute('disabled', !pick || c.evenings <= 0);
   };
-  app.screen('pads', [], h('div', { class: 'headrow' }, h('div', { class: 'who' }, chip(face(m.look)), h('h2', {}, m.name, h('small', {}, r ? fmt(X.for, { b: r.name }) : X.head))), left), list, said, walt, h('div', { class: 'row foot' }, h('button', { class: 'plain', id: 'togym', onclick: () => gymScreen(app) }, X.back), go));
+  app.screen('pads', [], h('div', { class: 'headrow' }, h('div', { class: 'who' }, avatar(m.look), h('h2', {}, m.name, h('small', {}, r ? fmt(X.for, { b: r.name }) : X.head))), left), list, said, walt, h('div', { class: 'row foot' }, h('button', { class: 'plain', id: 'togym', onclick: () => gymScreen(app) }, X.back), go));
   app.scene = scene; app.stage.hideOpp = true; draw();
 }

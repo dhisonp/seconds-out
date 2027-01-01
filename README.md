@@ -25,7 +25,9 @@ Each win earns a medal and the first five offer a permanent perk for that run. L
 
 ## Run a club
 
-Go to **Gym Career** to create a boxer, start immediately with Eddie, continue a saved gym or watch the guided demo. In this mode you're the coach. Use the phone to sign fights, choose a weekly workout and spend your evenings studying film, coaching or raising money. On tape, **Find a clue** slows the action before a possible tell. Watch for repetition before committing a note. Drill an answer on the pads and call it at ringside. The post-fight tape shows what you caught and what you missed.
+Choose **Gym Career → Quick start** to open the Boiler Room with Eddie Marsh. **New gym** lets you name your club and build a boxer. You can also continue a saved gym or watch the guided demo. In this mode you're the coach. Use the phone to sign fights, choose a weekly workout and spend your evenings studying film, coaching or raising money. On tape, **Find a clue** slows the action before a possible tell. Watch for repetition before committing a note. Drill an answer on the pads and call it at ringside. The post-fight tape shows what you caught and what you missed.
+
+Use the arrows on a boxer’s yellow workout strip to cycle through heavy bag, sparring, defense, rest and roadwork. The gym floor updates with the routine you choose. The three yellow dots at the top show your remaining evenings. Select a fighter’s name to check their file or the cash total to open your books.
 
 The **Club** window contains community work, tournament entry, equipment, weekly staff hires and eight goals. The night cab job trades an evening for cash, even while in debt. Three wins by your first boxer open recruitment. Chase the city title, mind the rent and keep an eye on each fighter's weight and recovery.
 
@@ -50,7 +52,7 @@ The matchups, careers and artwork are fictional. The stops on the tour take insp
 - [Village Preservation, A Boxing Legend’s Memory Lives on 14th Street](https://villagepreservation.org/2012/01/11/a-boxing-legends-memory-lives-on-14th-street-2/) includes the 1957 photo and the misspelled Gramercy sign.
 - [Katie Taylor vs. Amanda Serrano](https://en.wikipedia.org/wiki/Katie_Taylor_vs._Amanda_Serrano) covers the 2022 Garden main event and decision.
 
-The poster, lettering, fighters and backdrops were created for this game with OpenAI image generation. The original music loop was generated with Sound. The in-ring fighters use the project's animated pixel rig and the effects use Web Audio. [Anton](assets/Anton-OFL.txt) is bundled under the SIL Open Font License.
+The Street Cartoon edition uses custom SVG lettering and icons. The cover, rival portraits and painted rooms were created with OpenAI image generation. The fighters use the game’s 3D skeleton and hand-authored Canvas paths for faces, gloves, clothing and limbs. The same poses drive training, live bouts and replay. The original music loop was generated with Sound. Effects use Web Audio. [Anton](assets/Anton-OFL.txt) is bundled under the SIL Open Font License.
 
 ## Development
 

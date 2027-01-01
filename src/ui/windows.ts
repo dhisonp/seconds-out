@@ -7,7 +7,7 @@ import type { Line, Note, Offer, Specialist, Boxer } from '../career/types.ts';
 import { CAMP, HABITS } from '../sim/config.ts';
 import type { Behavior, Stat, WeightId } from '../sim/types.ts';
 import T from '../../data/text.json' with { type: 'json' };
-import { chip, face } from '../view/badge.ts';
+import { avatar } from '../view/heads.ts';
 import { fill, fmt, h } from './dom.ts';
 import { last, own, rank, record, signed } from './gym.ts';
 import { sentence } from './sheet.ts';
@@ -40,7 +40,7 @@ export function phoneWindow(app: App, done: () => void): void {
   };
   const offer = (o: Offer): HTMLElement => {
     const r = c.rivals[o.rival]; const m = man(c, o.man); const at = place(c, r.id, r.weight); const up = at < place(c, m.id, m.weight);
-    return h('section', { class: 'offer', style: own(r.look.trunks), 'data-offer': o.id }, h('div', { class: 'who' }, chip(face(r.look)), h('div', {}, h('b', {}, r.name), h('small', {}, `${record(r.rec)}  ${rank(at)}`), h('small', { class: 'for' }, fmt(X.for, { name: m.name })))),
+    return h('section', { class: 'offer', style: own(r.look.trunks), 'data-offer': o.id }, h('div', { class: 'who' }, avatar(r.look), h('div', {}, h('b', {}, r.name), h('small', {}, `${record(r.rec)}  ${rank(at)}`), h('small', { class: 'for' }, fmt(X.for, { name: m.name })))),
       h('p', { class: 'deal' }, o.title ? h('b', {}, `${X.belt}. `) : null, fmt(o.weeks === 1 ? X.week1 : X.weeksAt, { n: o.weeks, place: o.place }), h('br'), h('b', {}, at === 0 ? X.stakeChamp : up && ranked(at) ? fmt(X.stake, { n: at }) : X.stakeNone)),
       said[o.id] || o.rematch ? h('p', { class: 'reply' }, `“${said[o.id] ?? X.rematch}”`) : null,
       h('div', { class: 'acts4' }, h('button', { class: 'go', 'data-act': 'accept', onclick: () => { app.do({ k: 'accept', offer: o.id }); app.sound.play('glove'); said = { _: fmt(X.signed, { name: last(m.name), b: r.name, n: o.weeks }) }; draw(); } }, X.take),
@@ -51,7 +51,7 @@ export function phoneWindow(app: App, done: () => void): void {
 
 export function tapesWindow(app: App, done: () => void): void {
   const X = T.reels; const c = app.career!; void done; const ids = [...new Set([...c.men.filter((m) => m.bout).map((m) => m.bout!.rival), ...Object.keys(c.files).filter((k) => c.files[k].reels.length)])];
-  const row = (id: string): HTMLElement => { const r = c.rivals[id]; const f = file(c, id); const m = c.men.find((x) => x.bout?.rival === id); return h('section', { class: 'offer', style: own(r.look.trunks) }, h('div', { class: 'who' }, chip(face(r.look)), h('div', {}, h('b', {}, r.name), h('small', {}, X.seen[f.reels.length]), m ? h('small', { class: 'for' }, fmt(m.bout!.weeks === 1 ? X.fights1 : X.fights, { name: last(m.name), n: m.bout!.weeks })) : null)), f.notes.length ? h('div', {}, pen(f.notes)) : null, h('div', { class: 'acts4' }, reelBtn(app, id))); };
+  const row = (id: string): HTMLElement => { const r = c.rivals[id]; const f = file(c, id); const m = c.men.find((x) => x.bout?.rival === id); return h('section', { class: 'offer', style: own(r.look.trunks) }, h('div', { class: 'who' }, avatar(r.look), h('div', {}, h('b', {}, r.name), h('small', {}, X.seen[f.reels.length]), m ? h('small', { class: 'for' }, fmt(m.bout!.weeks === 1 ? X.fights1 : X.fights, { name: last(m.name), n: m.bout!.weeks })) : null)), f.notes.length ? h('div', {}, pen(f.notes)) : null, h('div', { class: 'acts4' }, reelBtn(app, id))); };
   modal(app, X.head, [ids.length ? h('div', { class: 'offers' }, ids.map(row)) : h('p', {}, X.none)]);
 }
 
@@ -64,7 +64,7 @@ export function ladderWindow(app: App, done: () => void): void {
     const rung = (id: string, i: number): HTMLElement => { const r = c.rivals[id]; const m = c.men.find((x) => x.id === id); const who = r ?? m!; return h('button', { class: `rung${m ? ' yours' : ''}`, 'aria-pressed': String(sel === id), 'data-rung': id, onclick: () => { if (r) { sel = id; draw(); } else fileWindow(app, id, done); } }, h('i', {}, i === 0 ? X.champ : ranked(i) ? String(i) : '–'), h('b', {}, who.name), h('span', {}, record(who.rec))); };
     fill(list, lad.slice(0, C.ladder.ranked + 1).map(rung), h('p', { class: 'lab' }, X.others), lad.slice(C.ladder.ranked + 1).map((id, i) => rung(id, i + C.ladder.ranked + 1)));
     const r = c.rivals[sel]; const f = c.files[sel]; const met = f?.met ?? 0;
-    fill(side, h('div', { class: 'who' }, chip(face(r.look), 'big'), h('div', {}, h('h2', {}, r.name), h('p', {}, r.nick), h('p', {}, `${fmt(X.age, { n: r.age })}. ${record(r.rec)}.`))), h('p', {}, r.tag, met ? ` ${met < 3 ? X.met[met] : fmt(X.metN, { n: met })}.` : ''),
+    fill(side, h('div', { class: 'who' }, avatar(r.look, 'big'), h('div', {}, h('h2', {}, r.name), h('p', {}, r.nick), h('p', {}, `${fmt(X.age, { n: r.age })}. ${record(r.rec)}.`))), h('p', {}, r.tag, met ? ` ${met < 3 ? X.met[met] : fmt(X.metN, { n: met })}.` : ''),
       h('p', { class: 'lab' }, met ? X.truth : X.notes), met ? r.habits.map((n) => h('p', { class: 'pen' }, sentence(n.trigger, n.behavior))) : f?.notes.length ? pen(f.notes) : h('p', { class: 'aside' }, X.noNotes), h('div', { class: 'acts4' }, reelBtn(app, sel)));
   };
   modal(app, X.head, [h('div', { class: 'split' }, h('div', {}, tabs, list), side)]); draw();
@@ -133,7 +133,7 @@ export function fileWindow(app: App, id: string, done: () => void): void {
   const known = Object.entries(m.knows) as [Behavior, number][];
   let sure = false; const go = h('button', { class: 'plain small', id: 'release', onclick: () => { if (!sure) { sure = true; go.textContent = X.sure; return; } app.do({ k: 'release', man: id }); box.remove(); done(); } }, X.go);
   const box = modal(app, m.name, [h('div', { class: 'split even' }, h('div', { class: 'info' },
-    h('div', { class: 'who' }, chip(face(m.look), 'big'), h('div', {}, m.nick ? h('p', { class: 'ring-name' }, `“${m.nick}”`) : null, h('p', {}, fmt(X.age, { n: m.age })), h('p', {}, `${record(m.rec)}  ${rank(place(c, id, m.weight))}`), h('p', {}, lim ? fmt(over > 0 ? X.scaleOver : X.scale, { n: lim + over, m: lim, o: over }) : X.scaleNone))), m.from ? h('p', { class: 'aside' }, m.from) : null, story(m),
+    h('div', { class: 'who' }, avatar(m.look, 'big'), h('div', {}, m.nick ? h('p', { class: 'ring-name' }, `“${m.nick}”`) : null, h('p', {}, fmt(X.age, { n: m.age })), h('p', {}, `${record(m.rec)}  ${rank(place(c, id, m.weight))}`), h('p', {}, lim ? fmt(over > 0 ? X.scaleOver : X.scale, { n: lim + over, m: lim, o: over }) : X.scaleNone))), m.from ? h('p', { class: 'aside' }, m.from) : null, story(m),
     h('p', { class: 'lab' }, X.think), think.length ? think.map((t) => h('p', {}, t)) : h('p', { class: 'aside' }, X.look), h('p', {}, X.trust[m.trust < 330 ? 0 : m.trust < 540 ? 1 : m.trust < 800 ? 2 : 3])),
   h('div', { class: 'info' }, h('p', { class: 'lab' }, X.faults), m.notes.length ? pen(m.notes) : h('p', { class: 'aside' }, X.noFaults), h('p', { class: 'lab' }, X.knows),
     known.length || m.combos.length ? h('ul', { class: 'known' }, known.map(([b, l]) => h('li', {}, h('b', {}, HABITS.behaviors[b].call), ` ${X.levels[l]}`)), m.combos.map((k) => h('li', {}, h('b', {}, CAMP.combos.find((q) => q.id === k)!.text)))) : h('p', { class: 'aside' }, X.noKnows),

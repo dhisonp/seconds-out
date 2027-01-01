@@ -1,6 +1,5 @@
 import type { App, Scene } from '../app/app.ts';
 import { Animator, type Frame } from '../view/animator.ts';
-import { Venue } from '../app/venue.ts';
 import type { Shot } from '../view/stage.ts';
 import type { Duel, Impact } from './duel.ts';
 export class ArcadeScene implements Scene {
@@ -13,7 +12,6 @@ export class ArcadeScene implements Scene {
   private shake=0;
   private burst=-1;
   private on:0|1=1;
-  private venue = new Venue();
   // Four seconds at 30 frames per second, captured before the HUD is drawn.
   // Frames are immutable snapshots. No live simulation or sound events are
   // advanced by the replay, and a resize still re-renders the whole stage.
@@ -93,10 +91,9 @@ export class ArcadeScene implements Scene {
   }
   frame():Frame { return this.sample?.frame??this.current; }
   shot():Shot {
-    const {w,h}=this.app.stage;
-    const arena=this.venue.stands(w,h,this.duel.run.at);
+    const level=this.duel.run.at;
     const reel=this.sample;
-    if(reel) return {time:reel.time,arena,calm:this.app.calm,burst:reel.burst,burstOn:reel.on};
-    return {time:this.time,gym:this.duel.training,arena,calm:this.app.calm,shake:this.app.calm?0:this.shake,burst:this.burst,burstOn:this.on};
+    if(reel) return {time:reel.time,level,calm:this.app.calm,burst:reel.burst,burstOn:reel.on};
+    return {time:this.time,gym:this.duel.training,level,calm:this.app.calm,shake:this.app.calm?0:this.shake,burst:this.burst,burstOn:this.on};
   }
 }

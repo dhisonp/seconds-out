@@ -4,9 +4,7 @@ import { Stool } from '../app/scenes.ts';
 import { CALLS, CAMP, CORNER, E, HABITS } from '../sim/config.ts';
 import type { CallSpec, Ev, Fight, FightSetup, PlanId, ToneId } from '../sim/types.ts';
 import T from '../../data/text.json' with { type: 'json' };
-import look from '../../data/look.json' with { type: 'json' };
-import { measure } from '../view/letters.ts';
-import { chip, glove } from '../view/badge.ts';
+import { cloth } from '../view/ink.ts';
 import { fill, h } from './dom.ts';
 import { habitSheet } from './sheet.ts';
 import { last, own } from './gym.ts';
@@ -19,8 +17,13 @@ export const clock = (ticks: number, setup?: FightSetup): string => {
   const len = setup?.roundTicks ?? E.roundTicks; const left = Math.max(0, Math.ceil((len - ticks) * (setup?.clockSeconds ?? E.clockSeconds) / len));
   return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
 };
-/** A long name needs the room more than the glove does. */
-const mitt = (name: string, gloves: string, cls = ''): Node | null => (measure('bill', last(name).toUpperCase()) > look.layout.name ? null : chip(glove(gloves), cls));
+const mitt = (name:string, gloves:string, cls=''): Node | null => {
+  if(last(name).length>9)return null;
+  const badge=icon('glove');
+  badge.style.color=cloth[gloves];
+  if(cls) badge.classList.add(cls);
+  return badge;
+};
 
 export function fightScreen(app: App): void {
   const S = app.session;

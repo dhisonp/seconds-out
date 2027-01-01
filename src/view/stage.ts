@@ -1,194 +1,142 @@
-// Puts the picture together: hall, ring, men, sparks. One flat picture, one size of pixel.
-import look from '../../data/look.json' with { type: 'json' };
-import art from '../../data/sprites.json' with { type: 'json' };
+// The same camera and poses drive real time fights, practice and saved replays.
 import type { Look } from '../sim/build.ts';
-import type { Body, Frame } from './animator.ts';
-import { place } from './hall.ts';
-import { apart, drawMan, INK, ramp, type Drawn } from './man.ts';
-import { drawCorner } from './portrait.ts';
-import { blend, hex, Px, rgb, sprite, type Col } from './px.ts';
+import type { Frame } from './animator.ts';
 import type { Build } from './rig.ts';
+import { figure, type Drawing } from './boxer.ts';
+import { burst, cloth, ink, yellow, cyan, paper, shape, paint, shade, type Ctx, type Point } from './ink.ts';
+import { Venue } from '../app/venue.ts';
+import { faceInk } from './heads.ts';
 
-/** burst: seconds since a big moment (negative for none). shake in pixels. shift: slide everything this far right, to leave room for a menu. solo: the lone man at work in the gym. paint: a scene that draws itself. */
-export interface Shot { time: number; arena?:Px; tape?: boolean; gym?: boolean; burst?: number; burstOn?: 0 | 1; calm?: boolean; shake?: number; dark?: number; solo?: boolean; back?: boolean; stool?: boolean; shift?: number; paint?: (p: Px) => void }
-
-const K = look.stage; const S = look.man.scale; const FX = art.fx;
-const F = look.fx;
-
-/** Old video: everything pulled towards a few greenish greys, with the strong colours just hanging on. */
-const tapeSeen = new Map<number, Col>(); const tapeRamp = look.tape.ramp.map((h) => hex(h));
-function aged(c: Col, dim: boolean): Col {
-  const k = dim ? -c - 1 : c; const v = tapeSeen.get(k); if (v !== undefined) return v;
-  const r = c & 255; const g = (c >> 8) & 255; const b = (c >> 16) & 255; const l = (r * 0.36 + g * 0.5 + b * 0.14) / 255;
-  const t = tapeRamp[Math.min(tapeRamp.length - 1, Math.floor(l * tapeRamp.length))]; const m = look.tape.keep; const d = dim ? look.tape.line : 1;
-  const mix = (a: number, q: number): number => Math.round((q + (a - q) * m) * d);
-  const o = rgb(mix(r, t & 255), mix(g, (t >> 8) & 255), mix(b, (t >> 16) & 255));
-  tapeSeen.set(k, o); return o;
+export interface Shot {
+  time:number; level?:number; tape?:boolean; gym?:boolean; result?:boolean; burst?:number; burstOn?:0|1;
+  calm?:boolean; shake?:number; solo?:boolean; back?:boolean; stool?:boolean; shift?:number;
+  paint?:(g:Ctx,w:number,h:number)=>void;
 }
-
-/** The same colour with less light on it, in four steps. */
-const sinkSeen = [0, 1, 2, 3, 4].map(() => new Map<number, Col>());
-function sunk(c: Col, step: number): Col {
-  const m = sinkSeen[step]; let v = m.get(c); if (v !== undefined) return v;
-  v = blend(c, hex(look.place.night0), step * 3.2); m.set(c, v); return v;
+export function shadow(g:Ctx,x:number,y:number,rx:number):void {
+  g.save();g.translate(x,y);g.scale(rx,rx);
+  shape(g,'#020926bb',[-1,.04],[-.47,-.09],[.8,-.12],[1.5,-.23],[1.27,-.08],[1.9,-.09],[.88,.04],[.42,.055],[.52,.09]);
+  g.restore();
 }
-
 export class Stage {
-  readonly canvas: HTMLCanvasElement | null;
-  private g: CanvasRenderingContext2D | null = null;
-  private img: ImageData | null = null;
-  px = new Px(8, 8);
-  w = 8; h = 8; scale = 2;
-  excite = 0;
-  hideMe = false; hideOpp = false;
-  /** Seconds since the screen changed. The new picture arrives in big blocks and sharpens. */
-  since = 9;
-  looks: [Look, Look] | null = null; private builds!: [Build, Build];
-  private memo = new WeakMap<Body, Drawn>();
-
-  constructor(canvas: HTMLCanvasElement | null) { this.canvas = canvas; }
-  get fighters(): boolean { return !!this.looks; }
-  setFighters(looks: [Look, Look], builds: [Build, Build]): void { this.looks = looks; this.builds = builds; this.memo = new WeakMap(); }
-
-  /** Size in picture pixels. Each is `scale` CSS pixels across. */
-  resize(w: number, h: number, scale: number): void {
-    if (w === this.w && h === this.h && scale === this.scale) return;
-    this.w = w; this.h = h; this.scale = scale; this.px = new Px(w, h);
-    if (!this.canvas) return;
-    this.canvas.width = w; this.canvas.height = h; this.canvas.style.width = `${w * scale}px`; this.canvas.style.height = `${h * scale}px`;
-    this.g = this.canvas.getContext('2d'); this.img = this.g!.createImageData(w, h);
+  private g:Ctx;
+  private venue=new Venue();
+  excite=0;
+  hideMe=false;hideOpp=false;
+  private looks!: [Look,Look];
+  private builds!: [Build,Build];
+  constructor(canvas:HTMLCanvasElement){this.g=canvas.getContext('2d',{alpha:false})!;}
+  setFighters(looks:[Look,Look],builds:[Build,Build]):void {this.looks=looks;this.builds=builds;}
+  resize(w:number,h:number,scale:number):void {
+    const c=this.g.canvas;
+    // Cap raster work on high-DPI phones and 4K screens.
+    const ratio=Math.min(devicePixelRatio,2,2200/(w*scale),1400/(h*scale));
+    c.width=Math.round(w*scale*ratio);c.height=Math.round(h*scale*ratio);
+    c.style.width='100%'; c.style.height='100%';
   }
-
-  /** `who` picks the clothes, `i` which way he faces. */
-  private man(b: Body, i: 0 | 1, who = i): Drawn {
-    let d = this.memo.get(b); if (!d) { d = drawMan(b, this.looks![who], this.builds[who], i); this.memo.set(b, d); } return d;
+  render(fr:Frame|null,shot:Shot):void {
+    const g=this.g,{width:w,height:h}=g.canvas;
+    g.save();g.lineJoin='round';g.lineCap='round';
+    if(shot.paint) shot.paint(g,w,h);
+    else if(fr&&this.looks) this.paint(g,w,h,fr,shot);
+    g.restore();
   }
-
-  render(fr: Frame | null, shot: Shot): void {
-    this.draw(fr, shot);
-    if (this.g && this.img) { new Uint32Array(this.img.data.buffer).set(this.px.d); this.g.putImageData(this.img, 0, 0); }
-  }
-
-  /** The picture itself, with no browser involved. */
-  draw(fr: Frame | null, shot: Shot): void {
-    if (shot.paint) shot.paint(this.px); else if (fr) this.paint(fr, shot);
-    const n = F.mosaic[Math.floor(this.since / F.mosaicStep)]; if (!n) return;
-    const { w, h, d } = this.px; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d[y * w + x] = d[(y - y % n) * w + x - x % n];
-  }
-
-  private paint(fr: Frame, shot: Shot): void {
-    const p = this.px; const { w, h } = this;
-    if (shot.stool) { drawCorner(p, fr.f[0], this.looks![0], shot.time); return; }
-    const gym = !!(shot.tape || shot.gym); const pl = place(gym); const LW = K.layer[0];
-    // Where the men's feet go on the picture, and how far the ring has slid.
-    const ground = h - Math.max(13, Math.min(32, Math.round((h - 118) * 0.36)));
-    const lim = Math.max(0, K.half * S + 58 - w / 2);
-    const view = shot.solo ? 0 : Math.round(Math.max(-lim, Math.min(lim, fr.cam.v * S)) - Math.min(shot.shift ?? 0, Math.max(0, (LW - w) / 2 - 8)));
-    const jx = shot.shake ? Math.round(Math.sin(shot.time * 71) * shot.shake) : 0; const jy = shot.shake ? Math.round(Math.cos(shot.time * 57) * shot.shake) : 0;
-    const top = ground - K.ground + jy; const left = Math.round(w / 2 - LW / 2) + jx;
-    const burst = shot.burst ?? -1; const white = burst >= 0 && burst < F.white && !shot.calm; const rays = burst >= F.white && burst < F.rays && !shot.calm;
-    if (white || rays) this.rays(burst, white);
-    else {
-      p.clear(gym ? hex(look.place.wall2) : hex(look.place.night0));
-      if(shot.arena) p.blit(shot.arena,Math.round((w-shot.arena.w)/2),ground-K.farEdge-shot.arena.h+1);
-      else p.blit(pl.back, left - Math.round(view * K.backSlide), top);
-      const beat = Math.floor(shot.time * (this.excite > 0.35 ? 7 : 1.3)); const mood = this.excite > 0.35 && !gym ? (beat % 2 ? 2 : 1) : beat % 2;
-      if(!shot.arena) p.blit(pl.mid[mood], left - Math.round(view * K.crowdSlide), top);
-      if (this.excite > 0.35 && !gym && !shot.calm) this.bulbs(shot.time, ground, view);
-      p.blit(pl.ring, left - view, top);
-      if ((burst >= F.rays && burst < F.hush) || shot.dark) this.hush(shot.dark ?? 4 * (1 - (burst - F.rays) / (F.hush - F.rays)), ground);
+  private paint(g:Ctx,w:number,h:number,fr:Frame,s:Shot):void {
+    const {cam,f}=fr;
+    const arc=s.level!==undefined&&!s.tape;
+    const level=s.level??0;
+    // Give a horizontal knockout room for the full reach of the fallen fighter.
+    const down=f.some(b=>b.pose.py<-.53);
+    const frameWidth=cam.g*98+(down?236:144);
+    const scale=Math.min(h/(arc?246:230),w/(s.solo?193:Math.max(277,frameWidth)));
+    const ground=Math.min(h*.914,h*.57+scale*86);
+    const pan=Math.min(w*.084,Math.max(-w*.084,cam.v*scale*49));
+    const shock=s.calm?-1:s.burst??-1;
+    const shake=(s.shake??0)*h*.0045;
+    if(shake>.1){
+      g.translate(w/2+Math.sin(s.time*71)*shake,h/2+Math.cos(s.time*57)*shake);
+      g.scale(1+shake*3/w,1+shake*3/h);g.translate(-w/2,-h/2);
     }
-
-    if (shot.solo) {
-      const i = shot.back ? 0 : 1; const d = this.man(fr.f[i], i, 0); const x = Math.round(w / 2 + (i ? -8 : 8)) + jx; const y = h - Math.max(8, h - ground - 8); this.shadow(x + (d.feet[0][0] + d.feet[1][0]) / 2 - d.ox, y, 1); this.smear(fr, i, x, y, 0); p.blit(d.s, x - d.ox, y - d.oy);
-      this.finish(shot); return;
-    }
-    const [ax, ay] = apart(fr.cam.g); const lift = Math.sin(fr.cam.d) * fr.cam.g / 2 * S * K.turnLift; const cx = w / 2 + fr.cam.x * S - view + jx + Math.max(0, (shot.shift ?? 0) - Math.max(0, (LW - w) / 2 - 8)); const cd = Math.cos(fr.cam.d);
-    const at: [number, number][] = [[Math.round(cx + ax / 2 * cd), Math.round(ground + ay / 2 + lift + jy)], [Math.round(cx - ax / 2 * cd), Math.round(ground - ay / 2 - lift + jy)]];
-    const show = [!this.hideMe, !this.hideOpp]; const d = [this.man(fr.f[0], 0), this.man(fr.f[1], 1)];
-    // Whoever is lower on the picture is nearer, unless a glove has to pass in front of a face.
-    const punching = (i: number): boolean => fr.f[i].aim.some((v) => v !== null) && Math.max(fr.f[i].pose.aL, fr.f[i].pose.aR) > 0.35;
-    const order = at[0][1] - at[1][1] > 12 ? [1, 0] : at[1][1] - at[0][1] > 12 ? [0, 1] : punching(1) && !punching(0) ? [0, 1] : [1, 0];
-    if (!white && !rays) for (const i of order) if (show[i]) this.shadow(at[i][0] + (d[i].feet[0][0] + d[i].feet[1][0]) / 2 - d[i].ox, at[i][1], fr.f[i].pose.py < -0.5 ? 1.5 : 1);
-    for (const i of order) if (show[i]) { if (!white && !rays) this.smear(fr, i as 0 | 1, at[i][0], at[i][1]); p.blit(d[i].s, at[i][0] - d[i].ox, at[i][1] - d[i].oy, false, white ? (i === shot.burstOn ? hex(F.hitCol) : INK) : 0); }
-    // Sparks where gloves land: small for the ordinary, big only for the moment you called.
-    for (const m of fr.marks) {
-      const e = d[m.f]; const s = m.f ? 1 : -1; const hx = at[m.f][0] - e.ox + e.head[0] + s * 8; const hy = at[m.f][1] - e.oy + (m.body ? (e.head[1] + e.oy) / 2 - 2 : e.head[1]);
-      const list = m.k === 0 ? FX.puff : m.k === 1 ? FX.tap : FX.pop; const n = Math.floor(m.age / 4); if (n >= list.length) continue;
-      if (m.k < 2 || burst < 0 || burst > F.hush) { const q = this.fx(`${m.k}${n}`, list[n]); p.blit(q, Math.round(hx - q.w / 2), Math.round(hy - q.h / 2)); }
-      if(m.k===2 && !shot.calm && m.age<10) {
-        // Fan of speed lines following the glove. Shorten as the shock fades.
-        const u=m.age/10;
-        for(let j=0;j<12;j++) {
-          const a=(j*.52 + (m.body?.21:0));
-          const x=Math.cos(a), y=Math.sin(a);
-          const inner=6+18*u, outer=inner+(1-u)*(j%3?10:21);
-          p.line(Math.round(hx+x*inner),Math.round(hy+y*inner),
-            Math.round(hx+x*outer),Math.round(hy+y*outer),hex(j%2?'#ffb822':'#fffbda'));
-        }
+    this.venue.draw(g,w,h,level,pan);
+    if(s.stool) {
+      g.fillStyle='#00162c99';g.fillRect(0,0,w,h);
+      const size=Math.min(w/56,h/49);
+      g.translate(w*.48,h*.48+Math.sin(s.time*3)*size*.4);g.scale(size,size);
+      const l=this.looks[0];
+      // Frame his neck and shoulders, retaining the vest and its edging.
+      paint(g,'M-39 37L-29 16L-14 9L-10 1L5 3L8 10L24 16L36 37Z',cloth[l.skin],1.8);
+      paint(g,'M-14 9L-10 3L8 7L7 14L2 20L-5 15L-4 18Z M-25 16L-14 12L-10 19L-15 16L-13 22Z',shade[l.skin]);
+      paint(g,'M-18 15L-7 18L0 24L-9 20ZM17 15L10 20L6 20L3 24L9 21Z',ink);
+      if(l.vest) {
+        const straps='M-25 14L-18 11Q4 36 14 12L22 15L28 36H-27Z';
+        paint(g,straps,cloth[l.vest],1.8);
+        paint(g,'M-18 12Q4 36 14 13','',1.5,cloth[l.vestTrim||l.trim]);
       }
-      if (m.k === 2) for (let i = 0; i < 6; i++) { const a = -0.4 - i * 0.42; const r = 7 + m.age * 2.1; const y = hy + Math.sin(a) * r + m.age * m.age * 0.09; p.rect(Math.round(hx - s * Math.cos(a) * r), Math.round(y), i % 2 ? 1 : 2, 1, hex(F.sweat)); }
+      faceInk(g,l,f[0]);return;
     }
-    if (burst >= 0 && burst < F.star && shot.burstOn !== undefined) {
-      const e = d[shot.burstOn]; const n = Math.min(FX.burst.length - 1, Math.floor((burst / F.star) * FX.burst.length)); const q = this.fx(`b${n}`, FX.burst[n]);
-      p.blit(q, Math.round(at[shot.burstOn][0] - e.ox + e.head[0] + (shot.burstOn ? 8 : -8) - q.w / 2), Math.round(at[shot.burstOn][1] - e.oy + e.head[1] - q.h / 2));
+    if(this.excite>.35 && !s.calm && (level===1||level===2||level===5)){
+      for(let k=0;k<4;k++){
+        const n=(Math.floor(s.time*6)+17*k)*117;
+        const x=(.5+.48*Math.cos(n))*w,y=h*(.49+.18*Math.sin(n*3));
+        burst(g,x,y,h*.013,4,true);
+      }
     }
-    this.finish(shot);
-  }
-
-  private sprites = new Map<string, Px>();
-  private fx(k: string, rows: string[]): Px { let s = this.sprites.get(k); if (!s) { const g = ramp('gold'); s = sprite(rows, { 0: INK, 1: ramp('red')[2], 2: g[2], 3: g[3], 4: hex('#fffaf0'), 5: hex('#c9c3ae') }); this.sprites.set(k, s); } return s; }
-
-  /** The streak a fast glove leaves between one drawing and the next. Only for punches on their way out. */
-  private smear(fr: Frame, i: 0 | 1, x: number, y: number, who: 0 | 1 = i): void {
-    const was = fr.last?.[i]; const now = fr.f[i]; if (!was || was === now) return;
-    const a = this.man(was, i, who); const b = this.man(now, i, who); const r = ramp(this.looks![who].gloves);
-    for (const k of [0, 1] as const) {
-      const go = (k ? now.pose.aR - was.pose.aR : now.pose.aL - was.pose.aL); if (go < 0.12) continue;
-      const x0 = a.glove[k][0] - a.ox; const y0 = a.glove[k][1] - a.oy; const x1 = b.glove[k][0] - b.ox; const y1 = b.glove[k][1] - b.oy; const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0)); if (n < 7 || n > 60) continue;
-      for (let s = 0; s < n; s++) { const t = s / n; const q = 1 + t * 5.5; const cx = x + x0 + (x1 - x0) * t; const cy = y + y0 + (y1 - y0) * t; for (let j = Math.ceil(-q); j <= q; j++) { const px = Math.round(cx); const py = Math.round(cy + j); const was2 = this.px.get(px, py); if (was2) this.px.set(px, py, blend(was2, r[j < -q * 0.3 ? 3 : 2], 4 + t * 10)); } }
+    if(shock>=0 && shock<.23){
+      g.fillStyle=shock<.055?paper:yellow;g.fillRect(0,0,w,h);
+      g.save();g.translate(w*(s.burstOn===1?.4:.6),h*.55);
+      for(let j=0;j<35;j++){
+        g.rotate(2*Math.PI/35);
+        shape(g,j%2?ink:cyan,[h*(.16+.08*Math.sin(j*15)),0],[w+h,-h*.21],[w+h,h*.1]);
+      }
+      g.restore();
+    } else if(shock>=.23 && shock<1.2){
+      g.fillStyle='rgba(0,5,25,'+(.6*(1.2-shock))+')';g.fillRect(0,0,w,h);
     }
-  }
-  private shadow(x: number, y: number, k: number): void {
-    const p = this.px; const rx = 24 * k; const deep = hex(F.shadow);
-    for (let j = -5; j <= 5; j++) for (let i = Math.round(-rx); i <= rx; i++) { const q = (i / rx) ** 2 + (j / 5) ** 2; if (q > 1) continue; const px = Math.round(x) + i; const py = y + 1 + j; const c = p.get(px, py); if (c) p.set(px, py, blend(c, deep, F.shade)); }
-  }
-  /** The hall goes quiet: everything behind the men sinks. */
-  private hush(k: number, ground: number): void {
-    const p = this.px; const step = Math.max(0, Math.min(4, Math.round(k))); if (!step) return;
-    for (let i = 0, n = Math.max(0, ground - K.farEdge) * p.w; i < n; i++) p.d[i] = sunk(p.d[i], step);
-  }
-  private bulbs(t: number, ground: number, view: number): void {
-    const step=Math.floor(t*9);
-    const white=hex('#fffbe0'), amber=hex('#ffc966');
-    for(let i=0;i<4;i++) {
-      const z=Math.imul(step*31+i*977,0x45d9f3b)>>>0;
-      if(z%3===0) continue;
-      const x=Math.round((z>>>4)%this.px.w-view*K.crowdSlide);
-      const y=ground-K.farEdge-6-((z>>>14)%52);
-      const size=2+(z%4);
-      this.px.rect(x-size-2,y,size*2+5,1,amber);
-      this.px.rect(x,y-size,1,size*2+1,amber);
-      this.px.rect(x-1,y-1,3,3,white);
+    if(s.solo){
+      const side=s.back?0:1;
+      const d=figure(f[side],this.looks[0],this.builds[0],side,!!s.back);
+      const x=w*.5+(side?-12:12)*scale;
+      shadow(g,x,ground,scale*49);
+      g.translate(x,ground);g.scale(scale,scale);d.draw(g);return;
     }
-  }
-  private rays(t: number, white: boolean): void {
-    const p = this.px; const a = hex(white ? F.whiteCol : F.rayA); const b = hex(white ? F.whiteCol : F.rayB); const cx = p.w * 0.45; const cy = p.h * 0.48; const spin = Math.floor(t * 20) * 0.09;
-    for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) { const q = Math.atan2(y - cy, x - cx) + spin; p.d[y * p.w + x] = Math.sin(q * 14) > 0.15 ? a : b; }
-  }
-
-  private finish(shot: Shot): void {
-    if (!shot.tape) return;
-    const p = this.px; const { w, h } = p; const n = Math.floor(shot.time * 24); const bar = ((shot.time * 0.11) % 1.4) * h;
-    const row = new Uint32Array(w); const hi = tapeRamp[tapeRamp.length - 1];
-    for (let y = 0; y < h; y++) {
-      const o = y * w; const near = Math.abs(y - bar); const slip = near < 5 ? Math.round(Math.sin(n + y) * (5 - near) * 0.7) : y > h - 5 ? (n + y) % 5 : 0;
-      for (let x = 0; x < w; x++) row[x] = aged(p.d[o + ((x + slip + w) % w)], y % 2 === 1);
-      p.d.set(row, o);
-      if (near < 3) for (let i = 0; i < 9; i++) { const x = (Math.imul(n * 7 + i * 13 + y, 0x9e3779b1) >>> 0) % w; p.rect(x, y, 2 + (i % 5), 1, hi); }
+    const middle=w*.5+(s.result?0:Math.max(-.1*w,Math.min(.1*w,scale*75*(cam.x-cam.v))))+(s.shift?w*.18:0);
+    const dx=cam.g*48*Math.cos(cam.d),dy=Math.max(-9,Math.min(9,(4+22*Math.sin(cam.d))*cam.g));
+    const at:Point[]=[[middle+dx*scale,ground+dy*scale],[middle-dx*scale,ground-dy*scale]];
+    const art:Drawing[]=[figure(f[0],this.looks[0],this.builds[0],0),figure(f[1],this.looks[1],this.builds[1],1)];
+    if(down||s.result){
+      const limits=art.flatMap((d,i)=>[d.head,...d.feet,...d.gloves].map(p=>at[i][0]+p[0]*scale));
+      const left=Math.min(...limits)-scale*21, right=Math.max(...limits)+scale*21;
+      const offset=left<0?-left:right>w?w-right:0;
+      for(const p of at)p[0]+=offset;
     }
-    // Rounded glass of the set.
-    [9, 6, 4, 3, 2, 2, 1, 1, 1].forEach((c, y) => { for (const j of [y, h - 1 - y]) { p.rect(0, j, c, 1, INK); p.rect(w - c, j, c, 1, INK); } });
-    for (let i = 0; i < 5; i++) { const q = Math.imul(n * 57 + i, 0x9e3779b1) >>> 0; p.set(q % w, (q >> 9) % h, hi); }
+    const show=[!this.hideMe,!this.hideOpp];
+    const lunging=f.map(b=>Math.max(b.pose.aL,b.pose.aR)>.38);
+    const order=lunging[1]&&!lunging[0]||dy<0?[0,1]:[1,0];
+    for(const i of order) if(show[i]){
+      const [x,y]=at[i];
+      const feet=art[i].feet;
+      shadow(g,x+(feet[0][0]+feet[1][0])*.5*scale,y,scale*53);
+    }
+    for(const i of order) if(show[i]){
+      g.save();g.translate(...at[i]);g.scale(scale,scale);
+      if(lunging[i]&&!s.calm){
+        const [x,y]=art[i].gloves[f[i].pose.aL>f[i].pose.aR?0:1];
+        const dir=i?-1:1;
+        for(let j=-1;j<=1;j+=2) shape(g,yellow,[x,y+j*12],[x+dir*13,y+j*9],[x+dir*59,y+j*18]);
+      }
+      art[i].draw(g);g.restore();
+    }
+    for(const m of fr.marks){
+      if(!show[m.f])continue;
+      const target=m.body?art[m.f].belly:art[m.f].head;
+      const x=at[m.f][0]+scale*(target[0]+(m.f?1:-1)*(m.k?12:30));
+      const y=at[m.f][1]+scale*target[1];
+      g.save();g.translate(x,y);g.scale(scale,scale);
+      burst(g,0,0,s.calm?9:[10,15,25][m.k],m.age,!m.k);
+      g.restore();
+    }
+    if(s.tape){
+      g.fillStyle='#03252140';g.fillRect(0,0,w,h);
+      g.fillStyle='#00000040';for(let j=0;j<h;j+=4)g.fillRect(0,j,w,1);
+    }
   }
 }

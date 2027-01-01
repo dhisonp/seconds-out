@@ -51,7 +51,7 @@ export function resultScreen(app: App, s: Fight, pay: Payday): void {
   let cur = a.frame(st); let acc = 0; let t = 0; let n = 0;
   app.scene = {
     update: (dt) => { t += dt / 1000; acc += Math.min(dt, 100); while (acc >= 1000 / 60) { acc -= 1000 / 60; st.f[0].t++; st.f[1].t++; a.tick(st); if (++n % HOLD === 0) cur = a.frame(st); } },
-    frame: () => cur, shot: () => ({ time: t }),
+    frame: () => cur, shot: () => ({ time: t, level:pay.champ||pay.lostTitle?5:pay.cup?2:1, result:true }),
   };
   app.stage.excite = won ? 0.7 : 0.1;
 }

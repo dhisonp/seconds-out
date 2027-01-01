@@ -4,7 +4,7 @@ import { PARTNERED } from '../app/app.ts';
 import { C } from '../career/data.ts';
 import { file, reelCost } from '../career/week.ts';
 import T from '../../data/text.json' with { type: 'json' };
-import { chip, face } from '../view/badge.ts';
+import { avatar } from '../view/heads.ts';
 import { fmt, h } from './dom.ts';
 import { gymScreen } from './gym.ts';
 import { padsScreen } from './pads.ts';
@@ -19,7 +19,7 @@ export function tapeScreen(app: App, id: string, n = 0): void {
   const next = (): void => { const got = app.do({ k: 'reel', rival: id }) as number; if (got >= 0) tapeScreen(app, id, got); };
   viewer(app, {
     page: 'tape', vhs: true, count: f.reels.length, start: Math.min(n, f.reels.length - 1), load: (i) => app.reel(r, i), cam: (i) => `${X.cam}  ${X.clip.toUpperCase()} ${i + 1}`,
-    head: h('div', { class: 'who' }, chip(face(r.look)), h('h2', {}, r.name, h('small', {}, r.nick))),
+    head: h('div', { class: 'who' }, avatar(r.look), h('h2', {}, r.name, h('small', {}, r.nick))),
     tabs: (at, go) => f.reels.map((_, i) => h('button', { class: 'tab', role: 'tab', 'aria-selected': String(i === at), onclick: () => go(i), 'aria-label': `${X.clip} ${i + 1}` }, String(i + 1))),
     under: () => {
       const left = f.reels.length < C.reels; const cost = reelCost(c, id); const can = c.evenings > 0 && c.money >= cost;

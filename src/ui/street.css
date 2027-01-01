@@ -1,0 +1,227 @@
+/* The comic layer uses the existing layout units for coaching windows.
+   The live desk and ring controls grow independently of the art. */
+:root {
+  --bill: Anton, Impact, sans-serif; --text: Arial,sans-serif; --pen: Anton, Impact, sans-serif;
+  --pitch:#030c16; --pool:#05c4ec; --wave:#0085ba; --lemon:#ffed00;
+  --ink:#030812; --night:#030c16; --paper:#f4faff; --paper2:#94b2c8; --plate:#e5f5ff; --plate2:#d3eaff;
+  --word:#051428; --bone:white; --under:transparent; --bar:#071125; --soft:#304960;
+  --shine:white; --marker:#bc1631; --red:#fa1831; --gold:var(--lemon); --goldlit:#fff789;
+  --line:0 0 0 .8u var(--ink); --window:0 0 0 1u var(--ink),0 0 0 2.5u var(--pool),0 0 0 3.5u var(--ink),0 3u 0 3.5u #0007;
+}
+html,body { font-size:7.7u; line-height:1.28; text-shadow:none; font-synthesis:weight style; -webkit-font-smoothing:auto; font-kerning:normal; }
+body .panel { text-shadow:none; }
+#app:not(:is([data-screen=title],[data-screen=arcade],[data-screen=records],[data-mode=full])) .panel {
+  animation:none; background:radial-gradient(#45acff15 1px,transparent 1.2px) 0 0/6px 6px,linear-gradient(135deg,#05455e,#061523 67%); box-shadow:inset 0 1.8u var(--pool);
+}
+.ring canvas,.avatar { image-rendering:auto; }
+.avatar { width:22u; height:22u; }
+.avatar.big { width:31u;height:31u; }
+.sheetwin { border-top:2u solid var(--lemon); }
+.sheetwin,.win,.opt,.chip,.call,.plain,.go,.nudge,.tbtn,.line,.towel { --hi:transparent; --lo:transparent; text-shadow:none; }
+.sheetwin h2, .headrow h2 { font-style:italic; }
+.go { --face:var(--lemon);color:var(--ink);font-style:italic;letter-spacing:.03em; }
+.go:not([disabled])::before { color:currentColor; content:""; width:0; height:0; border-block:.48em solid transparent; border-left:.68em solid currentColor; }
+.go:hover:not([disabled]) { --face:#ffb915; }
+.plain,.nudge,.tbtn { --face:#fff; }
+.plain:not(:disabled):hover,.nudge:hover,.tbtn:hover { --face:var(--lemon); }
+.win.coach { border-left:2u solid var(--lemon); }
+.win.coach .go { font-size:11u; }
+.sheetwin .headrow h2 { color:var(--pitch); }
+#app .pixel-icon { shape-rendering:geometricPrecision; }
+#app .star { color:var(--lemon); }
+#app button:focus-visible,.coach button:focus-visible { outline:2px solid #fff;outline-offset:1px;box-shadow:0 0 0 5px #038cdb; }
+
+/* Club management */
+#app[data-screen=gym] {
+  --desk:min(1.38vw,2.34dvh); --floor:clamp(160px,29dvh,22vw); --top:clamp(48px,8dvh,6.8vw);
+  --sport:italic 400 1.38em/1.15 Anton,Impact,sans-serif;
+}
+#app[data-screen=gym][data-mode=full] .ring { margin-block:var(--top) var(--floor); }
+#app[data-screen=gym] .panel {
+  background:transparent; font:700 var(--desk)/1.15 Arial,sans-serif;
+  text-shadow:none; color:white; gap:0; padding:0;
+}
+#app[data-screen=gym] .bar {
+  color:white;background:var(--pitch);box-shadow:inset 0 -.16em var(--pool),inset 0 -.28em #00577f;
+  padding:.16em 1.2em .4em .6em;display:flex;align-items:center;gap:.48em;justify-content:space-between;
+  height:var(--top); white-space:nowrap;
+}
+#app .bar :is(.wk,.tool,.cash,.go) {
+  font:var(--sport);font-size:1.58em;letter-spacing:.035em;color:white;text-shadow:none;
+  text-transform:uppercase;min-height:0; margin:0; padding:0; box-shadow:none; background:none;
+}
+#app .bar .tool { padding:.12em .52em; border-right:.075em solid #ffffff75; }
+#app .bar .tool:has(.dot){ padding-right:1.1em; }
+#app .bar .tool:hover { color:var(--lemon); }
+#app .bar .tool:last-of-type { border:none; }
+#app .bar .dot { display:grid;place-items:center;top:2%;right:.22em;min-width:1.15em;height:1.15em;padding:0;
+  background:#ff1737;box-shadow:none;color:white;font:900 italic .64em/1 Arial,sans-serif;border-radius:30%; }
+#app .bar .eves,#app .bar .pips { display:flex; align-items:center; justify-content:center; gap:.43em; height:auto;min-width:auto; margin:0; }
+#app .bar .eves .lab { display:none; }
+#app .bar .pips i { width:.82em;height:.82em; border-radius:50%; background:#304154;box-shadow:none; }
+#app .bar .pips .on { background:var(--lemon); }
+#app .bar .till { display:flex; gap:.18em; align-items:center;padding:.1em 0;min-width:auto; border:0; }
+#app .bar .cash { font-size:1em; }
+#app .bar .till small {font:700 .47em/1 Arial,sans-serif;color:#70ffcd; }
+#app .bar .till .down,#app .bar .low .cash {color:#ff5e6f}
+#app .bar #end { background:var(--lemon);padding:.21em .6em;transform:skew(-12deg);color:var(--ink); }
+#app .bar #end::before { display:none; }
+#app .bar #end:hover { background:white; }
+#app .bar .gym-menu {font-size:1.45em;padding:.25em;display:flex;align-items:center;justify-content:center;color:white}
+#app .bar .gym-menu:hover {color:var(--lemon)}
+#app .walt {
+  display:flex;flex-direction:column-reverse;gap:.1em;
+  min-height:0;width:max-content;max-width:43%;margin:0; background:var(--lemon);color:var(--pitch);
+  box-shadow:.2em .22em var(--ink); transform:skew(-9deg); padding:.52em 2.7em .52em .85em;
+}
+[data-mode=full] .walt { left:1.45%; top:calc(var(--top) + 1.1%); }
+#app .walt p { padding:0; font:italic 800 .94em/1.19 Arial,sans-serif; }
+#app .walt .goal {font-size:1.25em; margin:0; padding:0;border:none;box-shadow:none;color:var(--ink)}
+#app .walt b {color:var(--pitch)}
+#app .walt #help {top:50%;right:.42em;transform:translateY(-50%);background:var(--pitch);color:white;
+  padding:.12em;width:1.44em;height:1.44em;min-height:0;margin:0;box-shadow:none;font:var(--sport);font-size:1.12em;}
+#app .walt #help:hover{background:#1555ae}
+#app .men {
+  padding:.45em .75em max(.54em,env(safe-area-inset-bottom));gap:.45em; margin-top:auto;
+  background:linear-gradient(105deg,#008fc9 0%,#00caf1 42%,#008ad3 98%);
+  box-shadow:0 -.17em var(--ink); align-items:stretch;
+}
+[data-mode=full] .men {height:var(--floor); }
+[data-mode=full] .men:has(.notice:not(.club)) {grid-template-columns:minmax(0,1.26fr) 1fr 1fr;}
+#app .men :is(.card,.notice) {
+  border:.12em solid #030812;position:relative;min-height:0;min-width:0; margin:0;
+  box-shadow:none;background:radial-gradient(#20b0ed0c .9px,transparent 1px) 0 0/4px 4px,linear-gradient(155deg,#0a1e2d,#02060e 62%);
+  color:white; text-shadow:none; gap:.28em; padding:.55em 1.04em; align-content:space-between;
+  clip-path:polygon(4% 0,100% 0,96% 100%,0% 100%);
+}
+#app .men :is(.card,.notice):first-child {clip-path:polygon(0 0,100% 0,96% 100%,0 100%);}
+#app .men :is(.card,.notice):last-child {clip-path:polygon(4% 0,100% 0,100% 100%,0 100%);}
+#app .men .notice {text-align:center;justify-content:space-around;align-items:stretch;padding:.64em 1.4em;}
+#app .men .notice h2,#app .men .id b { font:var(--sport); font-size:1.67em;line-height:1.13;
+  text-transform:uppercase;letter-spacing:.035em; color:white; text-shadow:none; justify-content:center; }
+#app .men .notice h2 {padding-bottom:.14em;border-bottom:.075em solid #09b4ef;gap:.42em;}
+#app .men h2 svg { width:.85em; color:var(--lemon); }
+#app .men .notice p {font:italic 700 .98em/1.22 Arial,sans-serif;color:#c8e2f4; }
+#app .men .club p:first-of-type {color:white;font-size:1.13em; }
+#app .men .win-stars {gap:.27em;justify-content:center;}
+#app .men .win-stars span { font-size:1.48em;display:flex;color:white; }
+#app .men .win-stars span:not(.full) path {fill:none;stroke:currentColor;stroke-width:1.1}
+#app .men .win-stars span.full { color:var(--lemon); }
+#app .men .win-stars small { margin-left:.55em; font:var(--sport);font-size:1.14em; text-transform:uppercase; }
+#app .men :is(.plain,.pager) {
+  margin:0;min-height:0;text-transform:uppercase;letter-spacing:.03em;color:white;text-shadow:none;font:var(--sport);
+  background:#001624;border:.09em solid #e2f7ff; box-shadow:none;padding:.13em .35em .17em;
+  transform:skew(-9deg);white-space:nowrap;
+}
+#app .men .plain:hover:not(:disabled),#app .men .pager,#app .men .club .plain,#app .men .cup {color:var(--ink);background:var(--lemon);border-color:var(--lemon);}
+#app .men .club .plain:hover,#app .men .cup:hover {background:white;}
+#app .men .two {gap:.6em;margin:0}
+#app .men .card {grid-template-columns:max-content minmax(0,1fr); align-items:center; gap:.19em .32em; padding:.46em 1.4em .55em 1em;}
+#app .men .card :is(.id,.eve,.pager) {grid-column:1/-1;}
+#app .men .card .id { gap:.55em;min-width:0; }
+#app .men .avatar {width:3.5em;height:3.5em;transform:skew(-6deg);box-shadow:0 0 0 .09em var(--wave)}
+#app .men .id span {min-width:0;flex:1;}
+#app .men .id b {overflow:hidden;text-overflow:ellipsis;}
+#app .men .id:hover b {color:var(--lemon)}
+#app .men .id small {font:italic 700 .87em/1.27 Arial,sans-serif; color:#cfe8ff; text-transform:uppercase;}
+#app .men .id em {font:italic 800 .94em Arial,sans-serif; color:#ff6370;bottom:0;}
+#app .men .card p {font:italic 700 .85em/1.15 Arial,sans-serif; text-overflow:ellipsis;min-height:0;color:#cfe8ff;}
+#app .men .card .date {color:white;max-width:14em;}
+#app .men .card .hot {color:var(--lemon);}
+#app .men .card .state {text-align:right;}
+#app .men .card:has(.cup) {grid-template-columns:minmax(0,1fr) auto;}
+#app .men .card:has(.cup) .state {display:none;}
+#app .men .cup {font-size:.83em;padding:.19em .38em;}
+#app .men .pager {grid-template-columns:2em 1fr 2em;gap:0;padding:0;border:0;font-size:1.25em}
+#app .men .pager b {font-weight:400;}
+#app .men .nudge {min-height:0;padding:0;box-shadow:none;margin:0;font:700 1.45em/.95 Arial,sans-serif;background:none;text-shadow:none;color:#030812;}
+#app .men .nudge:hover {background:white}
+#app .men .eve {padding:0;gap:.37em;}
+#app .men .eve button {font-size:1.04em;padding:.16em .32em;}
+#app .men .eve button:disabled {color:#879cb1;border-color:#345065;}
+#app .men .card .evelab {display:none;}
+@media (max-height:545px) and (orientation:landscape) {
+  #app[data-screen=gym] {--desk:min(1.5vw,2.62dvh);--floor:34dvh;--top:10.4dvh;}
+  #app .men .card .state {display:none}
+  #app .men .card .date {grid-column:1/-1;}
+  #app .men .card:has(.cup) .date {grid-column:1}
+}
+#app[data-mode=stack][data-screen=gym] { --desk:clamp(12px,3.7vw,21px);--top:auto; }
+#app[data-mode=stack][data-screen=gym] .panel {background:#0393c3;padding-bottom:0;}
+#app[data-mode=stack] .bar {display:grid;grid-template-columns:.38fr 1.15fr 1fr 1.05fr 1.25fr;gap:.4em .6em;padding:.55em .9em .64em .7em;}
+#app[data-mode=stack] .bar :is(.wk,.tool,.go) { font-size:1.37em;text-align:center; }
+#app[data-mode=stack] .bar .wk {grid-row:1;grid-column:2;text-align:left;}
+#app[data-mode=stack] .bar .eves {grid-row:1;grid-column:3;}
+#app[data-mode=stack] .bar .till {grid-row:1;grid-column:4;justify-content:center}
+#app[data-mode=stack] .bar #end {grid-column:5; grid-row:1;font-size:1.05em;padding:.5em .25em;white-space:nowrap;}
+#app[data-mode=stack] .bar #phone {grid-column:1/3;}
+#app[data-mode=stack] .bar .tool { padding:.32em .28em; }
+#app[data-mode=stack] .bar .tool:has(.dot) {padding-right:1em;}
+#app[data-mode=stack] .bar #jobs {border:0}
+#app[data-mode=stack] .bar .dot {right:.12em;top:.23em}
+#app[data-mode=stack] .walt { width:auto;max-width:none;margin:.4em 1em; }
+#app[data-mode=stack] .men {box-shadow:none;margin:0;grid-template-columns:1fr;gap:.5em;}
+#app[data-mode=stack] .men :is(.card,.notice) {padding:.75em 1em;gap:.57em;clip-path:none;}
+#app[data-mode=stack] .men .pager,#app[data-mode=stack] .men .eve button {padding-block:.34em;}
+#app[data-mode=stack] .men .notice .plain {padding-block:.45em;}
+#app[data-mode=stack] .men .card p {font-size:.92em;}
+#app[data-mode=stack] .men .notice {min-height:12em}
+#app[data-mode=stack] .men .card .evelab {display:block;grid-column:1/-1;margin:0;text-align:center;}
+
+/* Coaching, scoring and the builder */
+#app { --bar:var(--pitch); --barlit:var(--pool); --dust:#d5e9ff; --cursor:#007eab; --warm:#ccf4ff; --gold:var(--lemon); --goldunder:transparent; --golddeep:#ffae05; }
+.seg,.chip,.opt,.line { background:var(--paper); text-shadow:none; }
+.seg button { box-shadow:none; }
+#app .seg [aria-checked=true],#app .opt[aria-pressed=true],#app .line[aria-checked=true],#app .chip[aria-checked=true] {
+  background:var(--lemon); box-shadow:inset 0 -1.5u #ffb712; text-shadow:none; color:var(--ink);
+}
+#app .opt:not([disabled]):hover,#app .seg button:not([disabled]):hover {background:#80e6ff;}
+#app .opt[disabled],#app .chip[disabled] {background:#b0c3d5;color:#395267;}
+#app .cards thead tr,#app .cards thead th {background:#08638f;color:white;text-shadow:none;}
+#app .call:not(.none) {
+  font-style:italic; background:var(--plate);box-shadow:0 0 0 1u var(--pool),0 2u 0 1u var(--ink);text-shadow:none;
+}
+#app .call.drill {background:#ffe8e9;box-shadow:0 0 0 1u var(--red),0 2u 0 1u var(--ink);}
+#app .call[data-s=pend] {background:var(--lemon);}
+#app .call i {background:var(--lemon);}
+#app .ready {background:var(--pitch);}
+#app .towel {background:var(--pitch);box-shadow:0 0 0 1u var(--pool);}
+#app .shout {bottom:max(28u,52px); transform:skew(-8deg);background:var(--lemon); box-shadow:0 0 0 1.5u var(--ink); }
+#app .shout::after {background:var(--lemon);top:98%;clip-path:polygon(0 0,100% 0,100% 100%);}
+#app .nm,#app .ck { background:var(--pitch);color:white;box-shadow:0 0 0 1u white,0 0 0 2u var(--ink);transform:skew(-7deg);text-shadow:none;}
+#app .nm {padding:.14em .4em .32em;box-shadow:inset 0 -.18em var(--own),0 0 0 1u white,0 0 0 2u var(--ink);}
+#app .nm svg {filter:drop-shadow(0 1px white) drop-shadow(0 -1px white);}
+#app .ck b {letter-spacing:.03em;}
+#app .verdict,#app .sixty {font-style:italic;}
+#app .verdict {text-shadow:.06em .06em var(--ink),.08em .09em #0086b5;}
+
+#app .men .card .pager b {line-height:1.15;}
+@media (pointer:coarse) {
+  #app .bar :is(.tool,.gym-menu,#end),#app .walt #help,#app .men :is(.plain,.nudge),#app .men .eve button { min-height:34px;min-width:34px; }
+  #app .men .pager {grid-template-columns:max(2em,36px) 1fr max(2em,36px);}
+  #app .walt {padding-right:max(3em,44px);min-height:40px;justify-content:center;}
+  #app .walt #help {right:4px;}
+  #app[data-mode=stack] .men .pager {padding-block:.15em;}
+  #app[data-mode=stack] .men .eve button {min-height:39px;}
+  #app[data-mode=stack] .bar {column-gap:.28em;}
+  #app[data-mode=stack] .bar .gym-menu {padding:.16em;}
+  #app .men .card .cup { min-height:26px; }
+  #app .pace button {min-height:34px;}
+  #app .arc-deck .square {min-height:34px;min-width:34px;}
+}
+@media (max-width:360px) {
+  #app[data-mode=stack] .bar {padding-inline:.45em .7em;gap:.28em;}
+  #app[data-mode=stack] .bar :is(.wk,.tool) {font-size:1.32em;}
+  #app[data-mode=stack] .bar .till small {display:none;}
+  #app[data-mode=stack] .men .card p {font-size:.86em;}
+  #app .pace {font-size:12px;gap:6px;}
+}
+@media (max-height:545px) and (orientation:landscape) {
+  #app[data-screen=gym][data-mode=full] {--top:max(40px,10dvh);--floor:max(148px,34dvh);}
+  #app[data-screen=gym] .men {padding-block:.32em;}
+  #app .men .card {padding-block:.32em;gap:.18em;}
+  #app .men .card:has(.cup) .date {grid-column:1;}
+  #app .men .card .id {max-height:36px;}
+  #app .men .avatar {max-height:34px;max-width:34px;}
+  #app .men .eve button {font-size:1.15em;}
+}

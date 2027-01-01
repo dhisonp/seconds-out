@@ -1,4 +1,4 @@
-/* Everything is measured in u: one pixel of the picture. tools/build.ts turns 12u into calc(var(--u)*12). Nothing is rotated, blurred or rounded, so every edge sits on the same grid as the ring. */
+/* tools/build.ts resolves the u units against the layout scale. */
 :root {
   /* Colours come from data/theme.json; tools/build.ts writes them in here. */
   --bill: "SO Bill", Impact, sans-serif; --text: "SO Text", "Courier New", monospace; --pen: "SO Pen", Impact, sans-serif;
@@ -37,7 +37,7 @@ h2 small { display: block; font: 400 9u/10u var(--text); text-transform: none; c
 /* ---- buttons: plates with a shine along the top, a thick foot, and one pixel of travel */
 .go, .plain, .nudge, .tbtn, .opt, .chip, .line, .towel { box-shadow: var(--line), inset 0 1u 0 var(--hi), inset 0 -2u 0 var(--lo); background: var(--face); margin: 0 1u; }
 .go { --face: linear-gradient(var(--redtop) 50%, var(--red) 50%); --hi: var(--redlit); --lo: var(--reddeep); color: var(--shine); font: 400 14u/14u var(--bill); text-transform: uppercase; min-height: 24u; padding: 4u 8u 5u; flex: 1; text-shadow: 1u 0 0 var(--reddeep), 0 1u 0 var(--reddeep), 1u 1u 0 var(--reddeep); }
-.go:not([disabled])::before { content: "▶"; display: inline-block; font: 700 9u/12u var(--text); vertical-align: 1u; margin-right: 4u; color: var(--goldlit); animation: nod .8s steps(1) infinite; } @keyframes nod { 50% { transform: translateX(1u); } }
+.go:not([disabled])::before { content: ""; display: inline-block; font: 700 9u/12u var(--text); vertical-align: 1u; margin-right: 4u; color: var(--goldlit); animation: nod .8s steps(1) infinite; } @keyframes nod { 50% { transform: translateX(1u); } }
 .plain, .nudge, .tbtn, .towel, .opt, .chip, .line { --face: linear-gradient(var(--shine) 50%, var(--plate) 50%); --hi: var(--shine); --lo: var(--foot); color: var(--word); text-shadow: 1u 1u 0 var(--under); }
 .plain { min-height: 24u; padding: 4u 7u 6u; font-weight: 700; } .plain.small { min-height: 19u; padding: 3u 6u 5u; }
 .go:hover:not([disabled]) { --face: linear-gradient(var(--redhot) 50%, var(--redhot2) 50%); } .plain:hover, .nudge:hover, .tbtn:hover { --face: var(--warm); }
@@ -101,7 +101,7 @@ button[disabled] { cursor: default; } .go[disabled], .nudge[disabled], .opt[disa
 
 /* ---- camp and corner options */
 .opt { text-align: left; padding: 4u 5u 5u 13u; min-height: 25u; position: relative; display: grid; align-content: center; }
-.opt::before { content: "▶"; position: absolute; left: 4u; top: 50%; margin-top: -6u; font: 700 9u/11u var(--text); color: var(--cursor); text-shadow: none; } .opt:hover:not([disabled])::before, .opt:focus-visible::before { color: var(--red); animation: nod .8s steps(1) infinite; } .opt[disabled]::before { color: var(--cursoroff); }
+.opt::before { content:""; position:absolute; left:4u; top:50%; margin-top:-3u; border-block:3u solid transparent; border-left:4u solid currentColor; color: var(--cursor); text-shadow: none; } .opt:hover:not([disabled])::before, .opt:focus-visible::before { color: var(--red); animation: nod .8s steps(1) infinite; } .opt[disabled]::before { color: var(--cursoroff); }
 .opt b { font-weight: 700; line-height: 10u; } .opt span { line-height: 9u; color: var(--soft); } .opt[disabled] span { color: var(--soft); }
 .opt[aria-pressed="true"] { --face: linear-gradient(var(--goldtop) 50%, var(--gold) 50%); --hi: var(--goldlit); --lo: var(--golddeep); color: var(--ink); text-shadow: 1u 1u 0 var(--goldunder); } .opt[aria-pressed="true"] span { color: var(--goldnote); } .opt[aria-pressed="true"]::before { color: var(--red); }
 .opt.spent b { text-decoration: line-through; text-decoration-thickness: 1u; }

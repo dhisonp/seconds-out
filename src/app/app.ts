@@ -13,7 +13,6 @@ import type { Frame } from '../view/animator.ts';
 import type { Build } from '../view/rig.ts';
 import { Sound } from '../view/sound.ts';
 import { layout } from '../view/layout.ts';
-import { Venue } from './venue.ts';
 import { Stage, type Shot } from '../view/stage.ts';
 import { Clip } from './clip.ts';
 import { titleScreen } from '../ui/title.ts';
@@ -113,13 +112,12 @@ export class App {
   /** A number below n. Repeatable when the page was opened with ?seed=. */
   roll(n: number): number { return (Math.imul(this.newSeed() + ++this.draws * 40503, 0x9e3779b1) >>> 8) % n; }
 
-  private venue = new Venue();
   private paint(scene:Scene):void {
     const shot=scene.shot();
     if(this.calm) { shot.calm=true; shot.shake=0; }
-    if ((this.root.dataset.screen==='fight'||this.root.dataset.screen==='result') && !shot.tape) {
+    if (this.root.dataset.screen==='fight' && !shot.tape) {
       const bout=this.career?.men.find(m=>m.bout?.rival===this.session.foe.id)?.bout;
-      shot.arena=this.venue.stands(this.stage.w,this.stage.h,bout?.title ? 5 : bout?.cup ? 2 : 1);
+      shot.level=bout?.title ? 5 : bout?.cup ? 2 : 1;
     }
     this.stage.render(scene.frame(),shot);
   }
@@ -137,7 +135,7 @@ export class App {
   }
 
   advance(dt: number, draw = true): void {
-    this.time += dt / 1000; this.stage.since += dt / 1000; this.typing?.(dt);
+    this.time += dt / 1000; this.typing?.(dt);
     this.scene?.update(dt);
     this.onFrame(dt);
     if (this.demo) this.demo.tick(dt); else this.coach.tick(dt);
@@ -150,7 +148,12 @@ export class App {
     const page = this.root.dataset.screen ?? ''; const f = layout(innerWidth, innerHeight, devicePixelRatio, page === 'builder' && this.root.dataset.step === '2' ? 'builder2' : page);
     this.root.dataset.mode = f.mode; this.root.dataset.side = f.mode === 'side' ? '1' : ''; this.root.dataset.roomy = f.roomy ? '1' : ''; document.documentElement.style.setProperty('--u', `${f.u}px`);
     this.root.style.gridTemplate = f.mode === 'full' ? '100% / 100%' : f.mode === 'side' ? `100% / ${f.ring[0] * f.u}px minmax(0, 1fr)` : `${f.ring[1] * f.u}px minmax(0, 1fr) / 100%`;
-    this.stage.resize(f.ring[0], f.ring[1], f.u);
+    // In the gym the two management strips reserve part of the playfield.
+    // Read the remaining space once per resize to keep circles round.
+    if (page==='gym' && f.mode==='full') {
+      const room=this.ring.getBoundingClientRect();
+      this.stage.resize(room.width,room.height,1);
+    } else this.stage.resize(f.ring[0], f.ring[1], f.u);
     if (this.scene) this.paint(this.scene);
   }
 
@@ -169,7 +172,7 @@ export class App {
   screen(name: string, over: Node[], ...panel: (Node | null)[]): void {
     this.coach?.hide();
     this.root.dataset.screen = name; this.sound.mix(name);
-    this.onBlur = () => {}; this.onFrame = () => {}; this.onKey = () => {}; this.typing = null; if (!this.calm) this.stage.since = 0;
+    this.onBlur = () => {}; this.onFrame = () => {}; this.onKey = () => {}; this.typing = null;
     this.stage.hideMe = false; this.stage.hideOpp = false;
     fill(this.over, ...over); fill(this.panel, ...panel);
     this.panel.scrollTop = 0;

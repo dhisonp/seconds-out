@@ -13,7 +13,7 @@ export const circuit: Challenger[] = [
   { name:'Leon Pike',nick:'Switchblade',life:178,power:11,warning:53,rest:90,patterns:['B','H','B'],
     look:{...OPPONENTS[0].look,hair:'mohawk',hairColor:'ginger',skin:'s0',gloves:'green',trunks:'green',beard:'',build:'lean'},
     tip:'He digs for the ribs. Block his body shots. Keep an eye on your gas tank.' },
-  { ...OPPONENTS[1],life:205,power:11,warning:49,rest:82,patterns:['HH','B','HB'],
+  { ...OPPONENTS[1],look:{...OPPONENTS[1].look,hair:'bald',gloves:'blue'},life:205,power:11,warning:49,rest:82,patterns:['HH','B','HB'],
     tip:'He doubles up. Watch for a second swing before you counter.' },
   { name:'Rico Santos',nick:'The Ghost',life:231,power:12,warning:42,rest:77,patterns:['BH','HB','HH'],
     look:{...OPPONENTS[1].look,skin:'s2',hair:'slick',trunks:'blue',gloves:'blue',trim:'white',beard:'goatee',build:'medium'},

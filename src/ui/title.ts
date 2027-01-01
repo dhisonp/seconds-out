@@ -1,8 +1,9 @@
+import { hero } from '../arcade/circuit.ts';
 import type { App } from '../app/app.ts';
 import { newCareer } from '../career/week.ts';
 import { preset } from '../sim/build.ts';
 import T from '../../data/text.json' with { type: 'json' };
-import lettering from '../../assets/logo.webp';
+import { wordmark } from './wordmark.ts';
 import { fill, fmt, h } from './dom.ts';
 import { icon, type Icon } from './icons.ts';
 import { builderScreen } from './builder.ts';
@@ -21,7 +22,7 @@ export function titleScreen(app: App, route = 'main'): void {
   app.sound.crowd(0,.3);
   const X = T.titleScreen;
   const old = app.saved();
-  const logo = h('img',{class:'marquee',alt:T.title,src:lettering});
+  const logo = wordmark(T.title);
   const menu = h('nav', { class: 'choices', 'aria-label': 'Main menu' });
   const note = h('p',{class:'menu-note'});
   let selected = 0;
@@ -58,7 +59,7 @@ export function titleScreen(app: App, route = 'main'): void {
     if (old) entries.push(['carryon','Continue','play',()=>{ app.career = old; gymScreen(app); }]);
     entries.push(['start','New gym','ring',()=>fresh(()=>builderScreen(app))],
       ['quick','Quick start','glove',()=>fresh(()=>{
-        app.career = newCareer(app.newSeed(), T.gyms[app.roll(T.gyms.length)], preset(), false);
+        app.career = newCareer(app.newSeed(), 'Boiler Room', {...preset(),look:{...hero.look}}, false);
         app.save(); gymScreen(app);
       })],
       ['demo',X.demo,'play',()=>new Demo(app)], back);

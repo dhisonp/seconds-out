@@ -6,10 +6,8 @@ import { BUILDER, CAMP, HABITS } from '../sim/config.ts';
 import type { Look, MyFighter } from '../sim/build.ts';
 import type { Stat, WeightId } from '../sim/types.ts';
 import T from '../../data/text.json' with { type: 'json' };
-import look from '../../data/look.json' with { type: 'json' };
-import { chip, face } from '../view/badge.ts';
-import { drawCorner } from '../view/portrait.ts';
-import { web } from '../view/px.ts';
+import { avatar } from '../view/heads.ts';
+import { cloth } from '../view/ink.ts';
 import { fill, fmt, h } from './dom.ts';
 import { gymScreen } from './gym.ts';
 import { spread } from './pads.ts';
@@ -20,7 +18,6 @@ const TABS = ['who', 'face', 'body', 'kit', 'style', 'train', 'card'] as const;
 type Tab = (typeof TABS)[number];
 type View = 'move' | 'close' | 'back';
 const WEIGHTS: WeightId[] = ['light', 'middle', 'heavy'];
-const ramps = look.ramps as Record<string, string[]>;
 const word = (o: unknown, k: string): string => (o as Record<string, string>)[k] ?? k;
 /** Only what the lettering can draw. */
 export const clean = (s: string, max: number): string => s.replace(/[^A-Za-z0-9 '’.\-]/g, '').slice(0, max);
@@ -50,7 +47,7 @@ export function builderScreen(app: App): void {
     app.scene = {
       update: (dt) => { t += dt / 1000; scene.update(dt); },
       frame: () => scene.frame(),
-      shot: () => (view === 'close' ? { time: t, paint: (p) => drawCorner(p, scene.frame().f[0], lk, t) } : { ...scene.shot(), back: view === 'back' }),
+      shot: () => (view === 'close' ? { time: t, stool:true } : { ...scene.shot(), back: view === 'back' }),
     };
   };
   const look_ = (): void => fill(views, (['move', 'close', 'back'] as View[]).map((v) => h('button', { role: 'radio', 'aria-checked': String(v === view), 'data-view': v, onclick: () => { view = v; look_(); } }, B.views[v])));
@@ -63,9 +60,9 @@ export function builderScreen(app: App): void {
   const seg = (label: string, id: string, options: [string, string][], value: string, set: (v: string) => void): HTMLElement => field(label, h('div', { class: 'seg', role: 'radiogroup', 'aria-label': label, 'data-field': id },
     options.map(([v, text]) => h('button', { role: 'radio', 'aria-checked': String(v === value), 'data-v': v, onclick: () => { set(v); draw(); } }, text))));
   const colours = (label: string, id: string, list: string[], value: string, set: (v: string) => void): HTMLElement => field(label, h('div', { class: 'colours', role: 'radiogroup', 'aria-label': label, 'data-field': id },
-    list.map((v) => h('button', { role: 'radio', 'aria-checked': String(v === value), 'aria-label': word(B.colors, v), 'data-tip': word(B.colors, v), 'data-v': v, style: `background:${web(ramps[v === 'black' && id === 'hairColor' ? 'jet' : v][2])}`, onclick: () => { set(v); dress(); draw(); } }))));
+    list.map((v) => h('button', { role: 'radio', 'aria-checked': String(v === value), 'aria-label': word(B.colors, v), 'data-tip': word(B.colors, v), 'data-v': v, style: `background:${cloth[v]}`, onclick: () => { set(v); dress(); draw(); } }))));
   const faces = (label: string, id: string, list: string[], value: string, names: unknown, set: (v: string) => void, as: (v: string) => Look): HTMLElement => field(label, h('div', { class: 'faces', role: 'radiogroup', 'aria-label': label, 'data-field': id },
-    list.map((v) => h('button', { role: 'radio', 'aria-checked': String(v === value), 'aria-label': word(names, v || 'none'), 'data-tip': word(names, v || 'none'), 'data-v': v, onclick: () => { set(v); dress(); draw(); } }, chip(face(as(v)))))));
+    list.map((v) => h('button', { role: 'radio', 'aria-checked': String(v === value), 'aria-label': word(names, v || 'none'), 'data-tip': word(names, v || 'none'), 'data-v': v, onclick: () => { set(v); dress(); draw(); } }, avatar(as(v))))));
   const text = (id: 'first' | 'last' | 'nick' | 'gym', label: string, hint: string): HTMLInputElement => {
     const e = h('input', { class: 'text', id: `in-${id}`, 'aria-label': label, placeholder: hint, maxlength: BUILDER.nameMax[id], autocomplete: 'off', spellcheck: 'false' });
     e.value = who[id];
