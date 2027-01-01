@@ -4,14 +4,14 @@ import type { Behavior, Fight, Input, Trigger } from '../sim/types.ts';
 import { hash } from '../sim/math.ts';
 import { carries, nightSetup, scratch, settle, afterNights, type Making, type Payday } from './night.ts';
 import { checkGoals } from './goals.ts';
-import { accept, answerKnock, askTime, bookShow, buy, endWeek, enterCup, file, flyers, letGo, man, note, openReel, pads, rematch, runClass, setWork, takeKid, talk, watchSpar, type Lesson } from './week.ts';
-import type { Career, GearId, WorkId } from './types.ts';
+import { accept, answerKnock, askTime, bookShow, buy, cab, endWeek, enterCup, file, flyers, hire, letGo, man, note, openReel, pads, rematch, runClass, setWork, takeKid, talk, watchSpar, type Lesson } from './week.ts';
+import type { Career, GearId, Specialist, WorkId } from './types.ts';
 
 export type Action =
   | { k: 'kid'; n: number }                                   // take one of the kids at the door; -1 sends them home
   | { k: 'door'; pick: 'a' | 'b' }                            // answer whoever knocked
   | { k: 'accept' | 'pass' | 'time'; offer: string }
-  | { k: 'class' | 'flyers' | 'show' }                        // an evening on the gym itself
+  | { k: 'class' | 'cab' | 'flyers' | 'show' }                        // an evening on the gym itself
   | { k: 'cup'; man: string }                                 // enter him in the next tournament
   | { k: 'scratch'; man: string }                             // pull him out on the night
   | { k: 'reel'; rival: string }
@@ -19,6 +19,7 @@ export type Action =
   | { k: 'cross'; of: 'rival' | 'man'; id: string; n: number }
   | { k: 'spar' | 'talk' | 'release'; man: string }
   | { k: 'pads'; man: string; lesson: Lesson; score?: number }
+  | { k: 'hire'; specialist: Specialist }
   | { k: 'buy'; gear: GearId }
   | { k: 'work'; man: string; work: WorkId }
   | { k: 'end' }
@@ -37,6 +38,7 @@ function run(c: Career, a: Action): unknown {
     case 'door': return c.knock ? answerKnock(c, a.pick) : '';
     case 'accept': { const o = offer(); if (o) accept(c, o); return; }
     case 'pass': c.offers = c.offers.filter((o) => o.id !== a.offer); return;
+    case 'cab': return cab(c);
     case 'class': return runClass(c);
     case 'flyers': return flyers(c);
     case 'show': return bookShow(c);
@@ -50,6 +52,7 @@ function run(c: Career, a: Action): unknown {
     case 'talk': return talk(c, man(c, a.man));
     case 'release': if (a.man !== c.first) letGo(c, a.man); return;
     case 'pads': return pads(c, man(c, a.man), a.lesson, a.score);
+    case 'hire': return hire(c, a.specialist);
     case 'buy': return buy(c, a.gear);
     case 'work': setWork(man(c, a.man), a.work); return;
     case 'end': endWeek(c); return;

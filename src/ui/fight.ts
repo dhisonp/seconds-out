@@ -10,6 +10,7 @@ import { chip, glove } from '../view/badge.ts';
 import { fill, h } from './dom.ts';
 import { habitSheet } from './sheet.ts';
 import { last, own } from './gym.ts';
+import { icon } from './icons.ts';
 import { waltCorner } from '../career/night.ts';
 
 const X = T.fight;
@@ -70,7 +71,8 @@ export function fightScreen(app: App): void {
   };
   const ends: HTMLElement[] = [];
   const endBtn = (cls: string): HTMLElement => { const b = h('button', { class: cls, 'data-skip': 'end', onclick: theEnd }, X.toEnd); ends.push(b); return b; };
-  const pace = h('div', { class: 'pace' }, speeds, h('button', { class: 'plain small', 'data-skip': 'bell', onclick: toBell }, X.toBell), endBtn('plain small'));
+  const stop = h('button',{class:'plain small stop',id:'stop-fight','aria-label':'Pause',onclick:()=>pause()},icon('pause'));
+  const pace = h('div', { class: 'pace' }, stop, speeds, h('button', { class: 'plain small', 'data-skip': 'bell', onclick: toBell }, X.toBell), endBtn('plain small'));
   drawPace();
 
   const finish = (): void => {
@@ -95,10 +97,33 @@ export function fightScreen(app: App): void {
     app.screen('fight', [hud, shout, big, pace], grid, towelBtn);
     drawCalls();
     app.scene = live; app.onFrame = frame; app.onKey = key;
+    app.onBlur = pause;
+    stop.disabled=!live.running;
+  };
+
+  const pause = ():void => {
+    if (!live.running || live.s.phase==='over' || app.demo) return;
+    towel=0;
+    live.running=false;
+    const resume = ():void => {
+      curtain.remove();
+      pace.inert=false; app.panel.inert=false;
+      app.onKey=key;
+      live.running=true;
+    };
+    const go=h('button',{class:'go',id:'resume-fight',onclick:resume},'Resume');
+    const sound=h('button',{class:'plain',onclick:()=>{sound.textContent=app.sound.toggle()?'Mute':'Sound on';}},app.sound.on?'Mute':'Sound on');
+    const curtain=h('div',{class:'modal',role:'dialog','aria-label':'Fight paused'},
+      h('div',{class:'sheetwin'},h('h2',{},'Paused'),h('p',{},S.me.name+'  vs.  '+S.foe.name),h('div',{class:'row'},go,sound)));
+    app.root.append(curtain);
+    pace.inert=true; app.panel.inert=true;
+    go.focus();
+    app.onKey=(k,down)=>{ if(down && (k==='Escape'||k.toLowerCase()==='p')) resume(); };
   };
 
   const frame = (dt: number): void => {
     const s = live.s;
+    app.stage.excite = live.excite;
     const sig = `${s.round}|${clock(s.clock, live.setup)}`;
     if (sig !== lastSync) { lastSync = sig; rnd.textContent = `${X.round} ${s.round}`; time.textContent = clock(s.clock, live.setup); }
     if (shoutT > 0 && (shoutT -= dt) <= 0) shout.classList.remove('on');
@@ -116,7 +141,8 @@ export function fightScreen(app: App): void {
     if (ending >= 0 && (ending += dt) > (s.result?.method === 'KO' || s.result?.method === 'TKO' ? 3000 : 1300)) { ending = -1; finish(); }
   };
   const key = (k: string, down: boolean): void => {
-    if (k === 't' || k === 'T') towel = down ? 1 : 0;
+    if (down && (k==='Escape'||k.toLowerCase()==='p')) pause();
+    else if (k === 't' || k === 'T') towel = down ? 1 : 0;
     else if (down && (k === 'f' || k === 'F')) { app.pace = live.speed = app.pace === 4 ? 1 : app.pace * 2; drawPace(); }
     else if (down && (k === 'b' || k === 'B')) toBell();
     else if (down && keys[k]) keys[k]();
@@ -181,6 +207,6 @@ export function fightScreen(app: App): void {
 
   // ---------------------------------------------------------------- before the first bell
   ring();
-  const card = h('div', { class: 'ready' }, h('div', { class: 'win' }, h('p', { class: 'lead' }, X.intro), h('p', {}, X.beat)), h('button', { class: 'go', id: 'bell', onclick: () => { card.remove(); live.running = true; } }, X.readyBtn));
+  const card = h('div', { class: 'ready' }, h('div', { class: 'win' }, h('p', { class: 'lead' }, X.intro), h('p', {}, X.beat)), h('button', { class: 'go', id: 'bell', onclick: () => { card.remove(); live.running = true; stop.disabled=false; } }, X.readyBtn));
   app.panel.append(card);
 }

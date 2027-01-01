@@ -10,6 +10,11 @@ export interface Layout { mode: Mode; roomy: boolean; u: number; ring: [w: numbe
 
 /** `w` and `h` in points, `density` in screen dots per point. `page` is the screen's name. */
 export function layout(w: number, h: number, density: number, page: string): Layout {
+  if (page === 'arcade') {
+    const bottom = Math.round(Math.min(h*.36, w<h ? Math.max(195,h*.30) : Math.max(105,h*.21)));
+    const scale = Math.min((h-bottom)/192, w/176);
+    return { mode:'deck',roomy:w>=h,u:scale,ring:[Math.ceil(w/scale),Math.ceil((h-bottom)/scale)],bench:[Math.ceil(w/scale),Math.ceil(bottom/scale)] };
+  }
   const P = look.pixel; const L = look.layout;
   const wide = w > h * P.turn && w >= P.sideMin; const mode: Mode = wide ? ((L.wide as Record<string, Mode>)[page] ?? 'side') : 'stack';
   // A picture pixel is always a whole number of screen dots, so a two-dot display can use half points. The office pages use a finer grain than the fights.

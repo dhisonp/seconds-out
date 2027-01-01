@@ -33,5 +33,8 @@ test('the name of the game is written once', () => {
 });
 
 test('the build is one page that asks the network for nothing', async () => {
-  const html = await bundle(); assert.match(html, /default-src 'none'/); assert.doesNotMatch(html, /<(script|link|img|iframe)[^>]+(src|href)=/i); assert.doesNotMatch(html, /url\(["']?https?:|@import|\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/); assert.ok(html.length < 1_000_000);
+  const html = await bundle(); assert.match(html, /default-src 'none'/); assert.doesNotMatch(html, /<(script|link|img|iframe)[^>]+(src|href)=/i); assert.doesNotMatch(html, /url\(["']?https?:|@import|\bfetch\(|XMLHttpRequest|WebSocket|sendBeacon/);
+  // Keep the original code budget and allow the embedded art, headline font and 64s theme.
+  assert.ok(html.replace(/data:(image|audio|font)\/[^;]+;base64,[A-Za-z0-9+/=]+/g, '').length < 1_000_000);
+  assert.ok(html.length < 5_500_000);
 });

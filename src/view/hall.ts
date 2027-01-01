@@ -132,14 +132,16 @@ function gymWatchers(mood: number): Px {
 // ------------------------------------------------------------------ the ring
 
 function ring(gym: boolean): Px {
-  const p = new Px(W, H); const far = G - K.farEdge; const E = K.edge; const cv = gym ? ['gcanvas0', 'gcanvas1', 'gcanvas2', 'gcanvas3'].map(c) : ramp('canvas');
+  const p = new Px(W, H); const far = G - K.farEdge; const E = K.edge; const cv = gym ? ['gcanvas0', 'gcanvas1', 'gcanvas2', 'gcanvas3'].map(c) : ['#5e626d','#9a9994','#d4ccba','#fff2d7'].map(hex);
+  const wear = dice(57);
   // Canvas: brightest under the lamps, falling away in clean bands.
   for (let y = far; y < H; y++) {
     const out = E + (y - far) * 1.15;
     for (let x = 0; x < W; x++) {
       const dx = Math.abs(x - MID); if (dx > out) { p.set(x, y, dx > out + 5 ? INK : gym ? c('wood1') : ramp('apron')[2]); continue; }
       const v = 3.35 - (dx / 230) ** 2 * 1.9 - ((y - G - 6) / 52) ** 2 * 1.1; const q = Math.max(0, Math.min(3, Math.floor(v * 2) / 2)); const i = Math.floor(q);
-      p.set(x, y, q > i ? blend(cv[i], cv[i + 1], 8) : cv[i]);
+      const col = q > i ? blend(cv[i], cv[i + 1], 8) : cv[i];
+      p.set(x, y, wear(9) < 3 ? blend(col,cv[0],wear(3)+1) : col);
     }
   }
   // Ring at the middle, squashed flat by the angle we see it from.
@@ -147,7 +149,7 @@ function ring(gym: boolean): Px {
   for (let y = far; y < H; y++) for (let x = 0; x < W; x++) { const q = Math.hypot((x - MID) / 78, (y - G - 2) / 21); if (q > 0.9 && q < 1.0) p.set(x, y, q > 0.97 ? rr[1] : rr[2]); }
   // Seams and old stains.
   const d = dice(5); for (const x of [-96, 96]) p.line(MID + x, far, MID + x * 1.3, H, cv[1]);
-  for (let i = 0; i < 26; i++) { const x = MID - 150 + d(300); const y = far + 6 + d(60); const w = 2 + d(6); if (i % 2) p.rect(x, y, w, 1, blend(p.get(x, y) || cv[2], cv[1], 9)); }
+  for (let i = 0; i < 86; i++) { const x = MID - 150 + d(300); const y = far + 6 + d(60); const w = 2 + d(6); if (i % 2) p.rect(x, y, w, 1, blend(p.get(x, y) || cv[2], cv[1], 9)); }
   if (gym) for (const [x, y] of [[-60, 12], [70, 20]]) { p.line(MID + x - 9, far + y - 2, MID + x + 9, far + y + 2, c('tape'), 2); p.line(MID + x - 9, far + y + 2, MID + x + 9, far + y - 2, c('tape'), 2); }
   p.rect(MID - E, far, E * 2, 1, cv[0]);
   // Ropes: three tones each, sagging a touch between the posts.

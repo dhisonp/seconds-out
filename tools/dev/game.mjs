@@ -3,11 +3,15 @@ import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-const { chromium } = createRequire(import.meta.url)(execSync('npm root -g').toString().trim() + '/playwright');
+const require = createRequire(import.meta.url);
+let playwright;
+try { playwright = require.resolve('playwright'); }
+catch { playwright = execSync('npm root -g').toString().trim() + '/playwright'; }
+const { chromium } = require(playwright);
 export async function openGame({ w = 390, h = 844, dpr = 1, seed = 11, manual = true, reduced = false, mobile = false, tips = false, served = false } = {}) {
-  const browser = await chromium.launch({ channel: 'chromium', args: ['--autoplay-policy=no-user-gesture-required'] }) /* the full browser: the cut-down headless build sometimes hands a reloaded file:// page an empty store */;
+  const browser = await chromium.launch({ channel: 'chromium', executablePath: process.env.CHROMIUM, args: ['--autoplay-policy=no-user-gesture-required'] }) /* the full browser: the cut-down headless build sometimes hands a reloaded file:// page an empty store */;
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, reducedMotion: reduced ? 'reduce' : 'no-preference', hasTouch: mobile });
-  const page = await ctx.newPage(); page.setDefaultTimeout(4000);
+  const page = await ctx.newPage(); page.setDefaultTimeout(12000);
   // The tour of the gym would stand in front of the things a script wants to press.
   if (!tips) await page.addInitScript(() => { try { if (!localStorage.getItem('seconds-out-tips')) localStorage.setItem('seconds-out-tips', JSON.stringify({ off: true, seen: [] })); } catch { /* not this page */ } });
   const errors = []; const requests = [];

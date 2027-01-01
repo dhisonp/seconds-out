@@ -1,4 +1,5 @@
-// All sound is synthesised. The same code plays live and renders offline for the videos.
+// Synthesis for live effects and offline replays, plus the bundled instrumental.
+import theme from '../../assets/last-round.mp3';
 import cfg from '../../data/sound.json' with { type: 'json' };
 
 interface Hit { noise: number; q: number; dur: number; gain: number; thump?: number; thumpDur?: number; thumpGain?: number }
@@ -66,15 +67,46 @@ class Synth {
 export class Sound {
   private live: Synth | null = null;
   on = true;
+  music = true;
+  private track: GainNode | null = null;
+  private level = 0.38;
+
+  constructor() {
+    try {
+      this.on = localStorage.getItem('seconds-out-sound') !== 'off';
+      this.music = localStorage.getItem('seconds-out-music') !== 'off';
+    } catch { /* storage unavailable */ }
+  }
+
+  private async startTheme(c:AudioContext):Promise<void> {
+    const bytes = atob(theme.slice(theme.indexOf(',')+1));
+    const source = c.createBufferSource();
+    source.buffer = await c.decodeAudioData(Uint8Array.from(bytes,ch=>ch.charCodeAt(0)).buffer);
+    source.loop = true;
+    this.track = c.createGain();
+    this.track.gain.value = this.music ? this.level : 0;
+    source.connect(this.track).connect(c.destination);
+    source.start();
+  }
+  mix(screen:string):void {
+    this.level = screen === 'fight' || screen === 'radio' ? 0 : screen === 'arcade' ? .24 : screen === 'title' ? .38 : .14;
+    if(this.track) this.track.gain.setTargetAtTime(this.music ? this.level : 0,this.track.context.currentTime,.15);
+  }
+  toggleMusic():void {
+    this.music = !this.music;
+    if(this.track) this.track.gain.setTargetAtTime(this.music ? this.level : 0,this.track.context.currentTime,.05);
+    try { localStorage.setItem('seconds-out-music',this.music?'on':'off'); } catch { /* optional */ }
+  }
   log: Cue[] | null = null;       // set by the capture tool
   clock: () => number = () => 0;  // capture time
 
   unlock(): void {
     if (this.live || this.log || !this.on) return;
-    try { const c = new AudioContext(); this.live = new Synth(c); this.live.crowdTo(cfg.crowd.bed, 0, 1); } catch { this.live = null; }
+    try { const c = new AudioContext(); this.live = new Synth(c); void this.startTheme(c).catch(()=>{}); this.live.crowdTo(cfg.crowd.bed, 0, 1); } catch { this.live = null; }
   }
   toggle(): boolean {
     this.on = !this.on;
+    try { localStorage.setItem('seconds-out-sound',this.on?'on':'off'); } catch { /* optional */ }
     const c = this.live?.ctx as AudioContext | undefined;
     if (c) void (this.on ? c.resume() : c.suspend());
     if (this.on) this.unlock();

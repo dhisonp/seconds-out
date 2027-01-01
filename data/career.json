@@ -6,6 +6,7 @@
   "bout": { "rounds": 3, "roundTicks": 2400, "clockSeconds": 120, "answerPoints": 18, "answerPct": 190 },
   "open": { "wins": 3, "kids": 3 },
   "class": { "pay": [20, 35] },
+  "cab": { "pay": 40 },
   "flyers": { "cost": 10, "members": [1, 3] },
   "show": { "cost": 80, "every": 5, "perMember": 3, "perBoxer": 20, "perWin": 4 },
   "cup": { "first": 6, "every": 8, "notice": 3, "fee": 30, "names": ["Novice Cup", "Harbor Gloves", "Spring Tournament", "Winter Cup"] },
@@ -41,6 +42,11 @@
   "kid": { "stat": [30, 46], "room": [10, 24], "young": 19, "age": [16, 27], "flaw2Pct": 45, "flawRate": [50, 68], "walkInPct": 16, "sameWeightPct": 45 },
   "event": { "pct": 40 },
   "grace": 2,
+  "staff": {
+    "assistant": { "cost": 145, "name": "Assistant coach", "note": "Covers a class. Gives you one more evening." },
+    "physio": { "cost": 115, "name": "Physio", "note": "Freshens up the whole team and reduces swelling." },
+    "partner": { "cost": 160, "name": "Visiting sparring team", "note": "Sharpens every fit boxer. No sparring fees this week." }
+  },
   "gear": {
     "bags":    { "cost": 220, "gainPct": 150 },
     "speed":   { "cost": 170, "gainPct": 140 },

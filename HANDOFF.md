@@ -1,3 +1,5 @@
+> For the current game, controls and build instructions, see [README.md](README.md). This handoff describes the earlier career-only build.
+
 # Seconds Out: handoff
 
 **The question:** is it fun to run a gym where your eye is the edge? You spot a man's habit on tape, drill the answer into your fighter, and find out on Friday whether you were right.

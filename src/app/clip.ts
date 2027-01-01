@@ -8,6 +8,9 @@ export const HOLD = look.stage.hold;
 import type { Build } from '../view/rig.ts';
 
 export class Clip {
+  // Include false leads. Reviewing a cue helps the player see it, without
+  // telling them whether it's a habit or what to put in the notebook.
+  readonly cues: number[] = [];
   readonly frames: Frame[] = [];
   readonly when: [number, number][] = [];   // round and clock for each frame
   readonly length: number;
@@ -18,7 +21,9 @@ export class Clip {
     const tick = (): void => {
       const now: Input[] = [];
       while (n < inputs.length && inputs[n].t <= s.tick) now.push(inputs[n++]);
-      step(s, setup, now);
+      const events = step(s, setup, now);
+      const offset = s.tick - from;
+      if (offset > 0 && offset < len - 24 && events.some(e=>e.k==='trigger' && e.f===1 && e.behavior)) this.cues.push(offset);
     };
     while (s.tick < from - 90) tick();
     const a = new Animator(builds);

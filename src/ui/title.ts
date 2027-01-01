@@ -1,25 +1,100 @@
 import type { App } from '../app/app.ts';
-import { Live } from '../app/live.ts';
 import { newCareer } from '../career/week.ts';
-import { OPPONENTS, preset, tapeSetup } from '../sim/build.ts';
-import look from '../../data/look.json' with { type: 'json' };
+import { preset } from '../sim/build.ts';
 import T from '../../data/text.json' with { type: 'json' };
-import { chip, sign } from '../view/badge.ts';
-import { fmt, h } from './dom.ts';
+import lettering from '../../assets/logo.webp';
+import { fill, fmt, h } from './dom.ts';
+import { icon, type Icon } from './icons.ts';
 import { builderScreen } from './builder.ts';
 import { gymScreen } from './gym.ts';
 import { Demo } from '../app/demo.ts';
+import { arcadeScreen, recordScreen } from './arcade.ts';
+import { options } from './options.ts';
 
-export function titleScreen(app: App): void {
+type Entry = [id:string, label:string, symbol:Icon, action:()=>void];
+
+export function titleScreen(app: App, route = 'main'): void {
   app.unsaved = false;
-  const X = T.titleScreen; const setup = { ...tapeSetup(40119, 0), opp: tapeSetup(1, 1).opp }; const live = new Live(setup, app.dress(preset(), { look: OPPONENTS[1].look, weight: 'middle' }), null, true); const old = app.saved();
-  const snd = h('button', { class: 'quiet', onclick: () => { snd.textContent = `${X.sound} ${app.sound.toggle() ? X.on : X.off}`; } }, `${X.sound} ${app.sound.on ? X.on : X.off}`);
-  app.screen('title', [h('div', { class: 'sign up', 'aria-hidden': 'true' }, chip(sign(T.title)))], h('h1', { class: 'sign' }, chip(sign(T.title), '', T.title)),
-    h('div', { class: 'desk' }, h('div', { class: 'win' }, h('p', { class: 'lead' }, X.line), h('p', {}, old ? fmt(X.carryNote, { gym: old.gym, n: old.week }) : X.sub)),
-      h('div', { class: 'stack' }, old ? h('button', { class: 'go', id: 'carryon', onclick: () => { app.career = old; gymScreen(app); } }, X.carry) : null,
-        h('button', { class: old ? 'plain' : 'go', id: 'start', onclick: () => builderScreen(app) }, X.start),
-        h('button', { class: 'plain', id: 'quick', onclick: () => { app.career = newCareer(app.newSeed(), T.gyms[app.roll(T.gyms.length)], preset(), false); app.save(); gymScreen(app); } }, X.quick),
-        h('button', { class: 'plain', id: 'demo', onclick: () => { new Demo(app); } }, X.demo)),
-      h('div', { class: 'row' }, snd, app.coach.told ? h('button', { class: 'quiet', id: 'tips', onclick: (e: Event) => { app.coach.again(); (e.target as HTMLElement).remove(); } }, T.coach.again) : null)));
-  app.scene = { update: (dt) => live.update(dt), frame: () => live.frame(), shot: () => ({ ...live.shot(), tape: false, shift: app.root.dataset.mode === 'full' ? look.title.shift : 0 }) };
+  app.career = null;
+  app.scene = null;
+  app.stage.excite = 0;
+  app.sound.crowd(0,.3);
+  const X = T.titleScreen;
+  const old = app.saved();
+  const logo = h('img',{class:'marquee',alt:T.title,src:lettering});
+  const menu = h('nav', { class: 'choices', 'aria-label': 'Main menu' });
+  const note = h('p',{class:'menu-note'});
+  let selected = 0;
+  let page = route;
+  const select = (n:number, beep=true):void => {
+    const list = Array.from(menu.children);
+    const next = (list.length+n)%list.length;
+    if (selected !== next && beep) app.sound.play('tick',.65);
+    selected = next;
+    list.forEach((b,i)=>b.classList.toggle('picked', i===next));
+  };
+  const show = (name:string, entries:Entry[], detail=''):void => {
+    page = name;
+    note.textContent = detail;
+    fill(menu,entries.map(([id, label, symbol, action], i) => h('button',{
+      id, class:'choice', onpointerenter:(e:PointerEvent)=>{if(e.pointerType==='mouse') select(i);},
+      onfocus:()=>select(i), onclick:()=>{app.sound.play('glove',.55); action();}
+    },icon(symbol),h('span',{},label),h('i',{'aria-hidden':'true'}))));
+    select(0,false);
+  };
+  const main = ():void => show('main', [
+    ['arcade','Arcade Mode','glove',()=>arcadeScreen(app)],
+    ['career','Gym Career','ring',career],
+    ['training','Training','gym',()=>arcadeScreen(app,true)],
+    ['records','Records','trophy',()=>recordScreen(app)],
+  ]);
+  const back: Entry = ['home','Main menu','back',main];
+  const fresh = (start:()=>void):void => {
+    if (old && !app.demo) show('confirm', [['cancel','Go back','back',career],['replace','New career','play',start]], 'Replace your saved gym?');
+    else start();
+  };
+  function career():void {
+    const entries:Entry[] = [];
+    if (old) entries.push(['carryon','Continue','play',()=>{ app.career = old; gymScreen(app); }]);
+    entries.push(['start','New gym','ring',()=>fresh(()=>builderScreen(app))],
+      ['quick','Quick start','glove',()=>fresh(()=>{
+        app.career = newCareer(app.newSeed(), T.gyms[app.roll(T.gyms.length)], preset(), false);
+        app.save(); gymScreen(app);
+      })],
+      ['demo',X.demo,'play',()=>new Demo(app)], back);
+    show('career',entries,old ? fmt(X.carryNote,{gym:old.gym,n:old.week}) : 'Run a gym. Coach a champion.');
+  }
+  const sound = h('button',{id:'sound',class:'square',onclick:()=>{app.sound.toggle();sync();}});
+  const sync = ():void => {
+    fill(sound,icon(app.sound.on?'sound':'mute'));
+    sound.setAttribute('aria-label',app.sound.on?'Mute sound':'Enable sound');
+  };
+  sync();
+  const tools = h('div',{class:'title-tools'},sound,
+    h('button',{class:'square',id:'options','aria-label':'Settings',onclick:()=>options(app,sync)},icon('gear')),
+    document.fullscreenEnabled ? h('button',{class:'square','aria-label':'Toggle fullscreen', onclick:()=> {
+      void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(()=>{});
+    }},icon('expand')):null);
+  const nav = h('div',{class:'key-guide'},h('kbd',{},icon('up')),h('kbd',{},icon('up')), 'Navigate', h('kbd',{},'Enter'),'Select');
+  const dust = h('div',{class:'dust','aria-hidden':'true'},Array.from({length:33},(_,i)=>h('i',{style:
+    `left:${(i*31)%97}%;top:${(i*53)%97}%;animation-delay:-${i*.63}s;animation-duration:${5+i%7}s`})));
+  const art = h('div',{class:'poster-art'});
+  app.screen('title',[], art, dust, tools,
+    h('div',{class:'start-menu'}, h('h1',{},h('span',{class:'imprint'},icon('star'),'New York City',icon('star')),logo),note,menu),nav);
+  if (route==='career') career(); else main();
+  app.onKey = (k,down,e)=>{
+    if(!down || app.demo) return;
+    if(app.panel.querySelector('.modal')) {
+      if(k==='Escape') app.panel.querySelector<HTMLElement>('.shut')?.click();
+      return;
+    }
+    if(k==='Escape') { if(page==='confirm') career(); else main(); }
+    if(k==='ArrowUp'||k==='ArrowDown') {
+      e.preventDefault(); select(selected+(k==='ArrowUp'?-1:1));
+      (menu.children[selected] as HTMLElement).focus();
+    }
+    if((k==='Enter'||k===' ') && !tools.contains(document.activeElement)){
+      e.preventDefault(); (menu.children[selected] as HTMLElement).click();
+    }
+  };
 }

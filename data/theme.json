@@ -1,36 +1,36 @@
 {
  "_note": "Every colour in the menus. Each screen has its own backdrop: two tile colours, a bar and the bar's bright edge. Names ending in 'under' are the shadow one pixel below the lettering.",
  "all": {
-  "ink": "#181430",
-  "night": "#141448",
-  "paper": "#f8f8f8",
-  "paper2": "#d0d8f0",
-  "word": "#383860",
-  "under": "#c4c8e0",
-  "soft": "#606890",
-  "bone": "#ffffff",
-  "dust": "#dce8ff",
+  "ink": "#121316",
+  "night": "#101215",
+  "paper": "#fbefd6",
+  "paper2": "#c5ab82",
+  "word": "#292421",
+  "under": "#decaa4",
+  "soft": "#695440",
+  "bone": "#fff4dc",
+  "dust": "#e9ded2",
   "dim": "#8890b4",
-  "red": "#f44034",
+  "red": "#ef4122",
   "redlit": "#ffac88",
-  "reddeep": "#a81434",
+  "reddeep": "#9c200e",
   "gold": "#fccc28",
   "goldlit": "#fffcb0",
   "golddeep": "#c47808",
   "green": "#38b048",
-  "rule": "#b8d4ec",
+  "rule": "#c1a281",
   "marker": "#c01c38",
   "shine": "#ffffff",
-  "plate": "#e8ecfa",
-  "foot": "#98a8d8",
+  "plate": "#f6e6ca",
+  "foot": "#a58a6d",
   "redtop": "#ff6c50",
   "goldtop": "#ffe050",
   "goldunder": "#fff48c",
   "goldnote": "#643c10",
-  "framelit": "#84b4fc",
-  "frame": "#5484e8",
-  "framelow": "#3c60d0",
-  "fall": "#18143066",
+  "framelit": "#d7be97",
+  "frame": "#c99357",
+  "framelow": "#775132",
+  "fall": "#0c0c0e88",
   "off": "#a4acc8",
   "offlit": "#b8c0d8",
   "offlow": "#7880a4",
@@ -39,12 +39,12 @@
   "warm": "#fffcdc",
   "yours": "#4890fc",
   "neutral": "#8c98bc",
-  "sky": "#a8d0f8",
+  "sky": "#ffdf88",
   "redhot": "#ff8468",
   "redhot2": "#ff5444",
-  "clock": "#30489c",
-  "plate2": "#e4ecfc",
-  "plateon": "#c8d8fc",
+  "clock": "#232934",
+  "plate2": "#efddbf",
+  "plateon": "#dec9aa",
   "drill": "#fffcf4",
   "drill2": "#ffe8dc",
   "drillon": "#ffc8b4",
@@ -61,57 +61,58 @@
  },
  "backdrop": {
   "base": {
-   "t1": "#3454ac",
-   "t2": "#3c60bc",
-   "bar": "#20307c",
-   "barlit": "#84b4fc"
+   "t1": "#24272b",
+   "t2": "#272a2e",
+   "bar": "#17181b",
+   "barlit": "#ac8c60"
   },
   "builder": {
-   "t1": "#1c7464",
-   "t2": "#208070",
-   "bar": "#0c4048",
-   "barlit": "#78e4bc"
+   "t1": "#24272b",
+   "t2": "#272a2e",
+   "bar": "#17181b",
+   "barlit": "#ac8c60"
   },
   "tape": {
-   "t1": "#5444a4",
-   "t2": "#5c4cb0",
-   "bar": "#2c2068",
-   "barlit": "#bca8fc"
+   "t1": "#24272b",
+   "t2": "#272a2e",
+   "bar": "#17181b",
+   "barlit": "#ac8c60"
   },
   "after": {
-   "t1": "#5444a4",
-   "t2": "#5c4cb0",
-   "bar": "#2c2068",
-   "barlit": "#bca8fc"
+   "t1": "#24272b",
+   "t2": "#272a2e",
+   "bar": "#17181b",
+   "barlit": "#ac8c60"
   },
   "corner": {
-   "t1": "#2c4c9c",
-   "t2": "#3454a8",
-   "bar": "#1c2468"
+   "t1": "#24272b",
+   "t2": "#272a2e",
+   "bar": "#17181b",
+   "barlit": "#ac8c60"
   },
   "pads": {
-   "t1": "#944438",
-   "t2": "#a04c3c",
-   "bar": "#581c30",
-   "barlit": "#fcb878"
+   "t1": "#24272b",
+   "t2": "#272a2e",
+   "bar": "#17181b",
+   "barlit": "#ac8c60"
   },
   "spar": {
-   "t1": "#944438",
-   "t2": "#a04c3c",
-   "bar": "#581c30",
-   "barlit": "#fcb878"
+   "t1": "#24272b",
+   "t2": "#272a2e",
+   "bar": "#17181b",
+   "barlit": "#ac8c60"
   },
   "kids": {
-   "t1": "#1c7464",
-   "t2": "#208070",
-   "bar": "#0c4048",
-   "barlit": "#78e4bc"
+   "t1": "#24272b",
+   "t2": "#272a2e",
+   "bar": "#17181b",
+   "barlit": "#ac8c60"
   },
   "night": {
-   "t1": "#2c4c9c",
-   "t2": "#3454a8",
-   "bar": "#1c2468",
-   "barlit": "#84b4fc"
+   "t1": "#24272b",
+   "t2": "#272a2e",
+   "bar": "#17181b",
+   "barlit": "#ac8c60"
   }
  }
 }

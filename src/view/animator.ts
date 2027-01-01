@@ -40,6 +40,7 @@ const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
 const lerp = (a: number, b: number, k: number): number => a + (b - a) * k;
 
 export class Animator {
+  arcadeGuard:'low'|'high'|'open'|null=null;
   a: [Anim, Anim];
   cam: Cam | null = null;
   builds: [Build, Build];
@@ -115,6 +116,11 @@ export class Animator {
     ap(A.tired, tired * 0.95);
     if (special) ap(A[special], 1);
     else this.act(f, p, ap, tired);
+    if (i===1 && !special && this.arcadeGuard && !f.arms.some(Boolean)) {
+      if(this.arcadeGuard==='high') ap(A.wide,1);
+      else if(this.arcadeGuard==='low') ap({lx:.23,ly:-.18,rx:.17,ry:-.2,le:6,re:6,cl:16},1);
+      else ap({lx:.28,ly:-.26,rx:.18,ry:-.32,le:43,re:57,cl:6},1);
+    }
     if (f.act === 'down' && f.t === 24) an.kick.floor.v += 0.45;
     // Walking to the neutral corner, hands down.
     if (!special && s.phase === 'count' && f.act === 'guard' && (o.act === 'down' || o.act === 'up')) ap(A.stand, smooth(f.t / 20) * 0.75);

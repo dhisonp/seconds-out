@@ -17,7 +17,7 @@ export function roomPlan(w: number, h: number, foot = R.foot): RoomPlan {
   return { w, h, feet, base: feet - R.wall, slots: [0, 1, 2].map((i) => Math.round(left + step * (i + 0.42))), ring: { x: w - rw, w: rw, feet: feet - R.ringUp }, desk: 4 };
 }
 
-export interface RoomLook { sign: string; gear: GearId[]; works: (WorkId | null)[]; night: boolean }
+export interface RoomLook { wall?:Px; sign: string; gear: GearId[]; works: (WorkId | null)[]; night: boolean }
 
 export function paintRoom(q: RoomPlan, r: RoomLook): Px {
   const { w, h, base, feet } = q; const p = new Px(w, h); const d = dice(77);
@@ -43,10 +43,11 @@ export function paintRoom(q: RoomPlan, r: RoomLook): Px {
   const top = Math.max(R.head + 6, base - 128); const high = dado - 14 - top; const t = r.sign.toUpperCase(); const tw = measure('bill', t);
   // The sign hangs over the ring if there's room above their heads, or else where the second window would be.
   const over = q.ring.feet - 116 - 22 > R.head + 2;
-  if (high > 22) { win(q.slots[0] - 12, top, high); if (over) win(q.slots[2] - 22, top, high); }
+  if (r.wall) p.blit(r.wall,0,0);
+  else if (high > 22) { win(q.slots[0] - 12, top, high); if (over) win(q.slots[2] - 22, top, high); }
   // Fight bills.
   const bill = (x: number, y: number, n: string): void => { const k = ramp(n); p.rect(x - 1, y - 1, 24, 32, INK); p.rect(x, y, 22, 30, k[3]); p.blit(sprite(POSTER, { 0: k[0], 1: k[1], 2: k[2], 3: k[3] }), x + 4, y + 2); for (let i = 0; i < 4; i++) p.rect(x + 3 + (i % 2) * 2, y + 18 + i * 3, 16 - (i % 2) * 4, i ? 1 : 2, k[1]); };
-  bill(q.slots[1] - 40, dado + 8, 'red'); bill(q.slots[2] - 14, dado + 12, 'gold'); bill(q.slots[1] - 4, dado + 14, 'cream');
+  if (!r.wall) { bill(q.slots[1] - 40, dado + 8, 'red'); bill(q.slots[2] - 14, dado + 12, 'gold'); bill(q.slots[1] - 4, dado + 14, 'cream'); }
   // The gym's name over the ring, painted by hand. New paint if you paid for it.
   { const x = Math.round((over ? q.ring.x + q.ring.w / 2 : Math.min(q.slots[2] + 6, q.ring.x - tw / 2 - 12)) - tw / 2); const y = over ? q.ring.feet - 116 - 20 : top + 4; const fresh = r.gear.includes('sign'); const k = ramp(fresh ? 'red' : 'brown');
     p.rect(x - 8, y - 6, tw + 16, 26, INK); p.rect(x - 7, y - 5, tw + 14, 24, fresh ? ramp('gold')[2] : c('wall1')); p.rect(x - 7, y - 5, tw + 14, 1, fresh ? ramp('gold')[3] : c('wall3')); p.rect(x - 5, y - 3, tw + 10, 20, fresh ? ramp('cream')[2] : c('wall2')); write(p, 'bill', t, x + 1, y + 2, k[0]); write(p, 'bill', t, x, y + 1, k[1]); }

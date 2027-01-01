@@ -12,9 +12,11 @@ function colours(): string {
 }
 
 export async function bundle(): Promise<string> {
+  const anton = readFileSync('assets/Anton.ttf').toString('base64');
+  const headline = `@font-face{font-family:Anton;src:url(data:font/ttf;base64,${anton}) format("truetype");font-display:swap}`;
   const out = await build({
     entryPoints: ['src/app/main.ts'], bundle: true, minify: true, write: false, outdir: '.tmp', format: 'iife', target: 'es2021', legalComments: 'none', logLevel: 'error',
-    loader: { '.json': 'json' },
+    loader: { '.json': 'json', '.webp': 'dataurl', '.mp3': 'dataurl' },
     plugins: [{
       name: 'css-text',
       setup(b) {
@@ -22,7 +24,7 @@ export async function bundle(): Promise<string> {
           // 12u -> twelve picture pixels.
           const css = readFileSync(a.path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(?<![\w#.-])(-?\d*\.?\d+)u\b/g, 'calc(var(--u)*$1)');
           const r = await transform(css, { loader: 'css', minify: true });
-          return { contents: fontCss() + colours() + r.code, loader: 'text' };
+          return { contents: (a.path.endsWith('style.css') ? fontCss() + headline + colours() : '') + r.code, loader: 'text' };
         });
       },
     }],
@@ -31,11 +33,12 @@ export async function bundle(): Promise<string> {
   const title = JSON.parse(readFileSync('data/text.json', 'utf8')).title as string;
   return `<!doctype html>
 <html lang="en">
+<!-- ${readFileSync('assets/Anton-OFL.txt','utf8')} -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0912">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data: blob:; media-src data:">
 <title>${title}</title>
 </head>
 <body>

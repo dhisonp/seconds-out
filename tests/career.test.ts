@@ -119,3 +119,43 @@ test('every look anyone can be given has art and colours for it', () => {
   for (const b of every('build', 'builds')) assert.ok(L.builds[b], `build ${b}`);
   for (const c of [...P.trunks, ...P.trims, ...P.gloveCols]) assert.ok(L.ramps[c], `kit colour ${c}`);
 });
+
+test('one specialist a week, paid immediately, with effects that survive a save', () => {
+  const c=fresh();
+  const m=c.men[0];
+  c.money=500;
+  assert.equal(act(c,{k:'hire',specialist:'assistant'}),true);
+  assert.equal(c.evenings,4);
+  assert.equal(c.money,355);
+  assert.equal(act(c,{k:'hire',specialist:'partner'}),false);
+  const saved=JSON.parse(JSON.stringify(c));
+  assert.equal(act(saved,{k:'hire',specialist:'physio'}),false);
+  act(c,{k:'end'});
+  assert.equal(c.evenings,3);
+  m.swellR=32; m.fresh=80;
+  assert.equal(act(c,{k:'hire',specialist:'physio'}),true);
+  assert.equal(m.swellR,8);
+  assert.equal(m.fresh,98);
+  act(c,{k:'end'});
+  m.work='spar'; m.sharp=51; c.money=159;
+  assert.equal(act(c,{k:'hire',specialist:'partner'}),false);
+  c.money++;
+  assert.equal(act(c,{k:'hire',specialist:'partner'}),true);
+  assert.equal(c.money,0);
+  assert.equal(m.sharp,69);
+  assert.ok(!weekBooks(c).some(l=>l.k==='partner'));
+});
+
+test('a night in the cab can pay off debt but costs an evening and cannot be repeated', () => {
+  const c = fresh();
+  c.money = -20;
+  assert.equal(act(c,{k:'cab'}), C.cab.pay);
+  assert.equal(c.evenings, 2);
+  assert.equal(c.money, C.cab.pay - 20);
+  assert.equal(act(JSON.parse(JSON.stringify(c)),{k:'cab'}), 0);
+  act(c,{k:'end'});
+  assert.equal(act(c,{k:'cab'}), C.cab.pay);
+  c.evenings = 0;
+  delete c.used.cab;
+  assert.equal(act(c,{k:'cab'}), 0);
+});

@@ -13,6 +13,7 @@ import type { Frame } from '../view/animator.ts';
 import type { Build } from '../view/rig.ts';
 import { Sound } from '../view/sound.ts';
 import { layout } from '../view/layout.ts';
+import { Venue } from './venue.ts';
 import { Stage, type Shot } from '../view/stage.ts';
 import { Clip } from './clip.ts';
 import { titleScreen } from '../ui/title.ts';
@@ -50,8 +51,9 @@ export class App {
   unsaved = false;
   /** Fixed for the demo, so it goes the same way. */
   seed: number | null = null;
-  readonly calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   scene: Scene | null = null;
+  onBlur: () => void = () => {};
   onFrame: (dt: number) => void = () => {};
   onKey: (key: string, down: boolean, e: KeyboardEvent) => void = () => {};
   session!: Session;
@@ -68,9 +70,15 @@ export class App {
     const canvas = h('canvas', { 'aria-hidden': 'true' });
     this.ring.append(canvas, this.over);
     root.append(this.ring, this.panel);
+    try {
+      if(localStorage.getItem('seconds-out-calm')==='on') this.calm=true;
+    } catch { /* storage is optional */ }
+    root.classList.toggle('calm',this.calm);
     this.stage = new Stage(canvas);
     this.coach = new Coach(this);
     addEventListener('resize', () => this.fit());
+    addEventListener('blur', () => this.onBlur());
+    document.addEventListener('visibilitychange', () => { if(document.hidden) this.onBlur(); });
     const unlock = (): void => this.sound.unlock();
     addEventListener('pointerdown', unlock); addEventListener('keydown', unlock);
     addEventListener('keydown', (e) => { if (!e.repeat) this.onKey(e.key, true, e); });
@@ -78,11 +86,23 @@ export class App {
     this.sound.clock = () => this.time;
   }
 
+  motion(): void {
+    this.calm=!this.calm;
+    this.root.classList.toggle('calm',this.calm);
+    try { localStorage.setItem('seconds-out-calm',this.calm?'on':'off'); } catch { /* session only */ }
+  }
+
   /** Do something in the career, and put it in the book straight away. */
   do(a: Action): unknown { const v = act(this.career!, a); this.save(); return v; }
-  save(): void { if (this.unsaved) return; try { localStorage.setItem(SLOT, JSON.stringify(this.career)); } catch { /* a private window: play on without */ } }
-  saved(): Career | null { try { const c = JSON.parse(localStorage.getItem(SLOT) ?? 'null') as Career | null; return c && c.v === 2 && c.end !== 'broke' ? c : null; } catch { return null; } }
-  forget(): void { if (this.unsaved) return; try { localStorage.removeItem(SLOT); } catch { /* nothing kept */ } }
+  private sessionSave?: string | null;
+  save(): void {
+    if (this.unsaved) return;
+    const data = JSON.stringify(this.career);
+    try { localStorage.setItem(SLOT, data); this.sessionSave = undefined; }
+    catch { this.sessionSave = data; }
+  }
+  saved(): Career | null { try { const c = JSON.parse((this.sessionSave === undefined ? localStorage.getItem(SLOT) : this.sessionSave) ?? 'null') as Career | null; return c && c.v === 2 && c.end !== 'broke' ? c : null; } catch { return null; } }
+  forget(): void { if (this.unsaved) return; try { localStorage.removeItem(SLOT); this.sessionSave = undefined; } catch { this.sessionSave = null; } }
 
   newSeed(): number {
     if (this.seed !== null) return this.seed;
@@ -92,6 +112,17 @@ export class App {
   draws = 0;
   /** A number below n. Repeatable when the page was opened with ?seed=. */
   roll(n: number): number { return (Math.imul(this.newSeed() + ++this.draws * 40503, 0x9e3779b1) >>> 8) % n; }
+
+  private venue = new Venue();
+  private paint(scene:Scene):void {
+    const shot=scene.shot();
+    if(this.calm) { shot.calm=true; shot.shake=0; }
+    if ((this.root.dataset.screen==='fight'||this.root.dataset.screen==='result') && !shot.tape) {
+      const bout=this.career?.men.find(m=>m.bout?.rival===this.session.foe.id)?.bout;
+      shot.arena=this.venue.stands(this.stage.w,this.stage.h,bout?.title ? 5 : bout?.cup ? 2 : 1);
+    }
+    this.stage.render(scene.frame(),shot);
+  }
 
   start(): void {
     this.fit();
@@ -111,7 +142,7 @@ export class App {
     this.onFrame(dt);
     if (this.demo) this.demo.tick(dt); else this.coach.tick(dt);
     if (this.later && this.time >= this.later[0]) { this.later[1](); this.later = null; }
-    if (this.scene && draw) this.stage.render(this.scene.frame(), this.scene.shot());
+    if (this.scene && draw) this.paint(this.scene);
   }
 
   /** Fit the screen to the window. Runs on every resize, so a window can change shape in the middle of a round. */
@@ -120,7 +151,7 @@ export class App {
     this.root.dataset.mode = f.mode; this.root.dataset.side = f.mode === 'side' ? '1' : ''; this.root.dataset.roomy = f.roomy ? '1' : ''; document.documentElement.style.setProperty('--u', `${f.u}px`);
     this.root.style.gridTemplate = f.mode === 'full' ? '100% / 100%' : f.mode === 'side' ? `100% / ${f.ring[0] * f.u}px minmax(0, 1fr)` : `${f.ring[1] * f.u}px minmax(0, 1fr) / 100%`;
     this.stage.resize(f.ring[0], f.ring[1], f.u);
-    if (this.scene) this.stage.render(this.scene.frame(), this.scene.shot());
+    if (this.scene) this.paint(this.scene);
   }
 
   private typing: ((dt: number) => void) | null = null;
@@ -137,8 +168,8 @@ export class App {
   /** Swap screens. `name` drives layout in the stylesheet. */
   screen(name: string, over: Node[], ...panel: (Node | null)[]): void {
     this.coach?.hide();
-    this.root.dataset.screen = name;
-    this.onFrame = () => {}; this.onKey = () => {}; this.typing = null; if (!this.calm) this.stage.since = 0;
+    this.root.dataset.screen = name; this.sound.mix(name);
+    this.onBlur = () => {}; this.onFrame = () => {}; this.onKey = () => {}; this.typing = null; if (!this.calm) this.stage.since = 0;
     this.stage.hideMe = false; this.stage.hideOpp = false;
     fill(this.over, ...over); fill(this.panel, ...panel);
     this.panel.scrollTop = 0;

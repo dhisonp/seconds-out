@@ -10,7 +10,7 @@ import { blend, hex, Px, rgb, sprite, type Col } from './px.ts';
 import type { Build } from './rig.ts';
 
 /** burst: seconds since a big moment (negative for none). shake in pixels. shift: slide everything this far right, to leave room for a menu. solo: the lone man at work in the gym. paint: a scene that draws itself. */
-export interface Shot { time: number; tape?: boolean; gym?: boolean; burst?: number; burstOn?: 0 | 1; calm?: boolean; shake?: number; dark?: number; solo?: boolean; back?: boolean; stool?: boolean; shift?: number; paint?: (p: Px) => void }
+export interface Shot { time: number; arena?:Px; tape?: boolean; gym?: boolean; burst?: number; burstOn?: 0 | 1; calm?: boolean; shake?: number; dark?: number; solo?: boolean; back?: boolean; stool?: boolean; shift?: number; paint?: (p: Px) => void }
 
 const K = look.stage; const S = look.man.scale; const FX = art.fx;
 const F = look.fx;
@@ -90,10 +90,11 @@ export class Stage {
     if (white || rays) this.rays(burst, white);
     else {
       p.clear(gym ? hex(look.place.wall2) : hex(look.place.night0));
-      p.blit(pl.back, left - Math.round(view * K.backSlide), top);
+      if(shot.arena) p.blit(shot.arena,Math.round((w-shot.arena.w)/2),ground-K.farEdge-shot.arena.h+1);
+      else p.blit(pl.back, left - Math.round(view * K.backSlide), top);
       const beat = Math.floor(shot.time * (this.excite > 0.35 ? 7 : 1.3)); const mood = this.excite > 0.35 && !gym ? (beat % 2 ? 2 : 1) : beat % 2;
-      p.blit(pl.mid[mood], left - Math.round(view * K.crowdSlide), top);
-      if (this.excite > 0.35 && !gym) this.bulbs(shot.time, ground, view);
+      if(!shot.arena) p.blit(pl.mid[mood], left - Math.round(view * K.crowdSlide), top);
+      if (this.excite > 0.35 && !gym && !shot.calm) this.bulbs(shot.time, ground, view);
       p.blit(pl.ring, left - view, top);
       if ((burst >= F.rays && burst < F.hush) || shot.dark) this.hush(shot.dark ?? 4 * (1 - (burst - F.rays) / (F.hush - F.rays)), ground);
     }
@@ -115,6 +116,17 @@ export class Stage {
       const e = d[m.f]; const s = m.f ? 1 : -1; const hx = at[m.f][0] - e.ox + e.head[0] + s * 8; const hy = at[m.f][1] - e.oy + (m.body ? (e.head[1] + e.oy) / 2 - 2 : e.head[1]);
       const list = m.k === 0 ? FX.puff : m.k === 1 ? FX.tap : FX.pop; const n = Math.floor(m.age / 4); if (n >= list.length) continue;
       if (m.k < 2 || burst < 0 || burst > F.hush) { const q = this.fx(`${m.k}${n}`, list[n]); p.blit(q, Math.round(hx - q.w / 2), Math.round(hy - q.h / 2)); }
+      if(m.k===2 && !shot.calm && m.age<10) {
+        // Fan of speed lines following the glove. Shorten as the shock fades.
+        const u=m.age/10;
+        for(let j=0;j<12;j++) {
+          const a=(j*.52 + (m.body?.21:0));
+          const x=Math.cos(a), y=Math.sin(a);
+          const inner=6+18*u, outer=inner+(1-u)*(j%3?10:21);
+          p.line(Math.round(hx+x*inner),Math.round(hy+y*inner),
+            Math.round(hx+x*outer),Math.round(hy+y*outer),hex(j%2?'#ffb822':'#fffbda'));
+        }
+      }
       if (m.k === 2) for (let i = 0; i < 6; i++) { const a = -0.4 - i * 0.42; const r = 7 + m.age * 2.1; const y = hy + Math.sin(a) * r + m.age * m.age * 0.09; p.rect(Math.round(hx - s * Math.cos(a) * r), Math.round(y), i % 2 ? 1 : 2, 1, hex(F.sweat)); }
     }
     if (burst >= 0 && burst < F.star && shot.burstOn !== undefined) {
@@ -147,7 +159,18 @@ export class Stage {
     for (let i = 0, n = Math.max(0, ground - K.farEdge) * p.w; i < n; i++) p.d[i] = sunk(p.d[i], step);
   }
   private bulbs(t: number, ground: number, view: number): void {
-    const n = Math.floor(t * 14); for (let i = 0; i < 3; i++) { const h = Math.imul(n * 31 + i * 977, 0x45d9f3b) >>> 0; if (h % 3) continue; const x = Math.round((h >> 4) % 420 - view * K.crowdSlide - 100); const y = ground - K.farEdge - 6 - ((h >> 14) % 66); const c = hex('#fffbe0'); this.px.rect(x - 3, y, 7, 1, c); this.px.rect(x, y - 3, 1, 7, c); this.px.rect(x - 1, y - 1, 3, 3, c); }
+    const step=Math.floor(t*9);
+    const white=hex('#fffbe0'), amber=hex('#ffc966');
+    for(let i=0;i<4;i++) {
+      const z=Math.imul(step*31+i*977,0x45d9f3b)>>>0;
+      if(z%3===0) continue;
+      const x=Math.round((z>>>4)%this.px.w-view*K.crowdSlide);
+      const y=ground-K.farEdge-6-((z>>>14)%52);
+      const size=2+(z%4);
+      this.px.rect(x-size-2,y,size*2+5,1,amber);
+      this.px.rect(x,y-size,1,size*2+1,amber);
+      this.px.rect(x-1,y-1,3,3,white);
+    }
   }
   private rays(t: number, white: boolean): void {
     const p = this.px; const a = hex(white ? F.whiteCol : F.rayA); const b = hex(white ? F.whiteCol : F.rayB); const cx = p.w * 0.45; const cy = p.h * 0.48; const spin = Math.floor(t * 20) * 0.09;

@@ -100,7 +100,17 @@ const turnOver = async (): Promise<void> => {
 /** Start from a gym a stand-in manager ran to the edge of something: the night he wins the belt, or the Friday he can't pay. */
 const from = opt('from', '');
 const edge = (): string => {
-  for (let sd = 1000; sd < 1200; sd++) { let was = ''; let last = ''; const o = runCareer(from === 'belt' ? 'manager' : 'sleepwalker', sd, 60, (a, c) => { if (a.k !== 'night' && a.k !== 'monday' && !c.end) last = JSON.stringify(c); if (a.k === 'night' && c.end === 'champ') was = last; if (a.k === 'end' && c.end === 'broke') was = last; }); if ((from === 'belt' ? o.champ : o.broke) && was) return was; }
+  if (from === 'belt') {
+    for (let sd = 1000; sd < 1200; sd++) {
+      let was = ''; let last = '';
+      const o = runCareer('manager', sd, 60, (a, c) => {
+        if (a.k !== 'night' && a.k !== 'monday' && !c.end) last = JSON.stringify(c);
+        if (a.k === 'night' && c.end === 'champ') was = last;
+      });
+      if (o.champ && was) return was;
+    }
+    throw new Error('No championship fixture found');
+  }
   if (from !== 'broke') return '';
   // Nobody running the gym sensibly goes under any more, so make the bad Friday by hand: no members to speak of, nothing in the tin, out of grace.
   let last = ''; runCareer('sleepwalker', 1000, 10, (a, c) => { if (a.k !== 'night' && a.k !== 'monday' && !c.end) last = JSON.stringify(c); });
@@ -177,6 +187,14 @@ async function week(): Promise<void> {
 async function corner(n: number): Promise<void> {
   await click('#corner'); await adv(400); await shot('ready'); await click('#bell');
   await page.evaluate(([b, sd]: [string, number]) => { const w = window as any; w.who = new w.Stand.Player(b, sd); w.evs = []; w.lookedAt = -1; const live = w.SO.app.live; const was = live.onEvents; live.onEvents = (ev: unknown[], s: unknown) => { w.evs.push(...ev); was(ev, s); }; }, [bot, seed + n * 97]);
+  if (n === 1) {
+    await click('#stop-fight');
+    const tickNow=()=>page.evaluate(()=>(window as any).SO.app.live.s.tick);
+    const stopped=await tickNow();
+    await adv(1200);
+    if (stopped!==await tickNow()) problems.push('the fight continued on pause');
+    await click('#resume-fight'); tick('resumed');
+  }
   let calls = 0; let pays = 0;
   if (n === 3) { // the towel: a short press must not count, a full second must
     const hold = async (ms: number): Promise<string> => { if (laptop) await page.keyboard.down('t'); else { const b = (await (await page.$('#towel'))!.boundingBox())!; await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); } await adv(ms); if (ms > 500 && ms < 1000) await shot('towel-held'); if (laptop) await page.keyboard.up('t'); else await page.mouse.up(); await adv(100); return page.evaluate(() => (window as any).SO.app.live.s.phase); };
@@ -207,10 +225,10 @@ async function corner(n: number): Promise<void> {
 }
 
 const save = from ? edge() : '';
-if (save) { await page.evaluate((s: string) => localStorage.setItem('seconds-out', s), save); await page.reload(); await page.evaluate(() => document.fonts.ready); await page.evaluate(() => { (window as any).SO.app.manual = true; }); await page.evaluate(`${player.outputFiles[0].text}; window.Stand = Stand;`); await adv(1500); await shot('title-saved'); await click('#carryon'); }
+if (save) { await page.evaluate((s: string) => localStorage.setItem('seconds-out', s), save); await page.reload(); await page.evaluate(() => document.fonts.ready); await page.evaluate(() => { (window as any).SO.app.manual = true; }); await page.evaluate(`${player.outputFiles[0].text}; window.Stand = Stand;`); await adv(1500); await shot('title-saved'); await click('#career'); await click('#carryon'); }
 else {
   // Make a boxer the long way, touching every page of the builder.
-  await adv(2500); await shot('title'); await click('#start'); await adv(900); await shot('builder-who');
+  await adv(2500); await shot('title'); await click('#career'); await click('#start'); await adv(900); await shot('builder-who');
   await page.fill('#in-first', 'Robin'); await page.fill('#in-last', 'Okafor-Hale'); await click('#more-nick'); await click('[data-field="temper"] [data-v="hungry"]'); await shot('builder-who-typed');
   await click('#next'); await click('[data-field="hair"] [data-v="braids"]'); await click('[data-field="beard"] [data-v="goatee"]'); await click('[data-field="mark"] [data-v="scar"]'); await adv(400); await shot('builder-face');
   await click('#next'); await click('[data-field="height"] [data-v="tall"]'); await click('[data-view="back"]'); await adv(400); await shot('builder-body');
@@ -226,7 +244,7 @@ for (let guard = 0; guard < weeks * 4; guard++) {
   if (s === 'gym') {
     if (c.week > weeks) break;
     if (c.week === 4 && !reloaded && !from) { // close the window and come back: the gym must be exactly as it was
-      reloaded = true; const was = JSON.stringify(c); const kept = await page.evaluate(() => localStorage.getItem('seconds-out')); await page.reload(); await page.evaluate(() => document.fonts.ready); const after = await page.evaluate(() => localStorage.getItem('seconds-out')); if (after !== kept) problems.push(`reload: save was ${kept?.length ?? 'missing'} characters, is ${after?.length ?? 'missing'}`); await page.evaluate(() => { (window as any).SO.app.manual = true; }); await page.evaluate(`${player.outputFiles[0].text}; window.Stand = Stand;`); await adv(1500); await shot('title-saved'); await click('#carryon'); if (JSON.stringify(await career()) !== was) problems.push('the saved gym came back different');
+      reloaded = true; const was = JSON.stringify(c); const kept = await page.evaluate(() => localStorage.getItem('seconds-out')); await page.reload(); await page.evaluate(() => document.fonts.ready); const after = await page.evaluate(() => localStorage.getItem('seconds-out')); if (after !== kept) problems.push(`reload: save was ${kept?.length ?? 'missing'} characters, is ${after?.length ?? 'missing'}`); await page.evaluate(() => { (window as any).SO.app.manual = true; }); await page.evaluate(`${player.outputFiles[0].text}; window.Stand = Stand;`); await adv(1500); await shot('title-saved'); await click('#career'); await click('#carryon'); if (JSON.stringify(await career()) !== was) problems.push('the saved gym came back different');
     }
     if (from === 'broke') { await click('#end'); if (await has('#endyes')) await click('#endyes'); } else await week();
   } else if (s === 'night') {

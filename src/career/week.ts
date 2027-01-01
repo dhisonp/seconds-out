@@ -4,7 +4,7 @@ import type { Stat, WeightId } from '../sim/types.ts';
 import type { MyFighter } from '../sim/build.ts';
 import { C, EVENTS, PEOPLE, WORKS, type Do, type EventData } from './data.ts';
 import { between, firstMan, makeKid, makeRival, namedRival, roll, STATS, WEIGHTS } from './people.ts';
-import type { Bout, Boxer, Career, File, GearId, Line, News, Note, Offer, Rival, WorkId } from './types.ts';
+import type { Bout, Boxer, Career, File, GearId, Line, News, Note, Offer, Rival, Specialist, WorkId } from './types.ts';
 
 // ---------------------------------------------------------------- starting out
 
@@ -71,6 +71,14 @@ export function note(list: Note[], t: Note['trigger'], b: Note['behavior'], at: 
   if (old) { if (at >= 0 && !old.seen.includes(at)) old.seen.push(at); } else if (list.length < 2) list.push({ trigger: t, behavior: b, seen: at >= 0 ? [at] : [] });
 }
 export function watchSpar(c: Career, m: Boxer): boolean { if (m.out > 0 || !spend(c)) return false; m.watched++; return true; }
+/** Bobby Gleason drove nights for rent. The driver can be in the red. */
+export function cab(c: Career): number {
+  if (c.stage !== 'week' || c.used.cab === c.week || c.evenings <= 0) return 0;
+  c.evenings--;
+  c.used.cab = c.week;
+  c.money += C.cab.pay;
+  return C.cab.pay;
+}
 /** An evening teaching anyone who pays. */
 export function runClass(c: Career): number { if (c.used.class === c.week || !spend(c)) return 0; c.used.class = c.week; const pay = between(c, C.class.pay); c.money += pay; return pay; }
 /** An evening putting bills up round the neighbourhood. */
@@ -97,6 +105,25 @@ export function pads(c: Career, m: Boxer, l: Lesson, score?: number): boolean {
   return true;
 }
 export function buy(c: Career, g: GearId): boolean { if (has(c, g) || c.money < C.gear[g].cost) return false; c.money -= C.gear[g].cost; c.gear.push(g); members(c, C.gear[g].members ?? 0); return true; }
+
+/** A single visiting specialist for this camp week, paid up front. */
+export function hire(c: Career, id: Specialist): boolean {
+  const job = C.staff[id];
+  if (!job || c.stage !== 'week' || c.hired || c.money < job.cost) return false;
+  c.hired = id;
+  c.money -= job.cost;
+  if (id === 'assistant') c.evenings++;
+  if (id === 'physio') for (const m of c.men) {
+    m.fresh = Math.min(100, m.fresh + 18);
+    m.swellL = Math.max(0, m.swellL - 24);
+    m.swellR = Math.max(0, m.swellR - 24);
+  }
+  if (id === 'partner') {
+    c.guest = Math.max(1, c.guest);
+    for (const m of c.men) if (!m.out) m.sharp = Math.min(100, m.sharp + 18);
+  }
+  return true;
+}
 
 // ---------------------------------------------------------------- tournaments
 
@@ -209,6 +236,7 @@ export function endWeek(c: Career): void {
   if (c.guest > 0) c.guest--;
   for (const m of c.men) if (m.bout) { m.bout.weeks--; if (m.bout.weeks <= 0) c.nights.push(m.id); }
   drift(c);
+  delete c.hired;
   c.week++; c.evenings = C.start.evenings;
   c.stage = 'night';
   if (!c.nights.length) openWeek(c);
@@ -217,7 +245,7 @@ export function endWeek(c: Career): void {
 /** Monday morning: who rang, who knocked, and whether the landlord is still smiling. */
 export function openWeek(c: Career): void {
   c.stage = 'week'; c.kids = []; c.knock = null;
-  for (const m of [...c.men]) if (m.trust < C.trust.leave && !m.bout && m.id !== c.first) { c.men = c.men.filter((x) => x !== m); c.news.push({ k: 'left', name: m.name }); }
+  for (const m of [...c.men]) if (m.trust < C.trust.leave && !m.bout && m.id !== c.first) { letGo(c,m.id); c.news.push({ k: 'left', name: m.name }); }
   if (c.money < 0) { c.low++; if (c.low > C.grace) { c.end = 'broke'; c.stage = 'over'; return; } c.news.push({ k: 'landlord', n: C.grace - c.low }); } else c.low = 0;
   phone(c);
   if (nextCup(c).week - c.week === C.cup.notice) c.news.push({ k: 'cup', name: nextCup(c).name, n: C.cup.notice });

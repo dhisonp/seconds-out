@@ -3,6 +3,7 @@ import type { Look } from '../sim/build.ts';
 import type { Behavior, Method, Pattern, Stats, Style, Trigger, WeightId } from '../sim/types.ts';
 
 export type WorkId = 'road' | 'bags' | 'spar' | 'slips' | 'rest';
+export type Specialist = 'assistant' | 'physio' | 'partner';
 export type GearId = 'bags' | 'speed' | 'hats' | 'scale' | 'cuts' | 'tapes' | 'sign' | 'canvas' | 'showers';
 
 /** Something you wrote down about a man. `seen` lists the reels or sparring sessions you saw it in. It may be wrong. */
@@ -50,13 +51,14 @@ export interface Career {
   gym: string; week: number; evenings: number; money: number; low: number; members: number;
   men: Boxer[]; rivals: Record<string, Rival>; ladder: Record<WeightId, string[]>;
   files: Record<string, File>; offers: Offer[]; kids: Boxer[]; knock: Knock | null; seen: string[];
+  hired?: Specialist;
   gear: GearId[]; guest: number; news: News[]; stage: Stage; nights: string[];
   belts: number; end: '' | 'broke' | 'champ'; carry: boolean;
   /** Your first man. Nobody else turns up at the door until he has won a few. */
   first: string; open: boolean;
   goals: string[]; cups: string[];
   /** The week each gym-wide job was last done. */
-  used: { class: number; flyers: number; show: number };
+  used: { cab?: number; class: number; flyers: number; show: number };
   /** Last Friday's books. */
   books: Line[];
 }

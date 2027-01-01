@@ -11,6 +11,7 @@ import { buildFor } from '../view/builds.ts';
 import { apart, drawMan, type Drawn } from '../view/man.ts';
 import type { Build } from '../view/rig.ts';
 import type { Shot } from '../view/stage.ts';
+import { gymReady, wall } from './venue.ts';
 import { drawBag, drawRope, paintRoom, roomPlan, type RoomPlan } from '../view/room.ts';
 import { blend, hex, Px } from '../view/px.ts';
 import look from '../../data/look.json' with { type: 'json' };
@@ -83,8 +84,8 @@ export class GymScene {
     for (let y = 0; y < out.h; y++) out.d.set(p.d.subarray(y * p.w + x, y * p.w + x + out.w), y * out.w);
   };
   private room(p: Px, over: boolean): void {
-    const c = this.c; const k = `${p.w},${p.h},${over},${c.gear.join()},${this.night}`;
-    if (k !== this.key || !this.back) { this.key = k; this.plan = roomPlan(p.w, p.h, over ? undefined : 0); this.back = paintRoom(this.plan, { sign: c.gym, gear: c.gear, night: this.night, works: c.men.map((m) => (this.night || m.out > 0 ? null : m.work)) }); }
+    const c = this.c; const k = `${gymReady()},${p.w},${p.h},${over},${c.gear.join()},${this.night}`;
+    if (k !== this.key || !this.back) { this.key = k; this.plan = roomPlan(p.w, p.h, over ? undefined : 0); this.back = paintRoom(this.plan, { wall: wall(p.w,this.plan.base), sign: c.gym, gear: c.gear, night: this.night, works: c.men.map((m) => (this.night || m.out > 0 ? null : m.work)) }); }
     const q = this.plan!; p.d.set(this.back.d); this.pair?.paint(p, q.ring.x + Math.round(q.ring.w / 2) + 6, q.ring.feet - 2);
     for (const m of this.men) m.w.paint(p, q.slots[m.at], q.feet, c.gear.includes('bags'));
   }

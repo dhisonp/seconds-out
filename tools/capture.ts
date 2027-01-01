@@ -102,7 +102,7 @@ const easiest = (g: Career, man: string): string => g.offers.filter((o) => o.man
 
 /** One whole round, bell to bell, then a look at him on the stool. */
 async function gameplay(c: Camera, seed: number): Promise<void> {
-  await c.open(seed); const p = c.page; await c.click('#quick'); await shut(c); let g = await c.career(); const me = g.men[0].id;
+  await c.open(seed); const p = c.page; await c.click('#career'); await c.click('#quick'); await shut(c); let g = await c.career(); const me = g.men[0].id;
   await c.click('#phone'); await c.click(`[data-offer="${easiest(g, me)}"] [data-act="accept"]`); await c.click('.modal .shut'); g = await c.career(); const him = g.rivals[g.men[0].bout!.rival];
   for (let i = 0; i < 2; i++) { await c.click(i ? '#nextreel' : `${card(me)} [data-do="reel"]`); await c.click('#mark'); await c.click(`[data-t="${him.habits[i].trigger}"]`); await c.click(`[data-b="${him.habits[i].behavior}"]`); await c.click('#write'); }
   await c.click('#togym');
@@ -121,7 +121,7 @@ async function gameplay(c: Camera, seed: number): Promise<void> {
 
 /** The tour is the game's own demo mode, filmed from the title until it has said its piece. */
 async function tour(c: Camera): Promise<void> {
-  await c.open(11); await c.roll(2.5); await c.click('#demo');
+  await c.open(11); await c.roll(2.5); await c.click('#career'); await c.click('#demo');
   while (!(await c.page.evaluate((t: string) => document.querySelector('.demo p:last-of-type')?.textContent === t, T.demo.say.done))) { await c.frame(); if (c.frames > FPS * 600) throw new Error('the demo never finished'); }
   await c.roll(4);
 }

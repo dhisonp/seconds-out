@@ -20,6 +20,9 @@ import { tapeScreen } from './tape.ts';
 import { nightScreen } from './night.ts';
 import { endScreen } from './end.ts';
 
+import { icon } from './icons.ts';
+import { options } from './options.ts';
+
 const X = T.gym;
 export const own = (trunks: string): string => `--own:${web((look.ramps as Record<string, string[]>)[trunks][2])}`;
 export const last = (n: string): string => n.split(' ').pop()!;
@@ -35,8 +38,8 @@ const moon = (on: boolean): HTMLCanvasElement => { const g = ramp('gold'); const
 function walt(c: Career): string {
   const W = X.walt; const say = (k: keyof typeof W, v: Record<string, string | number> = {}): string => fmt(W[k], v);
   if (c.low) return say('broke');
-  for (const m of c.men) if (m.bout?.weeks === 1) { if (poundsOver(m) > 1 && m.work !== 'road') return say('weight', { name: last(m.name), n: poundsOver(m) }); if (m.work !== 'rest') return say('friday', { name: last(m.name) }); }
-  for (const m of c.men) if (!m.out && m.fresh < 34 && m.work !== 'rest') return say('tired', { name: last(m.name) });
+  for (const m of c.men) if (m.bout?.weeks === 1) { if (poundsOver(m) > 1 && m.work !== 'road') return say('weight', { name: last(m.name), n: poundsOver(m) }); if (poundsOver(m) <= 1 && m.work !== 'rest') return say('friday', { name: last(m.name) }); }
+  for (const m of c.men) if (!m.out && m.fresh < 34 && m.work !== 'rest' && !(m.bout?.weeks === 1 && poundsOver(m) > 1)) return say('tired', { name: last(m.name) });
   for (const m of c.men) if (!m.bout && !m.out && c.offers.some((o) => o.man === m.id)) return say('sign', { name: last(m.name) });
   if (c.money + weekNet(c) < 0) return say('poor');
   if (c.evenings > 0) {
@@ -70,7 +73,7 @@ export function gymScreen(app: App, report = false): void {
   const scene = new GymScene(c, false, () => app.root.dataset.mode === 'full'); const cards = h('div', { class: 'men' }); const pips = h('span', { class: 'pips', role: 'img' }); const bubble = h('div', { class: 'win walt' });
   const menu = (id: string, text: string, key: string, open: () => void, count = 0): HTMLElement => h('button', { class: 'plain tool', id, onclick: open }, text, count ? h('i', { class: 'dot' }, String(count)) : null, h('kbd', {}, key));
   const bar = h('div', { class: 'bar' });
-  const wins: Record<string, () => void> = { p: () => phoneWindow(app, () => draw()), t: () => tapesWindow(app, () => draw()), l: () => ladderWindow(app, () => draw()), c: () => jobsWindow(app, () => draw()), b: () => booksWindow(app), h: () => helpWindow(app) };
+  const wins: Record<string, () => void> = { p: () => phoneWindow(app, () => draw()), t: () => tapesWindow(app, () => draw()), l: () => ladderWindow(app, () => draw()), c: () => jobsWindow(app, () => draw()), b: () => booksWindow(app), h: () => helpWindow(app), Escape: () => options(app) };
   const reallyEnd = (): void => { app.do({ k: 'end' }); app.sound.play('bell'); gymScreen(app, true); };
   // Ask first, if there's something he'd be sorry to leave behind.
   const end = (): void => {
@@ -91,10 +94,26 @@ export function gymScreen(app: App, report = false): void {
     pips.setAttribute('aria-label', `${X.evenings}: ${c.evenings}`); fill(pips, Array.from({ length: Math.max(C.start.evenings, c.evenings) }, (_, i) => moon(i < c.evenings)));
     const net = weekNet(c); const money = h('button', { class: `plain tool till${c.money + net < 0 ? ' low' : ''}`, id: 'books', 'aria-label': `${X.books}: $${c.money}, ${signed(net)}`, onclick: wins.b }, h('b', { class: 'cash' }, `$${c.money}`), h('small', { class: net < 0 ? 'down' : '' }, signed(net)));
     const open = (showReady(c) ? 1 : 0) + c.men.filter((m) => canEnter(c, m)).length;
-    fill(bar, h('h2', { class: 'wk' }, fmt(X.week, { n: c.week })), menu('phone', X.phone, 'P', wins.p, c.offers.length), menu('tapes', X.tapes, 'T', wins.t), menu('ladder', X.ladder, 'L', wins.l), menu('jobs', X.jobs, 'C', wins.c, open),
+    fill(bar, h('button',{class:'gym-menu', id:'gym-menu','aria-label':'Settings and main menu',onclick:wins.Escape},icon('gear')),h('h2', { class: 'wk' }, fmt(X.week, { n: c.week })), menu('phone', X.phone, 'P', wins.p, c.offers.length), menu('tapes', X.tapes, 'T', wins.t), menu('ladder', X.ladder, 'L', wins.l), menu('jobs', X.jobs, 'C', wins.c, open),
       h('span', { class: 'eves' }, h('span', { class: 'lab' }, X.evenings), pips), money, h('button', { class: 'go', id: 'end', onclick: end }, X.end));
     speak();
-    fill(cards, c.men.map((m) => card(m)), Array.from({ length: C.start.stable - c.men.length }, () => h('div', { class: 'card none' }, X.empty)));
+    const first=c.men[0];
+    const winsNeeded=Math.max(0,C.open.wins-first.rec.w);
+    const cup=nextCup(c);
+    const team=h('section',{class:'notice'},
+      h('h2',{},icon('trophy'),'Road to the title'),
+      h('p',{}, c.open ? 'New boxers can join your gym.' : 'Win three bouts to recruit more boxers.'),
+      h('div',{class:'win-stars'},[0,1,2].map(i=>h('span',{class:i<first.rec.w?'full':''},icon('star'))),
+        h('small',{},winsNeeded?first.rec.w+' / '+C.open.wins+' wins':'Unlocked')),
+      h('button',{class:'plain small',onclick:()=>jobsWindow(app,draw,'goals')},'Goals  '+c.goals.length+' / '+C.goals.length));
+    const club=h('section',{class:'notice club'},
+      h('h2',{},icon('ring'),'Club news'),
+      h('p',{},cup.name+'  ·  '+(cup.week===c.week?'Friday':'Week '+cup.week)),
+      h('p',{},c.members+' members  ·  '+c.gear.length+' upgrades'),
+      h('div',{class:'two'},
+        h('button',{class:'plain small',onclick:()=>jobsWindow(app,draw,'shop')},'Shop'),
+        h('button',{class:'plain small',onclick:()=>jobsWindow(app,draw,'staff')},'Staff')));
+    fill(cards, c.men.map(m=>card(m)), c.men.length===1?team:null, c.men.length<3?club:null);
   };
   const workNote = (m: Boxer): string => (m.work === 'spar' && !wageBill(c, m) ? X.workNote.sparFree : fmt(X.workNote[m.work], { n: C.sparCost }));
   const card = (m: Boxer): HTMLElement => {
@@ -118,6 +137,7 @@ export function gymScreen(app: App, report = false): void {
   app.screen('gym', [], bar, bubble, cards); app.scene = scene; draw();
   app.onKey = (k, down) => {
     if (!down) return; const w = app.panel.querySelector('.modal'); if (w) { if (k === 'Escape' || (k === 'Enter' && !(document.activeElement instanceof HTMLButtonElement))) w.querySelector<HTMLElement>('.shut')?.click(); return; }
+    if(k==='Escape') { wins.Escape(); return; }
     if (wins[k.toLowerCase()]) wins[k.toLowerCase()](); else if (k === 'e' || k === 'E') end(); if (k >= '1' && k <= '3' && c.men[Number(k) - 1]) fileWindow(app, c.men[Number(k) - 1].id, () => draw());
   };
 

@@ -37,6 +37,7 @@ export class Coach {
     addEventListener('click', (e) => { if (this.tip && this.target?.contains(e.target as Node)) this.done(); }, true);
   }
   private keep(): void { try { localStorage.setItem(SLOT, JSON.stringify(this.state)); } catch { /* fine */ } }
+  get enabled(): boolean { return !this.state.off; }
   get told(): boolean { return this.state.off || this.state.seen.length > 0; }
   again(): void { this.state = { off: false, seen: [] }; this.keep(); }
   hush(): void { this.state.off = true; this.keep(); this.hide(); }

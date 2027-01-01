@@ -3,7 +3,7 @@ import type { App } from '../app/app.ts';
 import { C, GEAR } from '../career/data.ts';
 import { canEnter, file, man, nextCup, place, ranked, reelCost, showReady, showTake, weekBooks } from '../career/week.ts';
 import { STATS, WEIGHTS } from '../career/people.ts';
-import type { Line, Note, Offer, Boxer } from '../career/types.ts';
+import type { Line, Note, Offer, Specialist, Boxer } from '../career/types.ts';
 import { CAMP, HABITS } from '../sim/config.ts';
 import type { Behavior, Stat, WeightId } from '../sim/types.ts';
 import T from '../../data/text.json' with { type: 'json' };
@@ -71,23 +71,39 @@ export function ladderWindow(app: App, done: () => void): void {
 }
 
 /** Evenings spent on the gym itself, the tournament, and things to buy. */
-export function jobsWindow(app: App, done: () => void): void {
+export function jobsWindow(app: App, done: () => void, start: 'week' | 'shop' | 'staff' | 'goals' = 'week'): void {
   const X = T.jobs; const c = app.career!; const body = h('div', { class: 'jobs' });
-  const job = (id: 'class' | 'flyers' | 'show', name: string, note: string, off: string, cost: number): HTMLElement => {
-    const can = !off && c.evenings > 0 && c.money >= cost;
+  const job = (id: 'class' | 'cab' | 'flyers' | 'show', name: string, note: string, off: string, cost: number): HTMLElement => {
+    const can = !off && c.evenings > 0 && (id === 'cab' || c.money >= cost);
     return h('button', { class: 'opt', id: `job-${id}`, disabled: !can, onclick: () => { const v = app.do({ k: id }) as number | boolean; if (v !== false && v !== 0) { app.sound.play('glove'); draw(); done(); } } }, h('b', {}, name, h('em', {}, off || X.evening)), h('span', {}, note));
   };
   const cup = (): HTMLElement[] => {
     const k = nextCup(c); const away = k.week - c.week;
     return [h('p', {}, fmt(away ? X.cupIn : X.cupNow, { cup: k.name, n: away })), ...c.men.map((m) => m.bout?.cup ? h('p', { class: 'reply' }, fmt(X.cupIn2, { name: m.name })) : canEnter(c, m) ? h('button', { class: 'opt', 'data-cup': m.id, onclick: () => { if (app.do({ k: 'cup', man: m.id })) { app.sound.play('glove'); draw(); done(); } } }, h('b', {}, fmt(X.enter, { name: m.name }), h('em', {}, fmt(X.fee, { n: C.cup.fee })))) : h('p', { class: 'aside' }, m.bout ? fmt(X.cupBooked, { name: m.name }) : m.out ? fmt(X.cupHurt, { name: m.name }) : fmt(X.cupLater, { n: C.cup.notice })))];
   };
-  let tab: 'week' | 'shop' = 'week'; const tabs = h('div', { class: 'seg', role: 'tablist' });
+  let tab = start; const tabs = h('div', { class: 'seg', role: 'tablist' });
   const draw = (): void => {
     const S = T.shop; const wait = C.show.every - (c.week - c.used.show);
-    fill(tabs, (['week', 'shop'] as const).map((k) => h('button', { role: 'tab', 'aria-checked': String(k === tab), 'aria-selected': String(k === tab), 'data-tab': k, onclick: () => { tab = k; draw(); } }, k === 'week' ? X.tabWeek : X.tabShop)));
-    if (tab === 'shop') fill(body, h('div', { class: 'shop' }, GEAR.map((g) => { const [name, what] = S.items[g]; const got = c.gear.includes(g); return h('button', { class: `opt${got ? ' got' : ''}`, 'data-buy': g, disabled: got || c.money < C.gear[g].cost, onclick: () => { if (app.do({ k: 'buy', gear: g })) { app.sound.play('glove'); draw(); done(); } } }, h('b', {}, name, h('em', {}, got ? S.have : fmt(S.buy, { n: C.gear[g].cost }))), h('span', {}, what)); })));
+    fill(tabs, (['week', 'shop', 'staff', 'goals'] as const).map((k) => h('button', { role: 'tab', 'aria-checked': String(k === tab), 'aria-selected': String(k === tab), 'data-tab': k, onclick: () => { tab = k; draw(); } }, ({week: X.tabWeek, shop: X.tabShop, staff:'Staff', goals:'Goals'})[k])));
+    if (tab === 'goals') {
+      fill(body, h('p', {class:'lab'}, c.goals.length+' / '+C.goals.length+' complete'),
+        h('div', {class:'milestones'}, C.goals.map(g => h('div', {class:c.goals.includes(g.id)?'achieved':''},
+          (T.gym.goals as Record<string,string>)[g.id],
+          h('b',{},c.goals.includes(g.id)?'Done':g.money?'$'+g.money:'–')))),
+        h('p', {class:'aside'}, 'Four wins and a top-three ranking put you in line for a title shot.'));
+    } else if (tab === 'staff') {
+      fill(body,h('p',{class:'lab'}, c.hired?C.staff[c.hired].name+' booked this week.':'Book one specialist this week.'),
+        h('p',{},'In the tin  $'+c.money),
+        h('div',{class:'list'}, (Object.keys(C.staff) as Specialist[]).map(id=>{
+          const job=C.staff[id];
+          return h('button',{class:'opt','data-hire':id, disabled:!!c.hired || c.money<job.cost, onclick:()=>{
+            if(app.do({k:'hire',specialist:id})) { app.sound.play('glove'); draw(); done(); }
+          }}, h('b',{},job.name,h('em',{},c.hired===id?'Hired':'$'+job.cost)),h('span',{},job.note));
+        })));
+    } else if (tab === 'shop') fill(body, h('div', { class: 'shop' }, GEAR.map((g) => { const [name, what] = S.items[g]; const got = c.gear.includes(g); return h('button', { class: `opt${got ? ' got' : ''}`, 'data-buy': g, disabled: got || c.money < C.gear[g].cost, onclick: () => { if (app.do({ k: 'buy', gear: g })) { app.sound.play('glove'); draw(); done(); } } }, h('b', {}, name, h('em', {}, got ? S.have : fmt(S.buy, { n: C.gear[g].cost }))), h('span', {}, what)); })));
     else fill(body, h('div', { class: 'split even' }, h('div', { class: 'info' },
       h('p', { class: 'lab' }, c.evenings === 1 ? X.left1 : c.evenings ? fmt(X.left, { n: c.evenings }) : X.none),
+      job('cab', 'Night cab  +$' + C.cab.pay, 'Bobby Gleason drove nights to pay the rent at his Bronx gym. Take a shift, even in debt.', c.used.cab === c.week ? X.done : '', 0),
       job('class', X.class, fmt(X.classNote, { a: C.class.pay[0], b: C.class.pay[1] }), c.used.class === c.week ? X.done : '', 0),
       job('flyers', X.flyers, fmt(X.flyersNote, { n: C.flyers.cost, a: C.flyers.members[0], b: C.flyers.members[1] }), c.used.flyers === c.week ? X.done : '', C.flyers.cost),
       job('show', X.show, fmt(X.showNote, { n: C.show.cost, t: showTake(c) }), c.used.show === c.week ? X.booked : showReady(c) ? '' : fmt(X.showWait, { n: wait }), C.show.cost)),
